@@ -28,17 +28,16 @@ Or extract the release zip anywhere and run `wallnext.exe`.
 
 Open **Wallnext** from the Start menu:
 
-- **Sources**: tick the sources to use and **Configure…** them. Each new
-  wallpaper comes from one of the ticked sources, at random.
-- **Wallpaper**: the current wallpaper and a link to its page, **Next
-  wallpaper**, the **History** of past ones, how often to change it, and
-  whether the lock screen follows.
-- **Screensaver**: make Wallnext the Windows screensaver, a slideshow of
-  pictures from your sources on every screen. Any key or mouse move closes it.
-- **About**: version, licenses, and what Wallnext stores.
-
-The **Theme** button, under the pages, switches between following Windows,
-light and dark.
+- **Home**: the current wallpaper and a link to its page, **Next wallpaper**,
+  how often it changes, and one card per screen: the desktop, the lock screen
+  (off, same as the desktop, or its own feed) and the screensaver, a slideshow
+  on every screen that any key or mouse move closes.
+- **Feeds**: a feed is a group of sources. The desktop, the lock screen and the
+  screensaver each follow one, and each picture comes from one of its sources,
+  at random.
+- **History**: past wallpapers by day; a click opens a picture's page.
+- **Settings**: the theme (follow Windows, light or dark), the Wallhaven API
+  key, what Wallnext stores, and licenses.
 
 The window does not need to stay open: a hidden Windows scheduled task changes
 the wallpaper at logon and then at every interval, each run setting one picture
@@ -66,11 +65,12 @@ Everything lives in `%APPDATA%\wallnext`:
 
 | File | Content |
 |---|---|
-| `config.toml` | Settings |
+| `config.toml` | Settings and feeds |
 | `history.jsonl` | Past wallpapers, with their web address |
+| `history\` | A thumbnail of each past wallpaper |
 | `wallnext.log` | Log of the scheduled changes |
 | `wallpapers\` | The current wallpaper only: Windows needs it on disk |
-| `screensaver\` | Up to 40 pictures for the screensaver |
+| `screensaver\` | The last pictures the screensaver fetched |
 
 The Wallhaven API key is kept in the Windows Credential Manager
 (`wallnext/wallhaven`), not in the config file.

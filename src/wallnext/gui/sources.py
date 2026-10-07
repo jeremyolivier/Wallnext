@@ -1,20 +1,19 @@
-"""Wallpaper sources listed in the window, with their settings dialogs.
+"""Wallpaper sources offered in feeds, with their settings forms.
 
-To add a source to the window: append it to SOURCES, with a dialog editing its
-[sources.<key>] settings if it has any besides `enabled`.
+To add a source to the window: append it to SOURCES, with a form editing its
+settings model (config.SOURCE_SETTINGS) if it has any.
 """
 
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Protocol
 
-from PySide6.QtCore import QRegularExpression
+from pydantic import BaseModel
+from PySide6.QtCore import QObject, QRegularExpression, Signal
 from PySide6.QtGui import QRegularExpressionValidator
 from PySide6.QtWidgets import (
-    QCheckBox,
     QComboBox,
-    QDialog,
-    QDialogButtonBox,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -26,31 +25,108 @@ from PySide6.QtWidgets import (
 
 from wallnext import config as cfg
 from wallnext import credentials, sources
-from wallnext.exceptions import WallnextError
-from wallnext.gui.widgets import Card, secondary, section_title, stacked
+from wallnext.exceptions import SourceAPIError, WallnextError
+from wallnext.gui.widgets import Segmented, StatusIcon, combo_box, secondary, stacked
 from wallnext.sources.wallhaven.client import WallhavenRequester
-
-
-class SourceDialog(Protocol):
-    """A modal dialog editing one source's settings."""
-
-    def __init__(self, settings: cfg.Settings, parent: QWidget) -> None: ...
-
-    def exec(self) -> int: ...
-
-    def settings(self) -> cfg.Settings: ...
 
 
 @dataclass(frozen=True)
 class Source:
-    key: str  # as in wallnext.sources.SOURCES and config.toml
-    summary: Callable[[cfg.Settings], str]  # one line describing its settings
-    dialog: type[SourceDialog] | None = None
+    key: str  # as in wallnext.sources.SOURCES and config.SOURCE_TYPES
+    description: str  # what pictures it gives
+    summary: Callable[[BaseModel], str]  # one line describing its settings
+    form: type[SettingsForm] | None = None
     logo: str = ""  # file in gui/icons
 
     @property
     def name(self) -> str:
         return sources.SOURCES[self.key].name
+
+
+# --- settings rows ---------------------------------------------------------
+
+_LABEL_WIDTH = 170
+
+
+def settings_row(label: str, control: QWidget, hint: str | QLabel = "") -> QWidget:
+    """A setting: its name (and hint) in a fixed column, its control after."""
+    note = secondary(hint) if isinstance(hint, str) and hint else hint
+    text = stacked(QLabel(label), note, spacing=2) if note else QLabel(label)
+    text.setFixedWidth(_LABEL_WIDTH)
+    control.setMaximumWidth(360)
+    row = QWidget()
+    layout = QHBoxLayout(row)
+    layout.setContentsMargins(0, 10, 0, 10)
+    layout.setSpacing(16)
+    layout.addWidget(text)
+    layout.addWidget(control, 1)
+    return row
+
+
+class SettingsForm(QWidget):
+    """A source's settings, one row each; `changed` fires on each edit."""
+
+    changed = Signal()
+
+    def __init__(self, settings: BaseModel) -> None:
+        super().__init__()
+        self._base = settings
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(0, 0, 0, 0)
+        self._layout.setSpacing(0)
+        self._lines: dict[QWidget, QFrame] = {}  # the separator above each row
+
+    def add_row(self, label: str, control: QWidget, hint: str | QLabel = "") -> QWidget:
+        """Add a row editing `control`; returns it, e.g. to hide it."""
+        line = QFrame()
+        line.setFrameShape(QFrame.Shape.HLine)
+        self._layout.addWidget(line)
+        row = settings_row(label, control, hint)
+        self._lines[row] = line
+        self._layout.addWidget(row)
+        self.watch(control)
+        return row
+
+    def show_row(self, row: QWidget, visible: bool) -> None:
+        row.setVisible(visible)
+        self._lines[row].setVisible(visible)
+
+    def watch(self, control: QWidget) -> None:
+        """Fire `changed` when `control` is edited."""
+        if isinstance(control, QLineEdit):
+            control.editingFinished.connect(self._on_edit)
+        elif isinstance(control, QComboBox):
+            control.currentIndexChanged.connect(self._on_edit)
+        elif isinstance(control, (_Flags, Segmented)):
+            control.changed.connect(self._on_edit)
+
+    def _on_edit(self) -> None:
+        # editingFinished also fires when the focus leaves an unchanged field.
+        if self.settings() != self._base:
+            self._base = self.settings()
+            self.changed.emit()
+
+    def settings(self) -> BaseModel:
+        raise NotImplementedError
+
+
+def _combo(items: dict[str, str], current: str) -> QComboBox:
+    combo = combo_box()
+    for value, text in items.items():
+        combo.addItem(text, value)
+    combo.setCurrentIndex(max(0, combo.findData(current)))
+    return combo
+
+
+def _resolution(value: str) -> QLineEdit:
+    field = QLineEdit(value, placeholderText="Any, e.g. 2560x1440")
+    field.setValidator(
+        QRegularExpressionValidator(QRegularExpression(r"(\d{1,5}x\d{1,5})?"))
+    )
+    return field
+
+
+_RESOLUTION_HINT = "Your largest screen by default"
 
 
 # --- Wallhaven -------------------------------------------------------------
@@ -72,13 +148,12 @@ TOPRANGES = {
     "6M": "Last 6 months",
     "1y": "Last year",
 }
-# Wallhaven bitmasks: one flag per checkbox, in this order.
+# Wallhaven bitmasks: one flag per chip, in this order.
 CATEGORIES = ["General", "Anime", "People"]
 PURITIES = ["SFW", "Sketchy", "NSFW"]
 
 
-def wallhaven_summary(settings: cfg.Settings) -> str:
-    s = settings.sources.wallhaven
+def wallhaven_summary(s: cfg.WallhavenSettings) -> str:
     if s.mode == "collection":
         return f"Collection “{s.collection_label}” · {s.username}"
     parts = [
@@ -92,149 +167,109 @@ def wallhaven_summary(settings: cfg.Settings) -> str:
     return " · ".join(parts)
 
 
-def _combo(items: dict[str, str], current: str) -> QComboBox:
-    combo = QComboBox()
-    for value, text in items.items():
-        combo.addItem(text, value)
-    combo.setCurrentIndex(max(0, combo.findData(current)))
-    return combo
-
-
-def _resolution(value: str) -> QLineEdit:
-    field = QLineEdit(value, placeholderText="Any, e.g. 2560x1440")
-    field.setValidator(
-        QRegularExpressionValidator(QRegularExpression(r"(\d{1,5}x\d{1,5})?"))
-    )
-    return field
-
-
-def _buttons(dialog: QDialog) -> QDialogButtonBox:
-    buttons = QDialogButtonBox(
-        QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-    )
-    buttons.accepted.connect(dialog.accept)
-    buttons.rejected.connect(dialog.reject)
-    return buttons
-
-
-class _SettingsDialog(QDialog):
-    """A source's settings, laid out like the main window: rows in cards."""
-
-    def __init__(self, title: str, parent: QWidget) -> None:
-        super().__init__(parent)
-        self.setWindowTitle(title)
-        self.setMinimumWidth(520)
-        self._layout = QVBoxLayout(self)
-        self._layout.setContentsMargins(20, 20, 20, 20)
-        self._layout.setSpacing(16)
-        self._buttons = _buttons(self)
-        self._layout.addWidget(self._buttons)
-        self._card: Card | None = None
-
-    def section(self, title: str) -> None:
-        """Start a new card, under `title`, for the next rows."""
-        self._card = Card()
-        index = self._layout.indexOf(self._buttons)
-        self._layout.insertWidget(index, stacked(section_title(title), self._card))
-
-    def add_row(self, label: str, control: QWidget, hint: str | QLabel = "") -> None:
-        if self._card is None:
-            self._card = Card()
-            self._layout.insertWidget(self._layout.indexOf(self._buttons), self._card)
-        note = secondary(hint) if isinstance(hint, str) and hint else hint
-        text = (
-            stacked(QLabel(label), note) if isinstance(note, QLabel) else QLabel(label)
-        )
-        control.setMinimumWidth(220)
-        self._card.add_row(text, control)
-
-
 class _Flags(QWidget):
-    """A row of checkboxes edited as a Wallhaven bitmask such as "110"."""
+    """A row of toggle chips edited as a Wallhaven bitmask such as "110"."""
+
+    changed = Signal()
 
     def __init__(self, labels: list[str], value: str) -> None:
         super().__init__()
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        self._boxes = [QCheckBox(text) for text in labels]
-        for box, bit in zip(self._boxes, value, strict=False):
-            box.setChecked(bit == "1")
-            layout.addWidget(box)
+        layout.setSpacing(6)
+        self._chips = []
+        for label, bit in zip(labels, value, strict=False):
+            chip = QPushButton(checkable=True, checked=bit == "1")
+            chip.setProperty("chip", True)  # styled in gui/__init__.py
+            chip.setText(label)
+            chip.toggled.connect(self.changed)
+            self._chips.append(chip)
+            layout.addWidget(chip)
+        layout.addStretch()
 
     def bitmask(self) -> str:
-        return "".join("1" if box.isChecked() else "0" for box in self._boxes)
+        return "".join("1" if chip.isChecked() else "0" for chip in self._chips)
 
 
-class WallhavenDialog(_SettingsDialog):
-    def __init__(self, base: cfg.Settings, parent: QWidget) -> None:
-        super().__init__("Wallhaven", parent)
-        self._base = base
-        settings = base.sources.wallhaven
-
-        self._mode = _combo(MODES, settings.mode)
-        self._mode.currentIndexChanged.connect(self._sync_mode)
+class WallhavenForm(SettingsForm):
+    def __init__(self, settings: cfg.WallhavenSettings) -> None:
+        super().__init__(settings)
+        self._mode = Segmented(MODES)
+        self._mode.set_value(settings.mode)
+        self._mode.changed.connect(self._sync)
         self.add_row("Pick from", self._mode)
 
-        self._query = QLineEdit(
-            settings.query, placeholderText="Any, e.g. nature, city night"
-        )
+        # A search.
+        self._query = QLineEdit(settings.query, placeholderText="Any, e.g. nature")
         self._query.setClearButtonEnabled(True)
         self._sorting = _combo(SORTINGS, settings.sorting)
+        self._sorting.currentIndexChanged.connect(self._sync)
         self._toprange = _combo(TOPRANGES, settings.toprange)
-        self._sorting.currentIndexChanged.connect(self._sync_mode)
-        self._atleast = _resolution(settings.atleast)
+        sort = QWidget()
+        pair = QHBoxLayout(sort)
+        pair.setContentsMargins(0, 0, 0, 0)
+        pair.addWidget(self._sorting)
+        pair.addWidget(self._toprange)
+        self.watch(self._sorting)
+        self.watch(self._toprange)
         self._categories = _Flags(CATEGORIES, settings.categories)
-        self._purity = _Flags(PURITIES, settings.purity)
-        self.section("Search")
-        self.add_row(
-            "Keywords",
-            self._query,
-            "Separate several with commas: one is picked per wallpaper.",
-        )
-        self.add_row("Sort by", self._sorting)
-        self.add_row("Period", self._toprange, "Only for Top")
-        self.add_row("Minimum resolution", self._atleast)
-        self.add_row("Categories", self._categories)
-        self.add_row("Purity", self._purity, "Also applies to your collection")
+        self._atleast = _resolution(settings.atleast)
+        self._search_rows = [
+            self.add_row("Keywords", self._query, "Comma-separated: one per picture"),
+            self.add_row("Sort by", sort),
+            self.add_row("Categories", self._categories),
+            self.add_row("Minimum resolution", self._atleast, _RESOLUTION_HINT),
+        ]
 
+        # A collection.
         self._username = QLineEdit(settings.username, placeholderText="Your username")
-        self._api_key = QLineEdit(credentials.get("wallhaven"))
-        self._api_key.setEchoMode(QLineEdit.EchoMode.Password)
-        self._api_key.setPlaceholderText("Optional")
-        key_hint = secondary(
-            "For private collections and favorites. Copy it from "
-            '<a href="https://wallhaven.cc/settings/account">Settings → Account'
-            "</a> on Wallhaven. Kept in the Windows Credential Manager."
-        )
-        key_hint.setOpenExternalLinks(True)
-        self._collection = QComboBox()
+        self._username.textChanged.connect(self._sync)
+        self._collection = combo_box()
         if settings.collection_id is not None:
             self._collection.addItem(settings.collection_label, settings.collection_id)
-        self._load = QPushButton("Load")
-        self._load.clicked.connect(self._load_collections)
+        self._collection.currentIndexChanged.connect(self._sync)
+        load = QPushButton("Load")
+        load.clicked.connect(self._load_collections)
         collection = QWidget()
-        row = QHBoxLayout(collection)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(self._collection, 1)
-        row.addWidget(self._load)
-        self.section("Your collection")
-        self.add_row("Username", self._username)
-        self.add_row("API key", self._api_key, key_hint)
-        self.add_row("Collection", collection, "Load lists your collections")
+        pair = QHBoxLayout(collection)
+        pair.setContentsMargins(0, 0, 0, 0)
+        pair.addWidget(self._collection, 1)
+        pair.addWidget(load)
+        self.watch(self._collection)
+        self._missing = secondary("Until you pick one, the search is used.")
+        self._collection_rows = [
+            self.add_row("Username", self._username),
+            self.add_row(
+                "Collection",
+                collection,
+                "Private ones too, with your API key set in Settings.",
+            ),
+        ]
+        self._layout.addWidget(self._missing)
 
-        self._sync_mode()
+        self._purity = _Flags(PURITIES, settings.purity)
+        self.add_row("Purity", self._purity, "Also applies to your collection")
+        self._sync()
 
-    def _sync_mode(self) -> None:
-        search = self._mode.currentData() == "search"
-        for widget in (self._query, self._sorting, self._atleast, self._categories):
-            widget.setEnabled(search)
-        self._toprange.setEnabled(search and self._sorting.currentData() == "toplist")
-        for widget in (self._username, self._api_key, self._collection, self._load):
-            widget.setEnabled(not search)
+    def _sync(self) -> None:
+        """Show the rows of the chosen mode."""
+        search = self._mode.value() == "search"
+        for row in self._search_rows:
+            self.show_row(row, search)
+        for row in self._collection_rows:
+            self.show_row(row, not search)
+        self._toprange.setVisible(self._sorting.currentData() == "toplist")
+        self._missing.setVisible(
+            not search
+            and (
+                not self._username.text().strip()
+                or self._collection.currentData() is None
+            )
+        )
 
     def _load_collections(self) -> None:
         username = self._username.text().strip()
-        key = self._api_key.text().strip()
+        key = credentials.get("wallhaven")
         if not username:
             QMessageBox.warning(self, "Wallhaven", "Enter your username first.")
             return
@@ -250,31 +285,21 @@ class WallhavenDialog(_SettingsDialog):
         if not found:
             QMessageBox.information(self, "Wallhaven", "No collection found.")
 
-    def accept(self) -> None:
-        if self._mode.currentData() == "collection" and (
-            not self._username.text().strip() or self._collection.currentData() is None
-        ):
-            QMessageBox.warning(
-                self, "Wallhaven", "Enter your username and pick a collection."
-            )
-            return
-        credentials.put("wallhaven", self._api_key.text().strip())
-        super().accept()
-
-    def settings(self) -> cfg.Settings:
-        return self._base.with_source(
-            "wallhaven",
-            mode=self._mode.currentData(),
-            query=self._query.text().strip(),
-            sorting=self._sorting.currentData(),
-            toprange=self._toprange.currentData(),
-            atleast=self._atleast.text().strip(),
-            categories=self._categories.bitmask(),
-            purity=self._purity.bitmask(),
-            username=self._username.text().strip(),
-            collection_id=self._collection.currentData(),
-            # Without its "(count)": the count changes as the collection grows.
-            collection_label=self._collection.currentText().rsplit(" (", 1)[0],
+    def settings(self) -> cfg.WallhavenSettings:
+        return self._base.model_copy(
+            update={
+                "mode": self._mode.value(),
+                "query": self._query.text().strip(),
+                "sorting": self._sorting.currentData(),
+                "toprange": self._toprange.currentData(),
+                "atleast": self._atleast.text().strip(),
+                "categories": self._categories.bitmask(),
+                "purity": self._purity.bitmask(),
+                "username": self._username.text().strip(),
+                "collection_id": self._collection.currentData(),
+                # Without its "(count)": the count changes as the collection grows.
+                "collection_label": self._collection.currentText().rsplit(" (", 1)[0],
+            }
         )
 
 
@@ -285,93 +310,168 @@ def _with_resolution(text: str, atleast: str) -> str:
     return f"{text} · ≥ {atleast}" if atleast else text
 
 
-class _ResolutionDialog(_SettingsDialog):
+class _ResolutionForm(SettingsForm):
     """Settings of a source filtered by a minimum resolution."""
 
-    KEY: str
-    HINT: str = ""
+    HINT: str = _RESOLUTION_HINT
 
-    def __init__(self, base: cfg.Settings, parent: QWidget) -> None:
-        super().__init__(sources.SOURCES[self.KEY].name, parent)
-        self._base = base
-        self._atleast = _resolution(getattr(base.sources, self.KEY).atleast)
+    def __init__(self, settings: BaseModel) -> None:
+        super().__init__(settings)
+        self._atleast = _resolution(settings.atleast)
         self._add_rows()
 
     def _add_rows(self) -> None:
         self.add_row("Minimum resolution", self._atleast, self.HINT)
 
-    def settings(self) -> cfg.Settings:
-        return self._base.with_source(self.KEY, atleast=self._atleast.text().strip())
+    def settings(self) -> BaseModel:
+        return self._base.model_copy(update={"atleast": self._atleast.text().strip()})
 
 
-class ApodDialog(_ResolutionDialog):
-    KEY = "apod"
+class ApodForm(_ResolutionForm):
     HINT = "Many older pictures are small: a high minimum skips them."
 
 
-class WikimediaDialog(_ResolutionDialog):
-    KEY = "wikimedia"
+class WikimediaForm(_ResolutionForm):
+    pass
 
 
 # --- NASA Images -----------------------------------------------------------
 
 
-def nasa_images_summary(settings: cfg.Settings) -> str:
-    s = settings.sources.nasa_images
+def nasa_images_summary(s: cfg.NasaImagesSettings) -> str:
     return _with_resolution(f"“{s.query}”", s.atleast)
 
 
-class NasaImagesDialog(_ResolutionDialog):
-    KEY = "nasa_images"
-
+class NasaImagesForm(_ResolutionForm):
     def _add_rows(self) -> None:
-        self._query = QLineEdit(self._base.sources.nasa_images.query)
+        self._query = QLineEdit(self._base.query)
         self._query.setClearButtonEnabled(True)
         self.add_row("Keywords", self._query)
         super()._add_rows()
 
-    def settings(self) -> cfg.Settings:
-        query = self._query.text().strip() or self._base.sources.nasa_images.query
-        return super().settings().with_source("nasa_images", query=query)
+    def settings(self) -> BaseModel:
+        query = self._query.text().strip() or self._base.query
+        return super().settings().model_copy(update={"query": query})
 
 
 SOURCES = [
     Source(
         key="wallhaven",
+        description="Community wallpapers",
         summary=wallhaven_summary,
-        dialog=WallhavenDialog,
+        form=WallhavenForm,
         logo="wallhaven.ico",
     ),
     Source(
         key="apod",
-        summary=lambda s: _with_resolution(
-            "Astronomy Picture of the Day", s.sources.apod.atleast
-        ),
-        dialog=ApodDialog,
+        description="Astronomy Picture of the Day, since 1995",
+        summary=lambda s: _with_resolution("Astronomy Picture of the Day", s.atleast),
+        form=ApodForm,
         logo="nasa.svg",
     ),
     Source(
         key="nasa_images",
+        description="NASA's image library",
         summary=nasa_images_summary,
-        dialog=NasaImagesDialog,
+        form=NasaImagesForm,
         logo="nasa.svg",
     ),
     Source(
         key="wikimedia",
-        summary=lambda s: _with_resolution(
-            "Picture of the day", s.sources.wikimedia.atleast
-        ),
-        dialog=WikimediaDialog,
+        description="Pictures of the day, since 2007",
+        summary=lambda s: _with_resolution("Picture of the day", s.atleast),
+        form=WikimediaForm,
         logo="wikimedia.svg",
     ),
     Source(
         key="bing",
+        description="Picture of the day, last 8 days",
         summary=lambda _: "Picture of the day · last 8 days · 4K",
         logo="bing.png",
     ),
     Source(
         key="spotlight",
+        description="Windows lock screen pictures",
         summary=lambda _: "Windows lock screen pictures · 4K",
         logo="windows.svg",
     ),
 ]
+
+
+# --- Wallhaven account -----------------------------------------------------
+
+
+class _KeyTester(QObject):
+    """Tries a Wallhaven API key off the UI thread."""
+
+    done = Signal(str)  # the error, or "" when the key works
+
+    def start(self, key: str) -> None:
+        threading.Thread(target=self._run, args=(key,), daemon=True).start()
+
+    def _run(self, key: str) -> None:
+        try:
+            WallhavenRequester(key).check_key()
+        except SourceAPIError as e:
+            # 401 without a key, 404 with a wrong one.
+            refused = e.status_code in (401, 404)
+            self.done.emit("Wallhaven refused this key." if refused else str(e))
+        except WallnextError as e:
+            self.done.emit(str(e))
+        else:
+            self.done.emit("")
+
+
+class WallhavenAccount(QWidget):
+    """The Wallhaven API key, kept in the Credential Manager, and a test of it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._key = QLineEdit(credentials.get("wallhaven"), placeholderText="API key")
+        self._key.setEchoMode(QLineEdit.EchoMode.Password)
+        self._key.setClearButtonEnabled(True)
+        self._key.setMinimumWidth(260)
+        self._key.editingFinished.connect(self._save)
+        self._key.textEdited.connect(lambda _: self._status.clear())
+        self._test_button = QPushButton("Test")
+        self._test_button.clicked.connect(self._test)
+        self._status = StatusIcon()
+        self._tester = _KeyTester(self)
+        self._tester.done.connect(self._on_tested)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self._key)
+        layout.addWidget(self._test_button)
+        layout.addWidget(self._status)
+
+    @staticmethod
+    def hint() -> QLabel:
+        label = secondary(
+            "Optional API key: only needed for your private collections. Copy it "
+            'from <a href="https://wallhaven.cc/settings/account">Settings → '
+            "Account</a> on Wallhaven. Kept in the Windows Credential Manager."
+        )
+        label.setOpenExternalLinks(True)
+        return label
+
+    def _save(self) -> None:
+        key = self._key.text().strip()
+        if key != credentials.get("wallhaven"):
+            credentials.put("wallhaven", key)
+
+    def _test(self) -> None:
+        self._save()
+        key = self._key.text().strip()
+        if not key:
+            self._status.error("Paste your API key first.")
+            return
+        self._test_button.setEnabled(False)
+        self._status.busy()
+        self._tester.start(key)
+
+    def _on_tested(self, error: str) -> None:
+        self._test_button.setEnabled(True)
+        if error:
+            self._status.error(error)
+        else:
+            self._status.ok("Connected: the key works.")

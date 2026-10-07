@@ -6,10 +6,9 @@ Rectangle {
     id: root
     color: "black"
 
-    required property var pictures   // file URLs, already shuffled
-    property int shown: 9000         // ms each picture stays
-    property int fade: 1800          // ms of cross-fade
-    property int next: 0
+    required property var feeder     // gives each next picture: feeder.take()
+    property int shown: 20000        // ms each picture stays
+    property int fade: 3000          // ms of cross-fade
 
     component Slide: Image {
         id: slide
@@ -31,13 +30,13 @@ Rectangle {
             Translate { id: drift }
         ]
         function play() {
-            driftX = (Math.random() - 0.5) * width * 0.06
-            driftY = (Math.random() - 0.5) * height * 0.06
+            driftX = (Math.random() - 0.5) * width * 0.04
+            driftY = (Math.random() - 0.5) * height * 0.04
             kenBurns.restart()
         }
         ParallelAnimation {
             id: kenBurns
-            NumberAnimation { target: zoom; properties: "xScale,yScale"; from: 1.0; to: 1.12; duration: root.shown + root.fade }
+            NumberAnimation { target: zoom; properties: "xScale,yScale"; from: 1.0; to: 1.08; duration: root.shown + root.fade }
             NumberAnimation { target: drift; property: "x"; from: 0; to: slide.driftX; duration: root.shown + root.fade }
             NumberAnimation { target: drift; property: "y"; from: 0; to: slide.driftY; duration: root.shown + root.fade }
         }
@@ -49,11 +48,8 @@ Rectangle {
     property Item front: a
 
     function advance() {
-        if (pictures.length === 0)
-            return
         const back = front === a ? b : a
-        back.source = pictures[next]
-        next = (next + 1) % pictures.length
+        back.source = feeder.take()
         back.play()
         back.z = 1
         front.z = 0

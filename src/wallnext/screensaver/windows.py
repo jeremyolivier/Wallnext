@@ -4,6 +4,7 @@ What the right-click "Install" on a .scr does: point HKCU\\Control Panel\\Deskto
 at it, then apply the change with SystemParametersInfo.
 """
 
+import shutil
 import sys
 import winreg
 from pathlib import Path
@@ -20,8 +21,17 @@ _APPLY = win32con.SPIF_UPDATEINIFILE | win32con.SPIF_SENDCHANGE
 
 
 def scr_path() -> Path | None:
-    """wallnext.scr next to the running exe; None when running from source."""
+    """wallnext.scr next to the running exe, made from wallnext.exe if missing.
+
+    Windows only runs .scr files as screensavers, and a .scr is just an exe:
+    `just build` copies wallnext.exe to it. From source (`uv run wallnext`), the
+    running exe is the venv's python, beside uv's wallnext.exe launcher, which
+    works under another name just as well.
+    """
     path = Path(sys.executable).with_name("wallnext.scr")
+    launcher = path.with_name("wallnext.exe")
+    if not path.exists() and launcher.exists():
+        shutil.copy2(launcher, path)
     return path if path.exists() else None
 
 
@@ -59,7 +69,7 @@ def timeout_minutes() -> int:
 def enable(timeout: int) -> None:
     scr = scr_path()
     if scr is None:
-        raise WallnextError("The screensaver is only available in the installed app.")
+        raise WallnextError("No wallnext.exe to run as the screensaver.")
     # Short (8.3) path: older parts of Windows mishandle spaces in this value.
     with winreg.OpenKey(
         winreg.HKEY_CURRENT_USER, _DESKTOP, 0, winreg.KEY_SET_VALUE

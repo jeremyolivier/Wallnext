@@ -1,0 +1,411 @@
+"""The Home page: the current wallpaper, the schedule, and one card per screen."""
+
+import subprocess
+import sys
+import threading
+from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from wallnext import config as cfg
+from wallnext import lockscreen, scheduler, sources
+from wallnext.exceptions import WallnextError
+from wallnext.gui.sources import SOURCES
+from wallnext.gui.widgets import (
+    SCREENS,
+    BandCard,
+    Card,
+    Hero,
+    Segmented,
+    Stepper,
+    Toggle,
+    combo_box,
+    glyph_icon,
+    row_text,
+    secondary,
+    source_tile,
+)
+from wallnext.refresh import refresh
+from wallnext.screensaver import cache
+from wallnext.screensaver import windows as screensaver
+from wallnext.wallpaper import current_wallpaper
+
+_STATUS_POLL_MS = 5000
+_INTERVALS = {10: "10 min", 30: "30 min", 60: "1 h", 180: "3 h", 24 * 60: "1 day"}
+_LOCK_MODES = {"off": "Off", "same": "Same as desktop", "feed": "Own feed"}
+_DEFAULT_DELAY = 10  # minutes before the screensaver starts
+# Segoe Fluent Icons code points.
+_NEXT, _OPEN, _PLAY, _SYNC = "\ue893", "\ue8a7", "\ue768", "\ue895"
+_SOURCES = {source.key: source for source in SOURCES}
+# The key of a picture's source, from the class wallnext.sources.identify returns.
+_KEY_OF = {cls: key for key, cls in sources.SOURCES.items()}
+
+
+def _interval_label(minutes: int) -> str:
+    return _INTERVALS.get(minutes, f"{minutes} min")
+
+
+def _in_background(work: Callable[[], object], done: Signal) -> None:
+    """Run `work` off the UI thread, then emit `done` with its result or error."""
+
+    def run() -> None:
+        try:
+            done.emit(work())
+        except WallnextError as e:
+            done.emit(e)
+
+    threading.Thread(target=run, daemon=True).start()
+
+
+class _Jobs(QObject):
+    """Signals back from background work, delivered on the UI thread."""
+
+    fetched = Signal(object)  # a path, or the WallnextError
+
+
+class HomePage(QWidget):
+    """`followers_changed` fires when a screen follows another feed,
+    `wallpaper_changed` when a new wallpaper shows (the first one included)."""
+
+    followers_changed = Signal()
+    wallpaper_changed = Signal()
+    status_changed = Signal(bool, str, str)  # on, title, subtitle: the rail's chip
+
+    def __init__(
+        self,
+        settings: Callable[[], cfg.Settings],
+        store: Callable[[cfg.Settings], None],
+    ) -> None:
+        super().__init__()
+        self._settings = settings
+        self._store = store
+        self._feed_combos: dict[str, QComboBox] = {}
+        self._jobs = _Jobs(self)
+        self._jobs.fetched.connect(self._on_fetched)
+
+        self._hero = Hero()
+        self._hero.view.setIcon(glyph_icon(_OPEN, self, "white"))
+        self._hero.view.clicked.connect(self._open_page)
+        self._hero.next.setIcon(glyph_icon(_NEXT, self, "#111116"))
+        self._hero.next.setText("Next wallpaper")
+        self._hero.next.clicked.connect(self._next_wallpaper)
+        self._page_url = ""
+
+        cards = QHBoxLayout()
+        cards.setSpacing(16)
+        cards.addWidget(self._desktop_card(), 1)
+        cards.addWidget(self._lock_screen_card(), 1)
+        cards.addWidget(self._screensaver_card(), 1)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(16)
+        layout.addWidget(self._hero)
+        layout.addWidget(self._schedule_bar())
+        layout.addLayout(cards)
+
+        self._shown_sources: list[str] = []
+        self._shown_wallpaper: Path | None = None
+        self._poll = QTimer(self, interval=_STATUS_POLL_MS)
+        self._poll.timeout.connect(self.refresh)
+        self._poll.start()
+        self.refresh_feeds()
+
+    # --- building ---------------------------------------------------------
+
+    def _feed_combo(self, follower: str) -> QComboBox:
+        """A combo choosing the feed a screen follows."""
+        combo = combo_box()
+        combo.setMinimumWidth(150)
+        self._feed_combos[follower] = combo
+        combo.currentIndexChanged.connect(
+            lambda: self._follow(follower, combo.currentData())
+        )
+        return combo
+
+    def _schedule_bar(self) -> QWidget:
+        self._auto = Toggle()
+        self._auto.toggled.connect(self._on_auto)
+        self._interval = Segmented(_INTERVALS)
+        self._interval.changed.connect(self._on_interval)
+        text = QWidget()
+        row = QHBoxLayout(text)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(16)
+        row.addWidget(self._auto)
+        row.addWidget(
+            row_text(
+                "Change automatically",
+                "Windows does it in the background, even with this window closed.",
+            ),
+            1,
+        )
+        card = Card()
+        card.add_row(text, self._interval)
+        return card
+
+    def _desktop_card(self) -> QWidget:
+        card = BandCard(*reversed(SCREENS["wallpaper_feed"]))
+        self._desktop_band = card.band
+        self._changes = QLabel()
+        self._sources = QHBoxLayout()
+        self._sources.setSpacing(4)
+        sources_row = QWidget()
+        sources_row.setLayout(self._sources)
+        card.add_row(QLabel("Feed"), self._feed_combo("wallpaper_feed"))
+        card.add_row(QLabel("Changes"), self._changes)
+        card.add_row(QLabel("Sources"), sources_row)
+        return card
+
+    def _lock_screen_card(self) -> QWidget:
+        card = BandCard(*reversed(SCREENS["lockscreen_feed"]))
+        self._lock_band = card.band
+        self._lock_mode = Segmented(_LOCK_MODES)
+        self._lock_mode.changed.connect(self._on_lock_mode)
+        self._lock_hint = secondary("")
+        card.add_row(QLabel("Picture"), self._lock_mode)
+        card.add_row(QLabel("Feed"), self._feed_combo("lockscreen_feed"))
+        card.add_row(self._lock_hint)
+        return card
+
+    def _screensaver_card(self) -> QWidget:
+        installed = screensaver.scr_path() is not None
+        self._saver = Toggle()
+        self._saver.setEnabled(installed)
+        self._saver.toggled.connect(self._on_screensaver)
+        card = BandCard(*reversed(SCREENS["screensaver_feed"]), corner=self._saver)
+        self._saver_band = card.band
+
+        enabled = screensaver.is_enabled()
+        self._delay = Stepper(
+            screensaver.timeout_minutes() if enabled else _DEFAULT_DELAY, 1, 120, "min"
+        )
+        self._delay.changed.connect(self._on_delay)
+        preview = QPushButton()
+        preview.setIcon(glyph_icon(_PLAY, self))
+        preview.clicked.connect(self._preview)
+
+        card.add_row(QLabel("Feed"), self._feed_combo("screensaver_feed"))
+        card.add_row(QLabel("Start after"), self._delay)
+        card.add_row(row_text("Preview", "New pictures load while it runs."), preview)
+        if not installed:
+            card.add_row(secondary("No wallnext.exe to run as the screensaver."))
+        return card
+
+    # --- showing ----------------------------------------------------------
+
+    def refresh(self) -> None:
+        """Show the current state: the wallpaper, the schedule, each screen."""
+        settings = self._settings()
+        wallpaper = current_wallpaper()
+        self._show_wallpaper(settings, wallpaper)
+        next_run = self._show_schedule(settings)
+
+        changes = f"Every {_interval_label(settings.interval_seconds // 60)}"
+        self._changes.setText(
+            f"{changes} · next {next_run:%H:%M}" if next_run else "When you ask"
+        )
+        self._desktop_band.set_pictures([wallpaper] if wallpaper else [])
+        kinds = list(dict.fromkeys(s.source_type for s in settings.wallpaper_sources()))
+        if kinds != self._shown_sources:
+            self._shown_sources = kinds
+            while item := self._sources.takeAt(0):
+                item.widget().deleteLater()
+            for kind in kinds:
+                self._sources.addWidget(source_tile(_SOURCES[kind].logo, 20))
+
+        self._show_lock_screen(settings, wallpaper)
+        self._show_screensaver()
+
+    def refresh_feeds(self) -> None:
+        """Refill the feed combos, then show everything, after feeds changed.
+
+        Not on each poll: refilling a combo would close its open list.
+        """
+        settings = self._settings()
+        for follower, combo in self._feed_combos.items():
+            combo.blockSignals(True)
+            combo.clear()
+            for feed in settings.feeds:
+                combo.addItem(feed.name, feed.id)
+            combo.setCurrentIndex(max(0, combo.findData(getattr(settings, follower))))
+            combo.blockSignals(False)
+        self.refresh()
+
+    def _show_wallpaper(self, settings: cfg.Settings, wallpaper: Path | None) -> None:
+        if wallpaper != self._shown_wallpaper:
+            self._shown_wallpaper = wallpaper
+            self.wallpaper_changed.emit()
+        size = self._hero.set_picture(wallpaper)
+        origin = sources.identify(wallpaper) if wallpaper else None
+        feed = settings.feed(settings.wallpaper_feed)
+        self._hero.pill = f"On your desktop · from feed {feed.name}" if feed else ""
+        self._hero.title = wallpaper.stem if wallpaper else "No wallpaper yet"
+        self._hero.logo = _SOURCES[_KEY_OF[origin[0]]].logo if origin else ""
+        caption = [origin[0].name] if origin else []
+        if not size.isEmpty():
+            caption.append(f"{size.width()} × {size.height()}")
+        self._hero.caption = " · ".join(caption)
+        self._page_url = origin[1] if origin else ""
+        self._hero.view.setVisible(bool(origin))
+        if origin:
+            self._hero.view.setText(f"View on {origin[0].name}")
+        self._hero.update()
+
+    def _show_schedule(self, settings: cfg.Settings) -> datetime | None:
+        """Show whether the wallpaper changes by itself; returns its next change."""
+        state = None
+        if scheduler.is_installed():
+            try:
+                state = scheduler.status()
+            except WallnextError:
+                pass
+        on = state is not None and state.state != scheduler.State.DISABLED
+        self._auto.blockSignals(True)
+        self._auto.setChecked(on)
+        self._auto.blockSignals(False)
+        self._interval.set_value(settings.interval_seconds // 60)
+        self._interval.setEnabled(on)
+
+        feed = settings.feed(settings.wallpaper_feed)
+        every = f"Every {_interval_label(settings.interval_seconds // 60)}"
+        next_run = state.next_run if on else None
+        if on:
+            when = f"{next_run:%H:%M}" if next_run else "—"
+            self.status_changed.emit(
+                True, f"Next change at {when}", f"{every} · feed {feed.name}"
+            )
+        else:
+            self.status_changed.emit(
+                False, "Automatic change off", "Turn it on from Home"
+            )
+        return next_run
+
+    def _show_lock_screen(self, settings: cfg.Settings, wallpaper: Path | None) -> None:
+        mode = settings.lock_screen_mode
+        self._lock_mode.set_value(mode)
+        self._feed_combos["lockscreen_feed"].setEnabled(mode == "feed")
+        feed = settings.feed(settings.lockscreen_feed)
+        self._lock_hint.setText(
+            {
+                "off": "Windows keeps its own lock screen picture.",
+                "same": "Follows each new desktop wallpaper.",
+                "feed": f"Changes with each wallpaper, from feed {feed.name}.",
+            }[mode]
+        )
+        picture = wallpaper
+        own = settings.download_dir / "lockscreen"
+        if mode == "feed" and own.exists():
+            picture = max(own.iterdir(), key=lambda p: p.stat().st_mtime, default=None)
+        self._lock_band.set_pictures([picture] if picture else [])
+        self._lock_band.corner = f"{datetime.now().astimezone():%H:%M}"
+
+    def _show_screensaver(self) -> None:
+        self._saver.blockSignals(True)
+        self._saver.setChecked(screensaver.is_enabled())
+        self._saver.blockSignals(False)
+        self._saver_band.set_pictures(cache.pictures()[-4:])  # the last shown
+
+    # --- acting -----------------------------------------------------------
+
+    def _run(self, action: Callable[[], object]) -> None:
+        try:
+            action()
+        except WallnextError as e:
+            QMessageBox.warning(self, "Wallnext", str(e))
+        self.refresh()
+
+    def _follow(self, follower: str, feed_id: str) -> None:
+        self._store(self._settings().model_copy(update={follower: feed_id}))
+        self.followers_changed.emit()
+        self.refresh()
+
+    def _open_page(self) -> None:
+        if self._page_url:
+            QDesktopServices.openUrl(QUrl(self._page_url))
+
+    def _next_wallpaper(self) -> None:
+        self._hero.next.setEnabled(False)
+        self._hero.next.setText("Fetching…")
+        self._hero.next.setIcon(glyph_icon(_SYNC, self, "#111116"))
+        self._hero.set_busy(True)
+        settings = self._settings()
+        _in_background(
+            lambda: refresh(settings, settings.download_dir), self._jobs.fetched
+        )
+
+    def _on_fetched(self, result: object) -> None:
+        self._hero.next.setEnabled(True)
+        self._hero.next.setText("Next wallpaper")
+        self._hero.next.setIcon(glyph_icon(_NEXT, self, "#111116"))
+        self._hero.set_busy(False)
+        if isinstance(result, WallnextError):
+            self.refresh()
+            QMessageBox.warning(self, "Wallnext", str(result))
+        elif self._auto.isChecked():  # count the interval from now
+            interval = self._settings().interval_seconds
+            self._run(lambda: scheduler.restart_countdown(interval))
+        else:
+            self.refresh()
+
+    def _on_auto(self, on: bool) -> None:
+        interval = self._settings().interval_seconds
+        if not on:
+            self._run(scheduler.stop)
+        elif scheduler.is_installed():
+            self._run(scheduler.start)
+        else:
+            self._run(lambda: scheduler.install(interval))
+
+    def _on_interval(self, minutes: int) -> None:
+        settings = self._settings().model_copy(
+            update={"interval_seconds": minutes * 60}
+        )
+        self._store(settings)
+        if scheduler.is_installed():
+            self._run(lambda: scheduler.set_interval(settings.interval_seconds))
+        else:
+            self.refresh()
+
+    def _on_lock_mode(self, mode: str) -> None:
+        self._store(self._settings().model_copy(update={"lock_screen_mode": mode}))
+        wallpaper = current_wallpaper()
+        if mode == "same" and wallpaper:  # don't wait for the next change
+            self._run(lambda: lockscreen.set_picture(wallpaper))
+        else:
+            self.refresh()
+
+    def _on_screensaver(self, on: bool) -> None:
+        try:
+            if on:
+                screensaver.enable(self._delay.value())
+            else:
+                screensaver.disable()
+        except WallnextError as e:
+            QMessageBox.warning(self, "Wallnext", str(e))
+        self.refresh()
+
+    def _on_delay(self, minutes: int) -> None:
+        if screensaver.is_enabled():
+            screensaver.set_timeout(minutes)
+
+    def _preview(self) -> None:
+        scr = screensaver.scr_path()
+        command = (
+            [str(scr), "/s"]
+            if scr
+            else [sys.executable, "-m", "wallnext.screensaver"]  # from source
+        )
+        subprocess.Popen(command)
