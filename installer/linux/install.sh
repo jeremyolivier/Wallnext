@@ -1,8 +1,10 @@
 #!/bin/sh
 # Install, update or remove Wallnext on Linux, for the current user (no sudo).
 #
-#   curl -fsSL https://github.com/jeremyolivier/wallnext/releases/latest/download/install.sh | sh
-#   curl -fsSL https://github.com/jeremyolivier/wallnext/releases/latest/download/install.sh | sh -s -- --uninstall
+#   wget -qO- https://github.com/jeremyolivier/wallnext/releases/latest/download/install.sh | sh
+#   wget -qO- https://github.com/jeremyolivier/wallnext/releases/latest/download/install.sh | sh -s -- --uninstall
+#
+# or with `curl -fsSL` instead of `wget -qO-`.
 #
 # WALLNEXT_ARCHIVE=<file> installs a local tarball instead of downloading one.
 set -eu
@@ -71,6 +73,7 @@ install_wallnext() {
     mkdir -p "${lib%/*}" "${bin%/*}" "${desktop%/*}" "${icon%/*}"
     rm -rf "$lib.new"
     cp -R "$work/wallnext" "$lib.new"
+    sh "$lib.new/fallback/add-libraries.sh" "$lib.new"
     rm -rf "$lib"
     mv "$lib.new" "$lib"
     ln -sfn "$lib/wallnext.bin" "$bin"
@@ -80,20 +83,11 @@ install_wallnext() {
     refresh_menu
 
     echo
-    check_libraries
     echo "Wallnext is installed. Open it from your applications menu, or run: $bin"
     case ":$PATH:" in
         *":${bin%/*}:"*) ;;
         *) echo "(Log out and back in to run it by name: ${bin%/*} is not in PATH yet.)" ;;
     esac
-}
-
-# Desktops have what the window needs; say so when this system does not.
-check_libraries() {
-    command -v ldd >/dev/null 2>&1 || return 0
-    missing=$(ldd "$lib/libQt6Gui.so.6" "$lib/PySide6/qt-plugins/platforms/libqxcb.so" 2>/dev/null |
-        awk '/not found/ { print $1 }' | sort -u | tr '\n' ' ')
-    [ -z "$missing" ] || echo "Warning: install these system libraries to open the window: $missing"
 }
 
 uninstall_wallnext() {

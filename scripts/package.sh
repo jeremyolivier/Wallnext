@@ -17,6 +17,7 @@ app="$stage/tar/wallnext"
 cp -R "$build/main.dist" "$app"
 cp "$root/installer/linux/wallnext.desktop" "$app/"
 cp "$root/src/wallnext/gui/icons/wallnext.svg" "$app/"
+cp "$root/installer/linux/add-libraries.sh" "$app/fallback/"
 chmod -R u+rwX,go+rX,go-w "$app"
 
 tarball=wallnext-linux-x86_64.tar.gz
@@ -42,7 +43,7 @@ Version: $version
 Architecture: amd64
 Maintainer: Jérémy Olivier <noreply@github.com>
 Installed-Size: $(du -sk "$deb/opt" | cut -f1)
-Depends: libc6 (>= 2.35), libgl1, libegl1, libfontconfig1, libdbus-1-3, libxkbcommon0, libxcb-cursor0, libxcb-shape0, libxcb-xkb1, libx11-xcb1, libwayland-client0, libwayland-cursor0, libwayland-egl1
+Depends: libc6 (>= 2.35)
 Recommends: gnome-keyring | kwalletmanager
 Section: graphics
 Priority: optional
@@ -50,5 +51,25 @@ Homepage: https://github.com/jeremyolivier/wallnext
 Description: Change your desktop wallpaper on a schedule
  Pictures from Wallhaven, NASA, Wikimedia Commons, Bing or Windows Spotlight.
 CONTROL
+# Libraries the system lacks come from the package itself, as with install.sh.
+cat >"$deb/DEBIAN/postinst" <<'SCRIPT'
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    sh /opt/wallnext/fallback/add-libraries.sh /opt/wallnext
+fi
+SCRIPT
+cat >"$deb/DEBIAN/prerm" <<'SCRIPT'
+#!/bin/sh
+set -e
+added=/opt/wallnext/fallback/added
+if [ -f "$added" ]; then
+    while read -r name; do
+        rm -f "/opt/wallnext/$name"
+    done <"$added"
+    rm -f "$added"
+fi
+SCRIPT
+chmod 755 "$deb/DEBIAN/postinst" "$deb/DEBIAN/prerm"
 dpkg-deb --root-owner-group --build "$deb" "$dist/wallnext-linux-amd64.deb" >/dev/null
 ls -lh "$dist"

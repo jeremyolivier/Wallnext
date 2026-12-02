@@ -37,7 +37,7 @@ build:
     uv run nuitka {{ linux_flags }} src/wallnext/main.py
     cp LICENSE build/main.dist/LICENSE.txt
     uv run python -m wallnext.notices build/main.dist/THIRD-PARTY-NOTICES.txt
-    ./scripts/bundle-libs.sh build/main.dist
+    uv run ./scripts/bundle-libs.sh build/main.dist
 
 # Zip the build with its Scoop manifest into build/dist (base_url: where the zip will be downloaded from)
 [windows]
