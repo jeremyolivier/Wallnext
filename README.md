@@ -27,7 +27,8 @@ and double-click it.
 Then open **Wallnext** from your applications menu. It works with GNOME,
 Cinnamon, KDE Plasma, XFCE, MATE, Budgie, LXQt, LXDE and Sway, and with any X11
 window manager that has `feh`. It needs glibc 2.35 or newer (Ubuntu 22.04, Mint
-21, Debian 12, Fedora 36…). Automatic changes need systemd.
+21, Debian 12, Fedora 36…) and the graphics libraries every desktop has
+(`libEGL`, `libGL`). Automatic changes need systemd.
 
 ### Windows
 

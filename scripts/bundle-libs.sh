@@ -8,8 +8,8 @@ set -eu
 
 dist=$1
 libraries="libxcb-cursor.so.0 libxcb-icccm.so.4 libxcb-image.so.0
-libxcb-keysyms.so.1 libxcb-render-util.so.0 libxcb-util.so.1
-libxkbcommon-x11.so.0"
+libxcb-keysyms.so.1 libxcb-render-util.so.0 libxcb-shape.so.0
+libxcb-util.so.1 libxcb-xkb.so.1 libxkbcommon-x11.so.0"
 
 for name in $libraries; do
     path=

@@ -11,6 +11,9 @@ dist=$(cd "$1" && pwd)
 
 sudo apt-get update
 sudo apt-get install -y xvfb dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend
+# The runners have no desktop: add the libraries that every desktop has.
+sudo apt-get install -y libegl1 libgl1 libfontconfig1 libxkbcommon0 libdbus-1-3 \
+    libx11-xcb1 libwayland-client0 libwayland-cursor0 libwayland-egl1
 
 # A systemd user session, as after a desktop login.
 sudo loginctl enable-linger "$USER"
