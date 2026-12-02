@@ -8,6 +8,10 @@ $ErrorActionPreference = 'Stop'
 if ($env:CI -ne 'true') { throw 'Only meant for a throwaway CI machine.' }
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+Add-Type -Namespace Wallnext -Name Mouse -MemberDefinition @'
+[DllImport("user32.dll")]
+public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, System.UIntPtr extra);
+'@
 
 $shots = (New-Item -ItemType Directory -Force (Join-Path $env:RUNNER_TEMP 'screenshots')).FullName
 $data = Join-Path $env:APPDATA 'wallnext'
@@ -38,6 +42,13 @@ trap {
         $tail = (Get-Content $log -Tail 3) -join ' | '
     }
     Write-Host "::error title=Windows smoke test::line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message) | $tail"
+    if ($window) {
+        $seen = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.Condition]::TrueCondition) |
+            Where-Object { $_.Current.Name } |
+            ForEach-Object { "$($_.Current.ControlType.ProgrammaticName -replace '^ControlType\.') '$($_.Current.Name)'$(if ($_.Current.IsOffscreen) { ' (hidden)' })" }
+        Write-Host "::notice title=Elements of the window::$($seen -join '; ')"
+    }
     break
 }
 
@@ -89,6 +100,17 @@ function Find-Visible($window, [System.Windows.Automation.ControlType]$type, [st
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty, $type)
     $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $ofType) |
         Where-Object { -not $_.Current.IsOffscreen -and (-not $name -or $_.Current.Name -eq $name) }
+}
+
+# A real click: selecting a list entry through UI Automation does not open it.
+function Invoke-Click($window, $element) {
+    $window.SetFocus()
+    $box = $element.Current.BoundingRectangle
+    [System.Windows.Forms.Cursor]::Position = [System.Drawing.Point]::new(
+        [int]($box.X + $box.Width / 2), [int]($box.Y + $box.Height / 2))
+    Start-Sleep -Milliseconds 500
+    [Wallnext.Mouse]::mouse_event(2, 0, 0, 0, [System.UIntPtr]::Zero)  # left down
+    [Wallnext.Mouse]::mouse_event(4, 0, 0, 0, [System.UIntPtr]::Zero)  # left up
 }
 
 function Close-App($process) {
@@ -169,7 +191,7 @@ Save-Screenshot '2-window'
 $page = Wait-Until 'the Wallpaper page entry' {
     Find-Visible $window ([System.Windows.Automation.ControlType]::ListItem) 'Wallpaper'
 }
-$page.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+Invoke-Click $window $page
 $next = Wait-Until 'the Next wallpaper button' {
     Find-Visible $window ([System.Windows.Automation.ControlType]::Button) 'Next wallpaper'
 }
