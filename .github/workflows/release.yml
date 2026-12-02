@@ -1,6 +1,7 @@
 name: Release
 
-# Tags come from `just bump <kind>`, pushed with git push --follow-tags.
+# Tags come from `just bump <kind>` (final release) or `just rc` (release
+# candidate, published as a pre-release), pushed with git push --follow-tags.
 on:
   push:
     tags:
@@ -10,7 +11,19 @@ permissions:
   contents: write
 
 jobs:
+  # Final release or release candidate; refuses any other tag before building.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.kind.outputs.prerelease }}
+      download: ${{ steps.kind.outputs.download }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: kind
+        run: sh scripts/release-kind.sh "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" >>"$GITHUB_OUTPUT"
+
   release:
+    needs: version
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,10 +64,38 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: build/dist/*
+          prerelease: ${{ needs.version.outputs.prerelease }}
           generate_release_notes: true
           body: |
-            Install with the MSI below (no admin rights needed), or with Scoop:
+            ${{ needs.version.outputs.prerelease == 'true' && '**Release candidate, for testing.** The latest release and its installers skip it.' || '' }}
+
+            **Windows**: install with the MSI below (no admin rights needed), or with Scoop:
 
             ```powershell
-            scoop install https://github.com/${{ github.repository }}/releases/latest/download/wallnext.json
+            scoop install ${{ needs.version.outputs.download }}/wallnext.json
             ```
+
+            **Linux** (x86_64): on Debian, Ubuntu or Mint, open `wallnext-linux-amd64.deb`.
+            On any distribution, without sudo:
+
+            ```sh
+            wget -qO- ${{ needs.version.outputs.download }}/install.sh | sh
+            ```
+
+  linux:
+    needs: version
+    uses: ./.github/workflows/build-linux.yml
+
+  # After the Windows job, which creates the release.
+  publish-linux:
+    needs: [version, release, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          prerelease: ${{ needs.version.outputs.prerelease }}

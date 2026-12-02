@@ -14,6 +14,8 @@ import win32gui
 
 from wallnext.exceptions import WallnextError
 
+SUPPORTED = True
+
 _DESKTOP = r"Control Panel\Desktop"
 _SCREENSAVER = "SCRNSAVE.EXE"
 _APPLY = win32con.SPIF_UPDATEINIFILE | win32con.SPIF_SENDCHANGE

@@ -12,7 +12,6 @@ import math
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import IntEnum
 from pathlib import Path
@@ -26,6 +25,7 @@ import win32con
 import win32timezone  # noqa: F401 — lazily imported by pywin32, listed for Nuitka
 
 from wallnext.exceptions import WallnextError
+from wallnext.system.schedule import State, Status
 
 TASK_NAME = "wallnext"
 TASK_ARGUMENTS = "set-random"
@@ -49,26 +49,9 @@ class _Instances(IntEnum):
     IGNORE_NEW = 2
 
 
-class State(IntEnum):
-    UNKNOWN = 0
-    DISABLED = 1
-    QUEUED = 2
-    READY = 3
-    RUNNING = 4
-
-
 _CREATE_OR_UPDATE = 6
 _TASK_NEVER_RUN = 0x41303  # SCHED_S_TASK_HAS_NOT_RUN
 _NOT_FOUND = -2147024894  # HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND)
-
-
-@dataclass(frozen=True)
-class Status:
-    state: State
-    command: str
-    last_run: datetime | None
-    last_result: int | None
-    next_run: datetime | None
 
 
 @contextmanager

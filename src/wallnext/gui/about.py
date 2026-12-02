@@ -1,11 +1,8 @@
 """About page: version, license, third-party software, pictures and privacy."""
 
 import importlib.metadata
-import sys
 from collections.abc import Callable
 
-import win32api
-import pywintypes
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QFont, QFontDatabase, QIcon
 from PySide6.QtWidgets import (
@@ -22,23 +19,10 @@ from PySide6.QtWidgets import (
 
 from wallnext import notices
 from wallnext.gui.widgets import LOGO, Card, secondary, section_title, stacked
+from wallnext.system import credentials, paths
 
 AUTHOR = "Jérémy Olivier"
 REPOSITORY = "https://github.com/jeremyolivier/wallnext"
-
-
-def version() -> str:
-    if "__compiled__" in globals():
-        # Packaged by Nuitka: read the version `just build` put in the exe.
-        try:
-            info = win32api.GetFileVersionInfo(sys.executable, "\\")
-        except pywintypes.error:
-            # Some standalone builds do not expose the PE version resource
-            # through sys.executable.
-            return importlib.metadata.version("wallnext")
-        major_minor, patch = info["FileVersionMS"], info["FileVersionLS"]
-        return f"{major_minor >> 16}.{major_minor & 0xFFFF}.{patch >> 16}"
-    return importlib.metadata.version("wallnext")
 
 
 class _TextDialog(QDialog):
@@ -78,7 +62,8 @@ def sections(parent: QWidget) -> list[QWidget]:
     def show(title: str, text: Callable[[], str]) -> None:
         _TextDialog(title, text(), parent).exec()
 
-    name = QLabel(f"Wallnext {version()}")
+    # Packaged too: `just build` ships the metadata, candidate suffix included.
+    name = QLabel(f"Wallnext {importlib.metadata.version('wallnext')}")
     font = QFont(name.font())
     font.setWeight(QFont.Weight.DemiBold)
     name.setFont(font)
@@ -119,8 +104,8 @@ def sections(parent: QWidget) -> list[QWidget]:
     privacy.add_row(
         secondary(
             "No account, no tracking: Wallnext only contacts the sources you "
-            "enable. Settings and history stay in %APPDATA%\\wallnext; the "
-            "Wallhaven API key, in the Windows Credential Manager."
+            f"enable. Settings and history stay in {paths.DATA_LABEL}; the "
+            f"Wallhaven API key, in the {credentials.STORE}."
         )
     )
 

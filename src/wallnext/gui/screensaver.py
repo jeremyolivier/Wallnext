@@ -18,7 +18,8 @@ from PySide6.QtWidgets import (
 from wallnext import config as cfg
 from wallnext.exceptions import WallnextError
 from wallnext.gui.widgets import Card, row_text, secondary
-from wallnext.screensaver import cache, windows
+from wallnext.screensaver import cache
+from wallnext.system import screensaver
 
 # Pictures fetched by "Get more", and when turning it on with none ready.
 _FILL_COUNT = 10
@@ -38,7 +39,7 @@ class _Filler(QObject):
 
 
 def _preview_command() -> list[str]:
-    scr = windows.scr_path()
+    scr = screensaver.scr_path()
     if scr is not None:
         return [str(scr), "/s"]
     return [sys.executable, "-m", "wallnext.screensaver"]  # from source
@@ -48,10 +49,10 @@ class ScreensaverPage(QWidget):
     def __init__(self, settings: Callable[[], cfg.Settings]) -> None:
         super().__init__()
         self._settings = settings
-        installed = windows.scr_path() is not None
+        installed = screensaver.scr_path() is not None
 
         self._enabled = QCheckBox()
-        self._enabled.setChecked(windows.is_enabled())
+        self._enabled.setChecked(screensaver.is_enabled())
         self._enabled.setEnabled(installed)
         self._enabled.toggled.connect(self._on_toggle)
         hint = (
@@ -63,7 +64,9 @@ class ScreensaverPage(QWidget):
 
         self._delay = QSpinBox(minimum=1, maximum=120, suffix=" min")
         self._delay.setValue(
-            windows.timeout_minutes() if windows.is_enabled() else _DEFAULT_DELAY
+            screensaver.timeout_minutes()
+            if screensaver.is_enabled()
+            else _DEFAULT_DELAY
         )
         self._delay.setMinimumWidth(120)
         self._delay.editingFinished.connect(self._on_delay)
@@ -96,20 +99,20 @@ class ScreensaverPage(QWidget):
     def _on_toggle(self, on: bool) -> None:
         try:
             if on:
-                windows.enable(self._delay.value())
+                screensaver.enable(self._delay.value())
                 if not cache.pictures():
                     self._fill()
             else:
-                windows.disable()
+                screensaver.disable()
         except WallnextError as e:
             QMessageBox.warning(self, "Wallnext", str(e))
         self._enabled.blockSignals(True)
-        self._enabled.setChecked(windows.is_enabled())
+        self._enabled.setChecked(screensaver.is_enabled())
         self._enabled.blockSignals(False)
 
     def _on_delay(self) -> None:
-        if windows.is_enabled():
-            windows.set_timeout(self._delay.value())
+        if screensaver.is_enabled():
+            screensaver.set_timeout(self._delay.value())
 
     def _fill(self) -> None:
         self._more.setEnabled(False)

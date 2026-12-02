@@ -25,10 +25,11 @@ from PySide6.QtWidgets import (
 )
 
 from wallnext import config as cfg
-from wallnext import credentials, sources
+from wallnext import sources
 from wallnext.exceptions import WallnextError
 from wallnext.gui.widgets import Card, secondary, section_title, stacked
 from wallnext.sources.wallhaven.client import WallhavenRequester
+from wallnext.system import credentials
 
 
 class SourceDialog(Protocol):
@@ -198,13 +199,14 @@ class WallhavenDialog(_SettingsDialog):
         self.add_row("Purity", self._purity, "Also applies to your collection")
 
         self._username = QLineEdit(settings.username, placeholderText="Your username")
-        self._api_key = QLineEdit(credentials.get("wallhaven"))
+        self._stored_key = credentials.get("wallhaven")
+        self._api_key = QLineEdit(self._stored_key)
         self._api_key.setEchoMode(QLineEdit.EchoMode.Password)
         self._api_key.setPlaceholderText("Optional")
         key_hint = secondary(
             "For private collections and favorites. Copy it from "
             '<a href="https://wallhaven.cc/settings/account">Settings → Account'
-            "</a> on Wallhaven. Kept in the Windows Credential Manager."
+            f"</a> on Wallhaven. Kept in the {credentials.STORE}."
         )
         key_hint.setOpenExternalLinks(True)
         self._collection = QComboBox()
@@ -258,7 +260,15 @@ class WallhavenDialog(_SettingsDialog):
                 self, "Wallhaven", "Enter your username and pick a collection."
             )
             return
-        credentials.put("wallhaven", self._api_key.text().strip())
+        key = self._api_key.text().strip()
+        # Only write a changed key: an unreadable store reads as empty, and
+        # writing that back would erase the key.
+        if key != self._stored_key:
+            try:
+                credentials.put("wallhaven", key)
+            except WallnextError as e:
+                QMessageBox.warning(self, "Wallhaven", str(e))
+                return
         super().accept()
 
     def settings(self) -> cfg.Settings:

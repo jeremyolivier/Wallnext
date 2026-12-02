@@ -18,6 +18,7 @@ _FONT_SIZE = 11
 def run(page: str | None = None) -> None:
     app = QApplication(sys.argv)
     app.setApplicationDisplayName("Wallnext")
+    app.setDesktopFileName("wallnext")  # Linux: matches wallnext.desktop
     app.setWindowIcon(QIcon(str(LOGO)))
     if _FONT in QFontDatabase.families():
         app.setFont(QFont(_FONT, _FONT_SIZE))
