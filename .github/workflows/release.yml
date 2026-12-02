@@ -63,7 +63,7 @@ jobs:
             On any distribution, without sudo:
 
             ```sh
-            curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/install.sh | sh
+            wget -qO- https://github.com/${{ github.repository }}/releases/latest/download/install.sh | sh
             ```
 
   linux:

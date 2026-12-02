@@ -12,13 +12,16 @@ pictures from Wallhaven, NASA, Wikimedia Commons, Bing or Windows Spotlight.
 
 ### Linux
 
-On any distribution (x86_64), for your user only, without sudo:
+On any distribution (x86_64), for your user only, without sudo and with nothing
+to install first:
 
 ```sh
-curl -fsSL https://github.com/jeremyolivier/wallnext/releases/latest/download/install.sh | sh
+wget -qO- https://github.com/jeremyolivier/wallnext/releases/latest/download/install.sh | sh
 ```
 
-Run it again to update; add `-s -- --uninstall` after `sh` to remove Wallnext.
+(On a system with `curl` but no `wget`, start with `curl -fsSL` instead of
+`wget -qO-`.) Run it again to update; add `-s -- --uninstall` after `sh` to
+remove Wallnext.
 
 On Debian, Ubuntu or Linux Mint you can instead download
 [`wallnext-linux-amd64.deb`](https://github.com/jeremyolivier/wallnext/releases/latest/download/wallnext-linux-amd64.deb)
@@ -27,8 +30,8 @@ and double-click it.
 Then open **Wallnext** from your applications menu. It works with GNOME,
 Cinnamon, KDE Plasma, XFCE, MATE, Budgie, LXQt, LXDE and Sway, and with any X11
 window manager that has `feh`. It needs glibc 2.35 or newer (Ubuntu 22.04, Mint
-21, Debian 12, Fedora 36…) and the graphics libraries every desktop has
-(`libEGL`, `libGL`). Automatic changes need systemd.
+21, Debian 12, Fedora 36…); the other libraries come with it, and are only used
+where the system lacks them. Automatic changes need systemd.
 
 ### Windows
 
