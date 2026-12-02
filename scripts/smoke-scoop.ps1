@@ -109,7 +109,8 @@ $manifest.version = '99.0.0'
 $manifest.architecture.'64bit'.url = 'http://127.0.0.1:8123/wallnext-99.0.0-win64.zip'
 $manifest | ConvertTo-Json -Depth 10 | Set-Content $path
 Invoke-Scoop update wallnext
-$installed = (Get-Content "$app\manifest.json" -Raw | ConvertFrom-Json).version
+# `current` is a junction to the folder of the installed version.
+$installed = Split-Path (@((Get-Item $app).Target)[0]) -Leaf
 if ($installed -ne '99.0.0') { throw "scoop update left version $installed." }
 Assert-Task 'after scoop update'
 
