@@ -5,6 +5,8 @@
 set -eu
 
 version=$1
+# Debian sorts "~" first: 2.1.0~rc1 comes before the final 2.1.0.
+deb_version=$(printf %s "$version" | sed 's/rc/~rc/')
 root=$(cd "$(dirname "$0")/.." && pwd)
 build="$root/build"
 dist="$build/dist"
@@ -24,6 +26,13 @@ tarball=wallnext-linux-x86_64.tar.gz
 tar -czf "$dist/$tarball" -C "$stage/tar" --owner=0 --group=0 wallnext
 (cd "$dist" && sha256sum "$tarball" >"$tarball.sha256")
 cp "$root/installer/linux/install.sh" "$dist/"
+# releases/latest skips release candidates: theirs downloads its own release.
+case $version in
+    *rc*)
+        sed -i "s|^RELEASE=.*|RELEASE=https://github.com/jeremyolivier/wallnext/releases/download/v$version|" \
+            "$dist/install.sh"
+        ;;
+esac
 
 if ! command -v dpkg-deb >/dev/null 2>&1; then
     echo "dpkg-deb not found: no .deb built."
@@ -39,7 +48,7 @@ cp "$app/wallnext.svg" "$deb/usr/share/icons/hicolor/scalable/apps/"
 chmod -R u+rwX,go+rX,go-w "$deb"
 cat >"$deb/DEBIAN/control" <<CONTROL
 Package: wallnext
-Version: $version
+Version: $deb_version
 Architecture: amd64
 Maintainer: Jérémy Olivier <noreply@github.com>
 Installed-Size: $(du -sk "$deb/opt" | cut -f1)

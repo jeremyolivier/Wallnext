@@ -8,7 +8,6 @@ import sys
 
 if sys.platform == "win32":
     from wallnext.system.windows import (
-        appinfo,
         credentials,
         display,
         lockscreen,
@@ -19,7 +18,6 @@ if sys.platform == "win32":
     )
 else:
     from wallnext.system.linux import (
-        appinfo,
         credentials,
         display,
         lockscreen,
@@ -30,7 +28,6 @@ else:
     )
 
 __all__ = [
-    "appinfo",
     "credentials",
     "display",
     "lockscreen",

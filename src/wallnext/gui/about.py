@@ -1,5 +1,6 @@
 """About page: version, license, third-party software, pictures and privacy."""
 
+import importlib.metadata
 from collections.abc import Callable
 
 from PySide6.QtCore import QSize
@@ -18,7 +19,7 @@ from PySide6.QtWidgets import (
 
 from wallnext import notices
 from wallnext.gui.widgets import LOGO, Card, secondary, section_title, stacked
-from wallnext.system import appinfo, credentials, paths
+from wallnext.system import credentials, paths
 
 AUTHOR = "Jérémy Olivier"
 REPOSITORY = "https://github.com/jeremyolivier/wallnext"
@@ -61,7 +62,8 @@ def sections(parent: QWidget) -> list[QWidget]:
     def show(title: str, text: Callable[[], str]) -> None:
         _TextDialog(title, text(), parent).exec()
 
-    name = QLabel(f"Wallnext {appinfo.version()}")
+    # Packaged too: `just build` ships the metadata, candidate suffix included.
+    name = QLabel(f"Wallnext {importlib.metadata.version('wallnext')}")
     font = QFont(name.font())
     font.setWeight(QFont.Weight.DemiBold)
     name.setFont(font)

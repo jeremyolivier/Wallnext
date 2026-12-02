@@ -139,9 +139,35 @@ Windows exe with its MSI and Scoop manifest, and the Linux tarball, `.deb` and
 `install.sh`.
 
 ```bash
-just bump minor       # or major, patch
+just bump minor       # or major, patch, from main
 git push --follow-tags
 ```
+
+#### Release candidates
+
+To have a version tried before everyone gets it, tag a release candidate, from
+any branch. It is published as a GitHub pre-release: the latest release, and the
+install commands above, skip it.
+
+```bash
+just rc minor         # starts 2.1.0rc1 (or major, patch)
+just rc               # the next one: 2.1.0rc2
+git push --follow-tags
+
+just bump stable      # later, from main: releases 2.1.0
+```
+
+Testers take the files from the candidate's page under
+[Releases](https://github.com/jeremyolivier/wallnext/releases), or run the
+commands written there, such as:
+
+```sh
+wget -qO- https://github.com/jeremyolivier/wallnext/releases/download/v2.1.0rc1/install.sh | sh
+```
+
+The final release installs over its candidates. Going back from a candidate to an
+older release means uninstalling it first on Windows. With Scoop, uninstall
+before switching between a candidate and a release.
 
 ## License
 

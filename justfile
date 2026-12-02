@@ -3,6 +3,9 @@ set windows-shell := ["pwsh", "-NoProfile", "-Command"]
 
 version := `uv version --short --color never`
 
+# Windows only takes numbers: 2.1.0rc1 is numbered 2.1.0 in the exe and the MSI.
+numeric_version := replace_regex(version, 'rc[0-9]+$', '')
+
 # build/main.build is kept and LTO is off so rebuilds only recompile what changed.
 # Pygments lexers/styles are only used to colour code; keep just their _mapping index.
 common_flags := "--mode=standalone --assume-yes-for-downloads --enable-plugin=pyside6 --lto=no '--nofollow-import-to=pygments.lexers.[!_]*' '--nofollow-import-to=pygments.styles.[!_]*' --include-package-data=wallnext --include-distribution-metadata=wallnext --output-dir=build"
@@ -14,8 +17,8 @@ nuitka_flags := common_flags + " --output-filename=wallnext --windows-console-mo
 # program cannot be named "wallnext": its package data takes that folder name.
 linux_flags := common_flags + " --output-filename=wallnext.bin --noinclude-data-files=wallnext/screensaver/slideshow.qml --include-qt-plugins=platforms,wayland-shell-integration,wayland-decoration-client,wayland-graphics-integration-client"
 
-# Shown in the exe's Properties > Details, and read by the About page.
-version_info := "--product-name=Wallnext --file-description=Wallnext --product-version=" + version + " --file-version=" + version + " '--company-name=Jérémy Olivier' '--copyright=Copyright (c) 2026 Jérémy Olivier'"
+# Shown in the exe's Properties > Details.
+version_info := "--product-name=Wallnext --file-description=Wallnext --product-version=" + numeric_version + " --file-version=" + numeric_version + " '--company-name=Jérémy Olivier' '--copyright=Copyright (c) 2026 Jérémy Olivier'"
 
 # List the recipes
 default:
@@ -57,7 +60,7 @@ install-build:
 # Build the Windows installer into build/dist (needs WiX: scoop install wixtoolset)
 [windows]
 msi:
-    wix build installer/wallnext.wxs -arch x64 -d Version={{ version }} -b 'dist={{ justfile_directory() }}/build/main.dist' -b 'assets={{ justfile_directory() }}/assets' -o build/dist/Wallnext-{{ version }}.msi -pdbtype none -acceptEula wix7
+    wix build installer/wallnext.wxs -arch x64 -d Version={{ numeric_version }} -b 'dist={{ justfile_directory() }}/build/main.dist' -b 'assets={{ justfile_directory() }}/assets' -o build/dist/Wallnext-{{ version }}.msi -pdbtype none -acceptEula wix7
 
 # Build the exe and launch it, without installing it
 [windows]
@@ -77,8 +80,8 @@ scoop-uninstall:
 
 # The tag is annotated: `git push --follow-tags` leaves lightweight tags behind.
 
-# Bump the version (major, minor or patch), commit and tag it; then git push --follow-tags
-[arg("kind", pattern="major|minor|patch")]
+# Bump to a final release (major, minor, patch, or stable to end a candidate), commit and tag it; then git push --follow-tags
+[arg("kind", pattern="major|minor|patch|stable")]
 [windows]
 bump kind:
     if (git status --porcelain) { throw 'Commit or stash your changes first.' }
@@ -88,8 +91,8 @@ bump kind:
     git commit -m "🔖 Release v$(uv version --short --color never)"
     git tag -a "v$(uv version --short --color never)" -m "Release v$(uv version --short --color never)"
 
-# Bump the version (major, minor or patch), commit and tag it; then git push --follow-tags
-[arg("kind", pattern="major|minor|patch")]
+# Bump to a final release (major, minor, patch, or stable to end a candidate), commit and tag it; then git push --follow-tags
+[arg("kind", pattern="major|minor|patch|stable")]
 [linux]
 bump kind:
     test -z "$(git status --porcelain)" || { echo 'Commit or stash your changes first.'; exit 1; }
@@ -98,6 +101,26 @@ bump kind:
     git add pyproject.toml uv.lock
     git commit -m "🔖 Release v$(uv version --short --color never)"
     git tag -a "v$(uv version --short --color never)" -m "Release v$(uv version --short --color never)"
+
+# Commit and tag a release candidate on any branch (`just rc minor` starts one, `just rc` makes the next); then git push --follow-tags
+[arg("kind", pattern="next|major|minor|patch")]
+[windows]
+rc kind="next":
+    if (git status --porcelain) { throw 'Commit or stash your changes first.' }
+    uv version {{ if kind == "next" { "" } else { "--bump " + kind } }} --bump rc
+    git add pyproject.toml uv.lock
+    git commit -m "🔖 Release candidate v$(uv version --short --color never)"
+    git tag -a "v$(uv version --short --color never)" -m "Release candidate v$(uv version --short --color never)"
+
+# Commit and tag a release candidate on any branch (`just rc minor` starts one, `just rc` makes the next); then git push --follow-tags
+[arg("kind", pattern="next|major|minor|patch")]
+[linux]
+rc kind="next":
+    test -z "$(git status --porcelain)" || { echo 'Commit or stash your changes first.'; exit 1; }
+    uv version {{ if kind == "next" { "" } else { "--bump " + kind } }} --bump rc
+    git add pyproject.toml uv.lock
+    git commit -m "🔖 Release candidate v$(uv version --short --color never)"
+    git tag -a "v$(uv version --short --color never)" -m "Release candidate v$(uv version --short --color never)"
 
 # Render the app icon (assets/wallnext.ico, .png) from src/wallnext/gui/icons/wallnext.svg
 icon:
