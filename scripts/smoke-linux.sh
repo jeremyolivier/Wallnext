@@ -11,9 +11,6 @@ dist=$(cd "$1" && pwd)
 
 sudo apt-get update
 sudo apt-get install -y xvfb dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend
-# The runners have no desktop: add the libraries that every desktop has.
-sudo apt-get install -y libegl1 libgl1 libfontconfig1 libxkbcommon0 libdbus-1-3 \
-    libx11-xcb1 libwayland-client0 libwayland-cursor0 libwayland-egl1
 
 # A systemd user session, as after a desktop login.
 sudo loginctl enable-linger "$USER"
@@ -88,6 +85,17 @@ grep -q disabled status.txt || {
 sleep 10
 test "$(systemctl --user show wallnext.timer -p ActiveState --value)" = inactive
 "$wallnext" schedule start
+"$wallnext" schedule stop
+
+# A fresh XFCE, which has no wallpaper setting yet, and a bare window manager
+# with feh.
+sudo apt-get install -y xfconf feh x11-xserver-utils
+# shellcheck disable=SC2016  # $1 is for the inner shell
+XDG_CURRENT_DESKTOP=XFCE xvfb-run -a dbus-run-session -- sh -c \
+    '"$1" set-random && xfconf-query -c xfce4-desktop -lv' sh "$wallnext" >xfce.txt
+grep 'last-image.*wallnext/wallpapers' xfce.txt
+XDG_CURRENT_DESKTOP=openbox xvfb-run -a "$wallnext" set-random
+grep wallnext/wallpapers "$HOME/.fehbg"
 
 # Removal leaves no schedule behind.
 sh "$dist/install.sh" --uninstall
