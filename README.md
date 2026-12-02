@@ -127,6 +127,12 @@ automatic changes: that is what the schedule and the window call. The packaged
 Windows exe is a windowed app, so these commands print nothing in a terminal;
 use `uv run wallnext …` to see their output.
 
+CI also uses the packaged app on fresh VMs: on Windows, the MSI, the window,
+the wallpaper, the scheduled task and the screensaver
+(`scripts/smoke-windows.ps1`); on Ubuntu, the install, the systemd timer
+(`scripts/smoke-linux.sh`) and an XFCE session from its logon
+(`scripts/desktop-linux.sh`). Each run keeps screenshots as artifacts.
+
 What differs between the two systems lives in `src/wallnext/system`: `windows`
 and `linux` offer the same modules. Type-check each with its own libraries
 (`uv run ty check --exclude src/wallnext/system/windows` on Linux), as CI does.

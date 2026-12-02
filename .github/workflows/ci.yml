@@ -79,3 +79,26 @@ jobs:
         run: ./scripts/msi-upgrade.ps1
         env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: build/dist/*.msi
+          if-no-files-found: error
+
+  # A fresh VM, where Wallnext is installed from the MSI and used.
+  test-windows:
+    needs: build-windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
+      - run: ./scripts/smoke-windows.ps1 dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-windows
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
