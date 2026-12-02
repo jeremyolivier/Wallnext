@@ -19,6 +19,8 @@ jobs:
         with:
           enable-cache: true
       - uses: extractions/setup-just@v2
+      - name: Check that this version can be released
+        run: sh scripts/release-kind.sh "v$(uv version --short --color never)" "$GITHUB_REPOSITORY"
       # Qt links against them, and scripts/bundle-libs.sh keeps a copy in the
       # build for the systems that lack them.
       - name: Install Qt's system libraries
@@ -38,6 +40,13 @@ jobs:
         env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}
           NUITKA_CACHE_DIR: ${{ runner.temp }}/nuitka-cache
+      # What differs for a release candidate is all in the packaging.
+      - name: Pack a release candidate
+        run: |
+          ./scripts/package.sh 9.9.9rc1
+          test "$(dpkg-deb -f build/dist/wallnext-linux-amd64.deb Version)" = "9.9.9~rc1"
+          grep -x 'RELEASE=https://github.com/jeremyolivier/wallnext/releases/download/v9.9.9rc1' \
+            build/dist/install.sh
       - run: just package
         env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}

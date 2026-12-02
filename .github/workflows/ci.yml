@@ -48,6 +48,11 @@ jobs:
           path: ${{ runner.temp }}/nuitka-cache
           key: nuitka-${{ runner.os }}-${{ hashFiles('uv.lock', 'justfile') }}
           restore-keys: nuitka-${{ runner.os }}-
+      # Built as a release candidate, which asks the most of the Windows
+      # packaging. Nothing is committed.
+      - run: uv version --bump patch --bump rc
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
       - run: uv sync
         env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}
@@ -59,3 +64,18 @@ jobs:
         env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}
           NUITKA_CACHE_DIR: ${{ runner.temp }}/nuitka-cache
+      # Packaged as release.yml does, without publishing.
+      - run: just package "https://example.invalid"
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+      - name: Install WiX
+        run: |
+          dotnet tool install --global wix --version 7.0.0
+          "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
+      - run: just msi
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+      - name: A release candidate installs, and its final release replaces it
+        run: ./scripts/msi-upgrade.ps1
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
