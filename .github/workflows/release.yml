@@ -53,8 +53,31 @@ jobs:
           files: build/dist/*
           generate_release_notes: true
           body: |
-            Install with the MSI below (no admin rights needed), or with Scoop:
+            **Windows**: install with the MSI below (no admin rights needed), or with Scoop:
 
             ```powershell
             scoop install https://github.com/${{ github.repository }}/releases/latest/download/wallnext.json
             ```
+
+            **Linux** (x86_64): on Debian, Ubuntu or Mint, open `wallnext-linux-amd64.deb`.
+            On any distribution, without sudo:
+
+            ```sh
+            curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/install.sh | sh
+            ```
+
+  linux:
+    uses: ./.github/workflows/build-linux.yml
+
+  # After the Windows job, which creates the release.
+  publish-linux:
+    needs: [release, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

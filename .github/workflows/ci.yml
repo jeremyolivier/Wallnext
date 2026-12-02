@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            other: src/wallnext/system/windows
+          - os: windows-latest
+            other: src/wallnext/system/linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Each system's modules only type-check with its own libraries.
+      - run: uv run ty check --exclude ${{ matrix.other }}
+
+  build-linux:
+    uses: ./.github/workflows/build-linux.yml
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v2
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/nuitka-cache
+          key: nuitka-${{ runner.os }}-${{ hashFiles('uv.lock', 'justfile') }}
+          restore-keys: nuitka-${{ runner.os }}-
+      - run: uv sync
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+      # Every module imports and the schedule commands answer.
+      - run: uv run wallnext schedule status
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+      - run: just build
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+          NUITKA_CACHE_DIR: ${{ runner.temp }}/nuitka-cache

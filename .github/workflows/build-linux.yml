@@ -1,0 +1,63 @@
+# Builds the Linux packages, then installs and runs them on newer systems.
+# Called by ci.yml and release.yml.
+name: Build Linux
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    # The oldest supported system: the program runs on it and on newer ones.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: extractions/setup-just@v2
+      # Qt links against them, and scripts/bundle-libs.sh copies into the build
+      # those that users may not have.
+      - name: Install Qt's system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache libegl1 libgl1 libfontconfig1 libdbus-1-3 \
+            libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
+            libxcb-shape0 libxcb-util1 libxcb-xinerama0 libxcb-xkb1 libwayland-client0 \
+            libwayland-cursor0 libwayland-egl1
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/nuitka-cache
+          key: nuitka-${{ runner.os }}-${{ hashFiles('uv.lock', 'justfile') }}
+          restore-keys: nuitka-${{ runner.os }}-
+      - run: just build
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+          NUITKA_CACHE_DIR: ${{ runner.temp }}/nuitka-cache
+      - run: just package
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: build/dist/*
+          if-no-files-found: error
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: dist
+      - run: sh scripts/smoke-linux.sh dist
