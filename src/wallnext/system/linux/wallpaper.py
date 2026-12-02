@@ -87,26 +87,43 @@ class _Plasma(_Backend):
         return _remembered()
 
 
+def _monitors() -> list[str]:
+    """The names of the X11 monitors, e.g. "HDMI-1"."""
+    lines = run("xrandr", "--listmonitors").splitlines()[1:]  # after the count
+    return [line.split()[-1] for line in lines if line.strip()]
+
+
 class _Xfce(_Backend):
     """XFCE keeps one picture per monitor and workspace."""
 
     def _properties(self) -> list[str]:
-        listed = run("xfconf-query", "-c", "xfce4-desktop", "-l").split()
-        found = [name for name in listed if name.endswith("/last-image")]
-        if not found:
-            raise WallpaperSetError(
-                "XFCE has no wallpaper setting yet: pick any picture once in "
-                "Desktop settings."
-            )
-        return found
+        try:
+            listed = run("xfconf-query", "-c", "xfce4-desktop", "-l").split()
+        except WallnextError:  # the channel does not exist yet
+            return []
+        return [name for name in listed if name.endswith("/last-image")]
 
     def set(self, picture: Path) -> None:
-        for name in self._properties():
-            run("xfconf-query", "-c", "xfce4-desktop", "-p", name, "-s", str(picture))
+        if found := self._properties():
+            for name in found:
+                self._write(name, str(picture))
+            return
+        # A fresh XFCE has no setting until a picture is picked: create them.
+        monitors = _monitors()
+        if not monitors:
+            raise WallpaperSetError("xrandr reports no monitor.")
+        for monitor in monitors:
+            name = f"/backdrop/screen0/monitor{monitor}/workspace0/last-image"
+            self._write(name, str(picture), "--create", "--type", "string")
+
+    def _write(self, name: str, value: str, *options: str) -> None:
+        run("xfconf-query", "-c", "xfce4-desktop", "-p", name, "-s", value, *options)
 
     def get(self) -> Path | None:
-        name = self._properties()[0]
-        return _from_uri(run("xfconf-query", "-c", "xfce4-desktop", "-p", name).strip())
+        if not (found := self._properties()):
+            return _remembered()
+        value = run("xfconf-query", "-c", "xfce4-desktop", "-p", found[0])
+        return _from_uri(value.strip())
 
 
 class _Command(_Backend):
