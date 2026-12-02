@@ -11,6 +11,7 @@ import importlib.metadata as md
 import platform
 import re
 import sys
+import sysconfig
 from pathlib import Path
 
 FILE_NAME = "THIRD-PARTY-NOTICES.txt"
@@ -99,8 +100,11 @@ def generate() -> str:
             intro, texts = "", _license_texts(dist)
         sections.append(_section(title, intro, texts))
 
-    python_license = Path(sys.base_prefix) / "LICENSE.txt"
-    if python_license.exists():
+    candidates = [
+        Path(sys.base_prefix) / "LICENSE.txt",  # Windows
+        Path(sysconfig.get_path("stdlib")) / "LICENSE.txt",  # Linux
+    ]
+    if python_license := next((p for p in candidates if p.exists()), None):
         sections.append(
             _section(
                 f"Python {platform.python_version()} — PSF-2.0",

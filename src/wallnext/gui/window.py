@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
 )
 
 from wallnext import config as cfg
-from wallnext import lockscreen, scheduler
 from wallnext.exceptions import WallnextError
 from wallnext.gui import about, theme
 from wallnext.gui.history import HistoryDialog
@@ -36,7 +35,8 @@ from wallnext.gui.widgets import (
 )
 from wallnext.refresh import refresh
 from wallnext.sources import identify
-from wallnext.wallpaper import current_wallpaper
+from wallnext.system import lockscreen, scheduler, screensaver, wallpaper
+from wallnext.system.schedule import State
 
 _SAVE_DELAY_MS = 600
 _STATUS_POLL_MS = 5000
@@ -97,12 +97,16 @@ class SettingsWindow(QWidget):
             self._actions(),
             self._schedule(),
         )
-        navigation.add_page(
-            "Screensaver", "", "#00A3A3", ScreensaverPage(lambda: self._settings)
-        )
+        if screensaver.SUPPORTED:
+            navigation.add_page(
+                "Screensaver",
+                "\ue7f4",
+                "#00A3A3",
+                ScreensaverPage(lambda: self._settings),
+            )
         navigation.add_page("About", "", "#7A7574", *about.sections(self))
         self._theme = QPushButton(flat=True)
-        self._theme.setToolTip("Light or dark: follow Windows, or force one")
+        self._theme.setToolTip("Light or dark: follow the system, or force one")
         self._theme.clicked.connect(self._next_theme)
         self._show_theme()
         navigation.add_footer(self._theme)
@@ -171,21 +175,26 @@ class SettingsWindow(QWidget):
         self._interval.valueChanged.connect(self._save_timer.start)
 
         self._lock_screen = QCheckBox()
-        self._lock_screen.setChecked(self._settings.lock_screen)
+        can_lock = lockscreen.supported()
+        self._lock_screen.setEnabled(can_lock)
+        self._lock_screen.setChecked(can_lock and self._settings.lock_screen)
         self._lock_screen.toggled.connect(self._on_lock_screen)
 
         card = Card()
         card.add_row(
             row_text(
                 "Change the wallpaper automatically",
-                "Windows does it in the background, even with this window closed.",
+                "It happens in the background, even with this window closed.",
             ),
             self._enabled,
         )
         card.add_row(row_text("Every"), self._interval)
         card.add_row(
             row_text(
-                "Lock screen", "Use each new wallpaper as the lock screen picture too."
+                "Lock screen",
+                "Use each new wallpaper as the lock screen picture too."
+                if can_lock
+                else "This desktop's lock screen cannot be set separately.",
             ),
             self._lock_screen,
         )
@@ -255,9 +264,9 @@ class SettingsWindow(QWidget):
         self._flush_save()
         self._settings = self._settings.model_copy(update={"lock_screen": on})
         cfg.save(self._settings)
-        wallpaper = current_wallpaper()
-        if on and wallpaper:  # don't wait for the next change
-            self._run(lambda: lockscreen.set_picture(wallpaper))
+        current = wallpaper.current_wallpaper()
+        if on and current:  # don't wait for the next change
+            self._run(lambda: lockscreen.set_picture(current))
 
     def _on_toggle(self, on: bool) -> None:
         self._flush_save()
@@ -276,9 +285,9 @@ class SettingsWindow(QWidget):
         self._refresh_status()
 
     def _refresh_status(self) -> None:
-        wallpaper = current_wallpaper()
-        self._preview.set_image(wallpaper)
-        origin = identify(wallpaper) if wallpaper else None
+        current = wallpaper.current_wallpaper()
+        self._preview.set_image(current)
+        origin = identify(current) if current else None
         if origin:
             source, url = origin
             self._preview.set_link(f"View on {source.name}", url)
@@ -291,7 +300,7 @@ class SettingsWindow(QWidget):
                 state = scheduler.status()
             except WallnextError:
                 pass
-        active = state is not None and state.state != scheduler.State.DISABLED
+        active = state is not None and state.state != State.DISABLED
         # Reflect the task without re-triggering _on_toggle.
         self._enabled.blockSignals(True)
         self._enabled.setChecked(active)

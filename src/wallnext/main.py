@@ -7,10 +7,10 @@ import typer
 from rich.table import Table
 
 from wallnext import config as cfg
-from wallnext import scheduler
 from wallnext.console import console, err_console
 from wallnext.exceptions import WallnextError
 from wallnext.refresh import logger, refresh, setup_file_logging
+from wallnext.system import scheduler
 
 app = typer.Typer(pretty_exceptions_enable=False)
 
@@ -54,7 +54,7 @@ def set_random(dir: DirOption = None):
 
 
 schedule_app = typer.Typer(
-    help="Refresh the wallpaper automatically (Windows Task Scheduler)."
+    help="Refresh the wallpaper automatically, in the background."
 )
 app.add_typer(schedule_app, name="schedule")
 
@@ -95,6 +95,17 @@ def stop():
     console.print("[green]✓[/green] Refreshes paused.")
 
 
+if sys.platform != "win32":
+
+    @schedule_app.command(hidden=True)
+    def logon():
+        # Run by the desktop's autostart entry, see system.linux.scheduler.
+        try:
+            scheduler.logon()
+        except WallnextError as e:
+            raise _fail(e)
+
+
 @schedule_app.command(help="Show the scheduled task status.")
 def status():
     if not scheduler.is_installed():
@@ -128,7 +139,8 @@ def status():
 
 def main():
     # Windows starts screensavers (wallnext.scr) with /s, /p <window> or /c.
-    mode = sys.argv[1][:2].lower() if len(sys.argv) > 1 else ""
+    windows_args = sys.platform == "win32" and len(sys.argv) > 1
+    mode = sys.argv[1][:2].lower() if windows_args else ""
     if mode == "/s":
         from wallnext.screensaver.show import run  # lazy: Qt only when needed
 
@@ -139,8 +151,10 @@ def main():
         from wallnext import gui
 
         gui.run(page="Screensaver")
-    else:
+    elif sys.platform == "win32":
         app()
+    else:
+        app(prog_name="wallnext")  # the Linux executable is wallnext.bin
 
 
 if __name__ == "__main__":

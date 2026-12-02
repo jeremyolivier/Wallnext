@@ -2,12 +2,11 @@ import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from wallnext import config, history, lockscreen, sources
+from wallnext import config, history, sources
 from wallnext.download import download
 from wallnext.exceptions import WallnextError
 from wallnext.screensaver import cache as screensaver_cache
-from wallnext.screensaver import windows as screensaver
-from wallnext.wallpaper import set_wallpaper
+from wallnext.system import lockscreen, screensaver, wallpaper
 
 logger = logging.getLogger("wallnext")
 
@@ -37,11 +36,11 @@ def _remove_others(download_dir: Path, current: Path) -> None:
 def refresh(settings: config.Settings, dest_dir: Path) -> Path:
     """Download a wallpaper matching `settings`, apply it, and record it."""
     source = sources.create(settings)
-    wallpaper = source.random_wallpaper()
-    # Keep the image on disk: Windows reads this path from the registry on every
-    # logon, so deleting it (as a temp file) leaves a black desktop after reboot.
-    dest = download(wallpaper.url, dest_dir / wallpaper.filename)
-    set_wallpaper(dest)
+    picked = source.random_wallpaper()
+    # Keep the image on disk: the desktop reads this path again at every logon,
+    # so deleting it (as a temp file) leaves a black desktop after reboot.
+    dest = download(picked.url, dest_dir / picked.filename)
+    wallpaper.set_wallpaper(dest)
     _remove_others(dest_dir, dest)
     if settings.lock_screen:
         try:
@@ -53,5 +52,5 @@ def refresh(settings: config.Settings, dest_dir: Path) -> Path:
             screensaver_cache.add(dest)
         except OSError as e:  # the wallpaper is set: a cache miss is not fatal
             logger.warning("Screensaver cache: %s", e)
-    history.record(source.name, source.page_url(dest) or wallpaper.url)
+    history.record(source.name, source.page_url(dest) or picked.url)
     return dest

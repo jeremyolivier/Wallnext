@@ -1,6 +1,6 @@
-r"""The wallpapers shown so far, so a past one can be found again on the web.
+"""The wallpapers shown so far, so a past one can be found again on the web.
 
-Stored as JSON lines in %APPDATA%\wallnext\history.jsonl, newest last.
+Stored as JSON lines in history.jsonl, in the data directory, newest last.
 """
 
 from datetime import datetime

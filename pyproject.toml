@@ -15,18 +15,21 @@ dependencies = [
     "httpx2>=2.13.1",
     "pydantic>=2.13.4",
     "pyside6-essentials>=6.11.2",
-    "pywin32>=312",
+    "pywin32>=312; sys_platform == 'win32'",
     "rich>=15.0.0",
+    "secretstorage>=3.3.3; sys_platform == 'linux'",
     "tomli-w>=1.2.0",
     "typer>=0.26.7",
-    "winrt-windows-foundation>=3.2.1",
-    "winrt-windows-storage>=3.2.1",
-    "winrt-windows-system-userprofile>=3.2.1",
+    "winrt-windows-foundation>=3.2.1; sys_platform == 'win32'",
+    "winrt-windows-storage>=3.2.1; sys_platform == 'win32'",
+    "winrt-windows-system-userprofile>=3.2.1; sys_platform == 'win32'",
 ]
 
 [dependency-groups]
 dev = [
     "nuitka>=4.2.2",
+    # Nuitka needs it to build on Linux.
+    "patchelf>=0.17; sys_platform == 'linux'",
     "ruff>=0.15.17",
     "ty>=0.0.48",
     "types-pywin32>=312.0.0.20260928",

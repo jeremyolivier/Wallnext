@@ -1,4 +1,4 @@
-"""Light or dark: follow Windows, or force one."""
+"""Light or dark: follow the system, or force one."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication

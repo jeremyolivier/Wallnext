@@ -291,15 +291,20 @@ def stacked(*widgets: QWidget) -> QWidget:
 
 
 def glyph_icon(glyph: str, widget: QWidget, color: str | None = None) -> QIcon:
-    """An icon drawn from Windows' own icon font, in `color` or the text color."""
+    """An icon drawn from Windows' own icon font, in `color` or the text color.
+
+    Elsewhere, a symbol of the same meaning from the interface's font.
+    """
     families = [f for f in _ICON_FONTS if f in QFontDatabase.families()]
     ratio = widget.devicePixelRatioF()
     pixmap = QPixmap(QSize(20, 20) * ratio)
     pixmap.setDevicePixelRatio(ratio)
     pixmap.fill(Qt.GlobalColor.transparent)
-    if families:
+    if not families:
+        glyph = _SYMBOLS.get(glyph, "")
+    if glyph:
         painter = QPainter(pixmap)
-        font = QFont(families[0])
+        font = QFont(families[0]) if families else QFont(widget.font())
         font.setPixelSize(16)
         painter.setFont(font)
         painter.setPen(
@@ -314,6 +319,15 @@ def glyph_icon(glyph: str, widget: QWidget, color: str | None = None) -> QIcon:
 
 # Windows 11's icon font, then Windows 10's (same code points for ours).
 _ICON_FONTS = ["Segoe Fluent Icons", "Segoe MDL2 Assets"]
+# Stand-ins where those fonts are missing (Linux), keyed by their code points.
+_SYMBOLS = {
+    "\ue774": "\u25cd",  # Globe
+    "\ue771": "\u25a3",  # Personalize
+    "\ue946": "\u24d8",  # Info
+    "\ue770": "\u25d0",  # System
+    "\ue706": "\u2600",  # Brightness
+    "\ue708": "\u263e",  # QuietHours
+}
 
 
 class Navigation(QWidget):
