@@ -34,7 +34,7 @@ function Get-WallnextCount {
 function Assert-Count([int]$expected, [string]$after) {
     $count = Get-WallnextCount
     if ($count -ne $expected) { throw "$count Wallnext installed after $after, expected $expected." }
-    Write-Host "$after: $count installed"
+    Write-Host "${after}: $count installed"
 }
 
 $candidateMsi = Join-Path $dist "Wallnext-$candidate.msi"
