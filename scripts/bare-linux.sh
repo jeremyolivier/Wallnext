@@ -6,6 +6,17 @@
 #   bare-linux.sh script|deb
 set -eu
 
+# Names the exit status and the last errors in the run's summary.
+exec 2>"/tmp/errors.$1"
+report() {
+    code=$?
+    cat "/tmp/errors.$1" >&1
+    [ "$code" = 0 ] ||
+        echo "::error title=$1 stopped with $code::$(tail -n 6 "/tmp/errors.$1" | tr '\n' ' ')"
+}
+trap 'report "$MODE"' EXIT
+MODE=$1
+
 window_opens() { # program
     code=0
     timeout 20 "$1" >/tmp/gui.log 2>&1 || code=$?
@@ -31,11 +42,11 @@ case $1 in
         if ! command -v tar >/dev/null || ! command -v gzip >/dev/null; then
             zypper --non-interactive install tar gzip
         fi
-        # The installer refuses root: run it as an ordinary user.
+        # The installer refuses root: run it as an ordinary user, with
+        # chroot as every image has it (Fedora's has no setpriv).
         mkdir -p /tmp/home
         chown 1000:1000 /tmp/home
-        exec setpriv --reuid=1000 --regid=1000 --clear-groups \
-            env HOME=/tmp/home sh "$0" user
+        chroot --userspec=1000:1000 / env HOME=/tmp/home sh "$0" user
         ;;
     user)
         WALLNEXT_ARCHIVE=/dist/wallnext-linux-x86_64.tar.gz sh /dist/install.sh >/tmp/install.log
