@@ -3,7 +3,9 @@
 # systemd timer, wallpaper change, removal. It changes the account it runs in.
 #
 #   scripts/smoke-linux.sh <folder holding the packages>
-set -euxo pipefail
+set -Eeuxo pipefail
+# Names the failing command in the run's summary.
+trap 'echo "::error title=Smoke test::line $LINENO: $BASH_COMMAND (exit $?)"' ERR
 [ "${CI:-}" = true ] || { echo "Only meant for a throwaway CI machine."; exit 1; }
 dist=$(cd "$1" && pwd)
 
@@ -39,7 +41,8 @@ wait_for_run() {
         sleep 2
     done
     journalctl --user -u wallnext.service --no-pager | tail -50
-    cat "$HOME/.local/share/wallnext/wallnext.log"
+    log=$(tail -n 5 "$HOME/.local/share/wallnext/wallnext.log" | tr '\n' ' ') || log="no log"
+    echo "::error title=First scheduled run::$log"
     return 1
 }
 wait_for_run
@@ -61,7 +64,8 @@ after=$(wc -l <"$HOME/.local/share/wallnext/history.jsonl")
 test "$((after - before))" -ge 2
 
 "$wallnext" schedule stop
-"$wallnext" schedule status | grep -q disabled
+"$wallnext" schedule status >status.txt
+grep -q disabled status.txt
 sleep 10
 test "$(systemctl --user show wallnext.timer -p ActiveState --value)" = inactive
 "$wallnext" schedule start

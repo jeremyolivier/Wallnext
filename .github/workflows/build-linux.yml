@@ -60,4 +60,4 @@ jobs:
         with:
           name: linux
           path: dist
-      - run: sh scripts/smoke-linux.sh dist
+      - run: bash scripts/smoke-linux.sh dist
