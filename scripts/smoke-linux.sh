@@ -27,9 +27,17 @@ test -x "$wallnext"
 "$wallnext" --help
 
 # The window opens and stays open until killed.
-code=0
-xvfb-run -a timeout 10 "$wallnext" || code=$?
-test "$code" = 124
+window_opens() { # program
+    local code=0 missing
+    xvfb-run -a timeout 10 "$1" >gui.log 2>&1 || code=$?
+    cat gui.log
+    [ "$code" = 124 ] && return
+    missing=$(find "$(dirname "$(readlink -f "$1")")" -name '*.so*' -exec ldd {} \; 2>/dev/null |
+        awk '/not found/ { print $1 }' | sort -u | tr '\n' ' ')
+    echo "::error title=Window exited with $code::$(tail -n 8 gui.log | tr '\n' ' ') | not found: $missing"
+    return 1
+}
+window_opens "$wallnext"
 
 # The first run happens right away; the timer then waits a full interval.
 "$wallnext" schedule install
@@ -78,8 +86,6 @@ test ! -e "$HOME/.config/systemd/user/wallnext.timer"
 # The Debian package installs with its dependencies and runs.
 sudo apt-get install -y "$dist/wallnext-linux-amd64.deb"
 /usr/bin/wallnext --help
-code=0
-xvfb-run -a timeout 10 /usr/bin/wallnext || code=$?
-test "$code" = 124
+window_opens /usr/bin/wallnext
 sudo apt-get remove -y wallnext
 test ! -e /usr/bin/wallnext
