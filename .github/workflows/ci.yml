@@ -82,8 +82,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: build/dist/*.msi
+          path: build/dist/*
           if-no-files-found: error
+
+  # A fresh VM, where Wallnext is installed, updated and removed with Scoop.
+  test-scoop:
+    needs: build-windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
+      - run: ./scripts/smoke-scoop.ps1 dist
 
   # A fresh VM, where Wallnext is installed from the MSI and used.
   test-windows:

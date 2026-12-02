@@ -129,7 +129,8 @@ use `uv run wallnext …` to see their output.
 
 CI also uses the packaged app on fresh VMs: on Windows, the MSI, the window,
 the wallpaper, the scheduled task and the screensaver
-(`scripts/smoke-windows.ps1`); on Ubuntu, the install, the systemd timer
+(`scripts/smoke-windows.ps1`), and the Scoop install, update and removal
+(`scripts/smoke-scoop.ps1`); on Ubuntu, the install, the systemd timer
 (`scripts/smoke-linux.sh`) and an XFCE session from its logon
 (`scripts/desktop-linux.sh`). Each run keeps screenshots as artifacts.
 
