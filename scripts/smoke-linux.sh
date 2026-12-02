@@ -75,8 +75,16 @@ after=$(wc -l <"$HOME/.local/share/wallnext/history.jsonl")
 test "$((after - before))" -ge 2
 
 "$wallnext" schedule stop
+# With a 5 s interval, a run may still be finishing.
+for _ in $(seq 60); do
+    [ "$(systemctl --user show wallnext.service -p ActiveState --value)" != activating ] && break
+    sleep 2
+done
 "$wallnext" schedule status >status.txt
-grep -q disabled status.txt
+grep -q disabled status.txt || {
+    echo "::error title=Status after stop::$(tr '\n' ' ' <status.txt)"
+    false
+}
 sleep 10
 test "$(systemctl --user show wallnext.timer -p ActiveState --value)" = inactive
 "$wallnext" schedule start
