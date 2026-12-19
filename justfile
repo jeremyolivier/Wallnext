@@ -53,7 +53,7 @@ bump kind:
     git commit -m "🔖 Release v$(uv version --short --color never)"
     git tag -a "v$(uv version --short --color never)" -m "Release v$(uv version --short --color never)"
 
-# Render the app icon (assets/wallnext.ico, .png) from src/wallnext/gui/icons/wallnext.svg
+# Render the app icon from src/wallnext/gui/icons/wallnext.svg
 icon:
     uv run python scripts/icon.py
 
