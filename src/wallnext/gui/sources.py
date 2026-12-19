@@ -176,6 +176,8 @@ def wallhaven_summary(s: cfg.WallhavenSettings) -> str:
         parts.append(TOPRANGES.get(s.toprange, s.toprange).lower())
     if s.atleast:
         parts.append(f"≥ {s.atleast}")
+    if s.ratios:
+        parts.append(s.ratios)
     return " · ".join(parts)
 
 
@@ -228,6 +230,13 @@ class WallhavenForm(SettingsForm):
         self.watch(self._toprange)
         self._categories = _Flags(CATEGORIES, settings.categories)
         self._atleast = _resolution(settings.atleast)
+        self._ratios = QLineEdit(settings.ratios, placeholderText=_("Any, e.g. 16:9"))
+        self._ratios.setClearButtonEnabled(True)
+        self._ratios.setValidator(
+            QRegularExpressionValidator(
+                QRegularExpression(r"(\d{1,2}:\d{1,2})(,\d{1,2}:\d{1,2})*?")
+            )
+        )
         self._search_rows = [
             self.add_row(
                 _("Keywords"), self._query, _("Comma-separated: one per picture")
@@ -235,6 +244,7 @@ class WallhavenForm(SettingsForm):
             self.add_row(_("Sort by"), sort),
             self.add_row(_("Categories"), self._categories),
             self.add_row(_("Minimum resolution"), self._atleast, _RESOLUTION_HINT),
+            self.add_row(_("Ratios"), self._ratios),
         ]
 
         # A collection.
@@ -313,6 +323,7 @@ class WallhavenForm(SettingsForm):
                     "sorting": self._sorting.currentData(),
                     "toprange": self._toprange.currentData(),
                     "atleast": self._atleast.text().strip(),
+                    "ratios": self._ratios.text().strip(),
                     "categories": self._categories.bitmask(),
                     "purity": self._purity.bitmask(),
                     "username": self._username.text().strip(),
