@@ -256,7 +256,7 @@ class _AddSourceDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(_("Add a source"))
         self.setFixedWidth(640)
-        self.chosen = ""
+        self.chosen: cfg.SourceType | None = None
         grid = QGridLayout()
         grid.setSpacing(10)
         for i, key in enumerate(cfg.SOURCE_TYPES):
@@ -273,7 +273,7 @@ class _AddSourceDialog(QDialog):
         layout.addSpacing(12)
         layout.addLayout(grid)
 
-    def _choose(self, key: str) -> None:
+    def _choose(self, key: cfg.SourceType) -> None:
         self.chosen = key
         self.accept()
 
@@ -498,7 +498,7 @@ class FeedsPage(QWidget):
     def _add_source(self) -> None:
         feed = self._feed()
         dialog = _AddSourceDialog(feed, self)
-        if dialog.exec():
+        if dialog.exec() and dialog.chosen is not None:
             source = cfg.FeedSource(source_type=dialog.chosen)
             self._open_source = source.id
             self._commit(feed.model_copy(update={"sources": [*feed.sources, source]}))
@@ -519,6 +519,6 @@ class FeedsPage(QWidget):
 
 def _clear(layout: QVBoxLayout) -> None:
     while item := layout.takeAt(0):
-        widget = item.widget()
-        widget.setParent(None)  # gone now, not at the next event loop
-        widget.deleteLater()
+        if widget := item.widget():
+            widget.setParent(None)  # gone now, not at the next event loop
+            widget.deleteLater()

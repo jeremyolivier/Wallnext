@@ -7,7 +7,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, QUrl, Signal
+from PySide6.QtCore import QObject, QTimer, QUrl, Signal, SignalInstance
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QComboBox,
@@ -64,7 +64,7 @@ def _interval_label(minutes: int) -> str:
     return _INTERVALS.get(minutes) or _("{minutes} min").format(minutes=minutes)
 
 
-def _in_background(work: Callable[[], object], done: Signal) -> None:
+def _in_background(work: Callable[[], object], done: SignalInstance) -> None:
     """Run `work` off the UI thread, then emit `done` with its result or error."""
 
     def run() -> None:
@@ -123,7 +123,7 @@ class HomePage(QWidget):
         layout.addWidget(self._schedule_bar())
         layout.addLayout(cards)
 
-        self._shown_sources: list[str] = []
+        self._shown_sources: list[cfg.SourceType] = []
         self._shown_wallpaper: Path | None = None
         self._poll = QTimer(self, interval=_STATUS_POLL_MS)
         self._poll.timeout.connect(self.refresh)
@@ -164,7 +164,8 @@ class HomePage(QWidget):
         return card
 
     def _desktop_card(self) -> QWidget:
-        card = BandCard(*reversed(SCREENS["wallpaper_feed"]))
+        title, glyph = SCREENS["wallpaper_feed"]
+        card = BandCard(glyph, title)
         self._desktop_band = card.band
         self._changes = QLabel()
         self._sources = QHBoxLayout()
@@ -177,7 +178,8 @@ class HomePage(QWidget):
         return card
 
     def _lock_screen_card(self) -> QWidget:
-        card = BandCard(*reversed(SCREENS["lockscreen_feed"]))
+        title, glyph = SCREENS["lockscreen_feed"]
+        card = BandCard(glyph, title)
         self._lock_band = card.band
         self._lock_mode = Segmented(_LOCK_MODES)
         self._lock_mode.changed.connect(self._on_lock_mode)
@@ -192,7 +194,8 @@ class HomePage(QWidget):
         self._saver = Toggle()
         self._saver.setEnabled(installed)
         self._saver.toggled.connect(self._on_screensaver)
-        card = BandCard(*reversed(SCREENS["screensaver_feed"]), corner=self._saver)
+        title, glyph = SCREENS["screensaver_feed"]
+        card = BandCard(glyph, title, corner=self._saver)
         self._saver_band = card.band
 
         enabled = screensaver.is_enabled()
@@ -237,7 +240,8 @@ class HomePage(QWidget):
         if kinds != self._shown_sources:
             self._shown_sources = kinds
             while item := self._sources.takeAt(0):
-                item.widget().deleteLater()
+                if widget := item.widget():
+                    widget.deleteLater()
             for kind in kinds:
                 self._sources.addWidget(source_tile(_SOURCES[kind].logo, 20))
 
@@ -308,7 +312,9 @@ class HomePage(QWidget):
             self.status_changed.emit(
                 True,
                 _("Next change at {time}").format(time=when),
-                _("{every} · feed {feed}").format(every=every, feed=feed.name),
+                _("{every} · feed {feed}").format(
+                    every=every, feed=feed.name if feed else ""
+                ),
             )
         else:
             self.status_changed.emit(
@@ -326,7 +332,7 @@ class HomePage(QWidget):
                 "off": _("Windows keeps its own lock screen picture."),
                 "same": _("Follows each new desktop wallpaper."),
                 "feed": _("Changes with each wallpaper, from feed {feed}").format(
-                    feed=feed.name
+                    feed=feed.name if feed else ""
                 ),
             }[mode]
         )

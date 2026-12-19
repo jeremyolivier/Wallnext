@@ -149,6 +149,7 @@ Qt stylesheets cannot read `data:` URLs — icons are files under `gui/icons`.
 
 ```bash
 uv sync                 # install (Python >= 3.15)
+uv run ty check         # type check — keep it clean, the IDE shows these
 uv run wallnext         # launch the settings window from source
 uv run wallnext set-random [--dir DIR]
 uv run wallnext schedule install|uninstall|start|stop|status

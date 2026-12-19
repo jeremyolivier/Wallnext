@@ -7,6 +7,7 @@ settings model (config.SOURCE_SETTINGS) if it has any.
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any, cast
 
 from pydantic import BaseModel
 from PySide6.QtCore import QObject, QRegularExpression, Qt, QUrl, Signal
@@ -41,7 +42,7 @@ from wallnext.sources.wallhaven.client import WallhavenRequester
 class Source:
     key: str  # as in wallnext.sources.SOURCES and config.SOURCE_TYPES
     description: str  # what pictures it gives
-    summary: Callable[[BaseModel], str]  # one line describing its settings
+    summary: Callable[[Any], str]  # one line describing its settings
     form: type[SettingsForm] | None = None
     logo: str = ""  # file in gui/icons
 
@@ -57,8 +58,10 @@ _LABEL_WIDTH = 170
 
 def settings_row(label: str, control: QWidget, hint: str | QLabel = "") -> QWidget:
     """A setting: its name (and hint) in a fixed column, its control after."""
-    note = secondary(hint) if isinstance(hint, str) and hint else hint
-    text = stacked(QLabel(label), note, spacing=2) if note else QLabel(label)
+    note = (secondary(hint) if hint else None) if isinstance(hint, str) else hint
+    text = (
+        stacked(QLabel(label), note, spacing=2) if note is not None else QLabel(label)
+    )
     text.setFixedWidth(_LABEL_WIDTH)
     control.setMaximumWidth(360)
     row = QWidget()
@@ -188,7 +191,9 @@ class _Flags(QWidget):
         layout.setSpacing(6)
         self._chips = []
         for label, bit in zip(labels, value, strict=False):
-            chip = QPushButton(checkable=True, checked=bit == "1")
+            chip = QPushButton()
+            chip.setCheckable(True)
+            chip.setChecked(bit == "1")
             chip.setProperty("chip", True)  # styled in gui/__init__.py
             chip.setText(label)
             chip.toggled.connect(self.changed)
@@ -299,20 +304,25 @@ class WallhavenForm(SettingsForm):
             QMessageBox.information(self, "Wallhaven", _("No collection found."))
 
     def settings(self) -> cfg.WallhavenSettings:
-        return self._base.model_copy(
-            update={
-                "mode": self._mode.value(),
-                "query": self._query.text().strip(),
-                "sorting": self._sorting.currentData(),
-                "toprange": self._toprange.currentData(),
-                "atleast": self._atleast.text().strip(),
-                "categories": self._categories.bitmask(),
-                "purity": self._purity.bitmask(),
-                "username": self._username.text().strip(),
-                "collection_id": self._collection.currentData(),
-                # Without its "(count)": the count changes as the collection grows.
-                "collection_label": self._collection.currentText().rsplit(" (", 1)[0],
-            }
+        return cast(
+            cfg.WallhavenSettings,
+            self._base.model_copy(
+                update={
+                    "mode": self._mode.value(),
+                    "query": self._query.text().strip(),
+                    "sorting": self._sorting.currentData(),
+                    "toprange": self._toprange.currentData(),
+                    "atleast": self._atleast.text().strip(),
+                    "categories": self._categories.bitmask(),
+                    "purity": self._purity.bitmask(),
+                    "username": self._username.text().strip(),
+                    "collection_id": self._collection.currentData(),
+                    # Without its "(count)": the count changes as the collection grows.
+                    "collection_label": self._collection.currentText().rsplit(" (", 1)[
+                        0
+                    ],
+                }
+            ),
         )
 
 
@@ -332,7 +342,10 @@ class _ResolutionForm(SettingsForm):
 
     HINT: str = _RESOLUTION_HINT
 
-    def __init__(self, settings: BaseModel) -> None:
+    def __init__(
+        self,
+        settings: cfg.ApodSettings | cfg.NasaImagesSettings | cfg.WikimediaSettings,
+    ) -> None:
         super().__init__(settings)
         self._atleast = _resolution(settings.atleast)
         self._add_rows()
@@ -361,13 +374,15 @@ def nasa_images_summary(s: cfg.NasaImagesSettings) -> str:
 
 class NasaImagesForm(_ResolutionForm):
     def _add_rows(self) -> None:
-        self._query = QLineEdit(self._base.query)
+        base = cast(cfg.NasaImagesSettings, self._base)
+        self._query = QLineEdit(base.query)
         self._query.setClearButtonEnabled(True)
         self.add_row(_("Keywords"), self._query)
         super()._add_rows()
 
     def settings(self) -> BaseModel:
-        query = self._query.text().strip() or self._base.query
+        base = cast(cfg.NasaImagesSettings, self._base)
+        query = self._query.text().strip() or base.query
         return super().settings().model_copy(update={"query": query})
 
 
@@ -405,13 +420,13 @@ SOURCES = [
     Source(
         key="bing",
         description=_("Picture of the day, last 8 days"),
-        summary=lambda _: _("Picture of the day · last 8 days · 4K"),
+        summary=lambda _s: _("Picture of the day · last 8 days · 4K"),
         logo="bing.png",
     ),
     Source(
         key="spotlight",
         description=_("Windows lock screen pictures"),
-        summary=lambda _: _("Windows lock screen pictures · 4K"),
+        summary=lambda _s: _("Windows lock screen pictures · 4K"),
         logo="windows.svg",
     ),
 ]

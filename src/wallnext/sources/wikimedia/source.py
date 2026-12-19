@@ -6,6 +6,7 @@ from typing import ClassVar
 from urllib.parse import urlsplit
 
 from wallnext.exceptions import SourceError
+from wallnext.i18n import _
 from wallnext.sources import http
 from wallnext.sources.base import Wallpaper
 from wallnext.sources.wikimedia.client import WikimediaRequester
@@ -33,7 +34,7 @@ class WikimediaSource:
 
     def random_wallpaper(self) -> Wallpaper:
         span = (date.today() - _FIRST_DAY).days
-        for _ in range(_ATTEMPTS):
+        for _attempt in range(_ATTEMPTS):
             day = _FIRST_DAY + timedelta(days=random.randint(0, span))
             for page in self._requester.picture_of_the_day(day):
                 info = next((i for i in page.imageinfo if self._fits(i)), None)

@@ -10,7 +10,7 @@ https://learn.microsoft.com/windows/win32/taskschd/task-scheduler-objects
 
 import math
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -26,6 +26,7 @@ import win32con
 import win32timezone  # noqa: F401 — lazily imported by pywin32, listed for Nuitka
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 
 TASK_NAME = "wallnext"
 TASK_ARGUMENTS = "set-random"
@@ -72,14 +73,14 @@ class Status:
 
 
 @contextmanager
-def _com_errors() -> Iterator[None]:
+def _com_errors() -> Generator[None]:
     """Turn COM failures into WallnextError with Windows' own message."""
     try:
         yield
     except pywintypes.com_error as e:
         # The meaningful HRESULT is in excepinfo; the outer one is a generic
         # "exception occurred".
-        hresult, _, excepinfo, _ = e.args
+        hresult, excepinfo = e.args[0], e.args[2]
         code = excepinfo[5] if excepinfo else hresult
         if code == _NOT_FOUND:
             raise WallnextError(

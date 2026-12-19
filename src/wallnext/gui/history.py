@@ -251,9 +251,9 @@ class HistoryPage(QWidget):
 
     def reload(self) -> None:
         while item := self._layout.takeAt(0):
-            widget = item.widget()
-            widget.setParent(None)  # gone now, not at the next event loop
-            widget.deleteLater()
+            if widget := item.widget():
+                widget.setParent(None)  # gone now, not at the next event loop
+                widget.deleteLater()
         entries = history.entries()[:_SHOWN]
         if not entries:
             self._layout.addWidget(secondary(_("No wallpaper shown yet.")))

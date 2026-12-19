@@ -1,6 +1,7 @@
 """Widgets Qt does not ship."""
 
 from pathlib import Path
+from typing import Any
 
 from PySide6.QtCore import (
     QEasingCurve,
@@ -549,7 +550,7 @@ class Segmented(QWidget):
 
     changed = Signal(object)  # the chosen value
 
-    def __init__(self, choices: dict[object, str]) -> None:
+    def __init__(self, choices: dict[Any, str]) -> None:
         super().__init__()
         self._choices = list(choices.items())
         self._index = -1
@@ -949,6 +950,7 @@ def restyle(root: QWidget) -> None:
     new colors.
     """
     app = QApplication.instance()
+    assert isinstance(app, QApplication)  # restyle is only called on a live app
     if sheet := app.styleSheet():  # the app-wide one, see gui/__init__.py
         app.setStyleSheet("")
         app.setStyleSheet(sheet)

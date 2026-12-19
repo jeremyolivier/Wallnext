@@ -78,7 +78,7 @@ class SpotlightSettings(BaseModel):
 SourceType = Literal[
     "wallhaven", "apod", "nasa_images", "wikimedia", "bing", "spotlight"
 ]
-SOURCE_TYPES: tuple[str, ...] = get_args(SourceType)
+SOURCE_TYPES: tuple[SourceType, ...] = get_args(SourceType)
 
 # The settings model of each source type, keyed like wallnext.sources.SOURCES.
 SOURCE_SETTINGS: dict[str, type[BaseModel]] = {
@@ -89,6 +89,16 @@ SOURCE_SETTINGS: dict[str, type[BaseModel]] = {
     "bing": BingSettings,
     "spotlight": SpotlightSettings,
 }
+
+# The settings of any source, for code that handles them all.
+SourceSettings = (
+    WallhavenSettings
+    | ApodSettings
+    | NasaImagesSettings
+    | WikimediaSettings
+    | BingSettings
+    | SpotlightSettings
+)
 
 
 class FeedSource(BaseModel):
@@ -116,9 +126,11 @@ class FeedSource(BaseModel):
                 data = {**data, kind: SOURCE_SETTINGS[kind]()}
         return data
 
-    def settings(self) -> BaseModel:
-        """The settings of this source's type."""
-        return getattr(self, self.source_type)
+    def settings(self) -> SourceSettings:
+        """The settings of this source's type (never None: see the validator)."""
+        settings = getattr(self, self.source_type)
+        assert settings is not None
+        return settings
 
     def with_settings(self, settings: BaseModel) -> FeedSource:
         """A copy with `settings` as the settings of its type."""

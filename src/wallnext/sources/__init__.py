@@ -2,7 +2,13 @@ import random
 from pathlib import Path
 
 from wallnext import credentials
-from wallnext.config import FeedSource
+from wallnext.config import (
+    ApodSettings,
+    FeedSource,
+    NasaImagesSettings,
+    WallhavenSettings,
+    WikimediaSettings,
+)
 from wallnext.exceptions import WallnextError
 from wallnext.i18n import _
 from wallnext.sources.apod.source import ApodSource
@@ -31,6 +37,7 @@ def _build(source: FeedSource) -> WallpaperSource:
     settings = source.settings()
     match source.source_type:
         case "wallhaven":
+            assert isinstance(settings, WallhavenSettings)
             if settings.mode == "collection" and settings.collection_id is not None:
                 return WallhavenSource(
                     WallhavenRequester(credentials.get("wallhaven")),
@@ -39,10 +46,13 @@ def _build(source: FeedSource) -> WallpaperSource:
                 )
             return WallhavenSource(**settings.search_params())
         case "apod":
+            assert isinstance(settings, ApodSettings)
             return ApodSource(atleast=settings.atleast)
         case "nasa_images":
+            assert isinstance(settings, NasaImagesSettings)
             return NasaImagesSource(query=settings.query, atleast=settings.atleast)
         case "wikimedia":
+            assert isinstance(settings, WikimediaSettings)
             return WikimediaSource(atleast=settings.atleast)
         case "bing":
             return BingSource()
