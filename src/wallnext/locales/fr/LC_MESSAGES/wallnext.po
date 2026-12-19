@@ -603,3 +603,9 @@ msgstr "Wikimedia Commons : aucune image assez grande trouvée, réessayez ou ba
 
 msgid "Page:"
 msgstr "Page :"
+
+msgid "Clear history"
+msgstr "Effacer l'historique"
+
+msgid "Delete the whole history? This cannot be undone."
+msgstr "Supprimer tout l'historique ? Cette action est irréversible."

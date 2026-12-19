@@ -24,6 +24,9 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import (
     QAbstractButton,
     QGridLayout,
+    QHBoxLayout,
+    QMessageBox,
+    QPushButton,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
@@ -254,7 +257,18 @@ class HistoryPage(QWidget):
             if widget := item.widget():
                 widget.setParent(None)  # gone now, not at the next event loop
                 widget.deleteLater()
-        entries = history.entries()[:_SHOWN]
+        everything = history.entries()
+        entries = everything[:_SHOWN]
+        bar = QWidget()
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addStretch()
+        clear = QPushButton(_("Clear history"))
+        clear.setProperty("danger", True)
+        clear.clicked.connect(self._clear)
+        row.addWidget(clear)
+        bar.setVisible(bool(everything))
+        self._layout.addWidget(bar)
         if not entries:
             self._layout.addWidget(secondary(_("No wallpaper shown yet.")))
             return
@@ -273,3 +287,13 @@ class HistoryPage(QWidget):
             box = QWidget()
             box.setLayout(grid)
             self._layout.addWidget(box)
+
+    def _clear(self) -> None:
+        answer = QMessageBox.question(
+            self,
+            "WallNext",
+            _("Delete the whole history? This cannot be undone."),
+        )
+        if answer == QMessageBox.StandardButton.Yes:
+            history.clear()
+            self.reload()
