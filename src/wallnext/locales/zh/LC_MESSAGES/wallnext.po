@@ -602,3 +602,9 @@ msgstr "Wikimedia Commons：未找到足够大的图片，请重试或降低最�
 
 msgid "Page:"
 msgstr "页面："
+
+msgid "Clear history"
+msgstr "清除历史"
+
+msgid "Delete the whole history? This cannot be undone."
+msgstr "删除全部历史记录？此操作无法撤销。"

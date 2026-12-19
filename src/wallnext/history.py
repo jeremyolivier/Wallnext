@@ -63,3 +63,12 @@ def record(source: str, url: str, image: str = "") -> None:
     path = history_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(e.model_dump_json() + "\n" for e in kept), encoding="utf-8")
+
+
+def clear() -> None:
+    """Erase the whole history, including legacy local thumbnails."""
+    history_path().unlink(missing_ok=True)
+    if thumbnails_dir().exists():
+        for old in thumbnails_dir().iterdir():
+            if old.is_file():
+                old.unlink(missing_ok=True)
