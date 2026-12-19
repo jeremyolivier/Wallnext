@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 15:10+0100\n"
+"POT-Creation-Date: 2026-12-19 15:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,7 +214,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:336
+#: src/wallnext/gui/feeds.py:330
 msgid "Duplicate"
 msgstr ""
 
@@ -610,7 +610,7 @@ msgstr ""
 msgid "Collection “{label}” · {user}"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:172 src/wallnext/gui/sources.py:372
+#: src/wallnext/gui/sources.py:172 src/wallnext/gui/sources.py:383
 #, python-brace-format
 msgid "“{query}”"
 msgstr ""
@@ -619,168 +619,176 @@ msgstr ""
 msgid "Any keyword"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:214
+#: src/wallnext/gui/sources.py:216
 msgid "Pick from"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:217
+#: src/wallnext/gui/sources.py:219
 msgid "Any, e.g. nature"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:233 src/wallnext/gui/sources.py:380
+#: src/wallnext/gui/sources.py:233
+msgid "Any, e.g. 16:9"
+msgstr ""
+
+#: src/wallnext/gui/sources.py:242 src/wallnext/gui/sources.py:391
 msgid "Keywords"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:233
+#: src/wallnext/gui/sources.py:242
 msgid "Comma-separated: one per picture"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:235
+#: src/wallnext/gui/sources.py:244
 msgid "Sort by"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:236
+#: src/wallnext/gui/sources.py:245
 msgid "Categories"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:237 src/wallnext/gui/sources.py:354
+#: src/wallnext/gui/sources.py:246 src/wallnext/gui/sources.py:365
 msgid "Minimum resolution"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:242
+#: src/wallnext/gui/sources.py:247
+msgid "Ratios"
+msgstr ""
+
+#: src/wallnext/gui/sources.py:252
 msgid "Your username"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:249
+#: src/wallnext/gui/sources.py:259
 msgid "Load"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:257
+#: src/wallnext/gui/sources.py:267
 msgid "Until you pick one, the search is used."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:259
+#: src/wallnext/gui/sources.py:269
 msgid "Username"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:261
+#: src/wallnext/gui/sources.py:271
 msgid "Collection"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:263
+#: src/wallnext/gui/sources.py:273
 msgid "Private ones too, with your API key set in Settings."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:269
+#: src/wallnext/gui/sources.py:279
 msgid "Purity"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:269
+#: src/wallnext/gui/sources.py:279
 msgid "Also applies to your collection"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:292
+#: src/wallnext/gui/sources.py:302
 msgid "Enter your username first."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:304
+#: src/wallnext/gui/sources.py:314
 msgid "No collection found."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:334
+#: src/wallnext/gui/sources.py:345
 #, python-brace-format
 msgid "{text} · ≥ {resolution}"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:361
+#: src/wallnext/gui/sources.py:372
 msgid "Many older pictures are small: a high minimum skips them."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:392
+#: src/wallnext/gui/sources.py:403
 msgid "Community wallpapers"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:399
+#: src/wallnext/gui/sources.py:410
 msgid "Astronomy Picture of the Day, since 1995"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:401
+#: src/wallnext/gui/sources.py:412
 msgid "Astronomy Picture of the Day"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:408
+#: src/wallnext/gui/sources.py:419
 msgid "NASA's image library"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:415
+#: src/wallnext/gui/sources.py:426
 msgid "Pictures of the day, since 2007"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:416
+#: src/wallnext/gui/sources.py:427
 msgid "Picture of the day"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:422
+#: src/wallnext/gui/sources.py:433
 msgid "Picture of the day, last 8 days"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:423
+#: src/wallnext/gui/sources.py:434
 msgid "Picture of the day · last 8 days · 4K"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:428
+#: src/wallnext/gui/sources.py:439
 msgid "Windows lock screen pictures"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:429
+#: src/wallnext/gui/sources.py:440
 msgid "Windows lock screen pictures · 4K"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:452
+#: src/wallnext/gui/sources.py:463
 msgid "Wallhaven refused this key."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:467
+#: src/wallnext/gui/sources.py:478
 msgid "Paste the API key here"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:471
+#: src/wallnext/gui/sources.py:482
 msgid "Test"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:477
+#: src/wallnext/gui/sources.py:488
 msgid "Open wallhaven.cc"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:489
+#: src/wallnext/gui/sources.py:500
 msgid "1. Open your Wallhaven account settings"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:490
+#: src/wallnext/gui/sources.py:501
 msgid "On wallhaven.cc: Settings → Account, section « API key »."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:496
+#: src/wallnext/gui/sources.py:507
 msgid "2. Create an API key and copy it"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:497
+#: src/wallnext/gui/sources.py:508
 msgid "Generate a new one if you don't have one yet."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:502
+#: src/wallnext/gui/sources.py:513
 msgid "3. Paste it here, then test it"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:503
+#: src/wallnext/gui/sources.py:514
 msgid "Kept in the Windows Credential Manager, never in the config file."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:540
+#: src/wallnext/gui/sources.py:551
 msgid "Paste your API key first."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:551
+#: src/wallnext/gui/sources.py:562
 msgid "Connected: the key works."
 msgstr ""
 

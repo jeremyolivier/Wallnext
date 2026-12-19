@@ -615,3 +615,9 @@ msgstr "Duplizieren"
 
 msgid "{name} copy"
 msgstr "{name} Kopie"
+
+msgid "Ratios"
+msgstr "Seitenverhältnisse"
+
+msgid "Any, e.g. 16:9"
+msgstr "Beliebig, z. B. 16:9"

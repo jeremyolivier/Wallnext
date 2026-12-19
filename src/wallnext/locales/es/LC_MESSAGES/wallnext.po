@@ -615,3 +615,9 @@ msgstr "Duplicar"
 
 msgid "{name} copy"
 msgstr "Copia de {name}"
+
+msgid "Ratios"
+msgstr "Ratios"
+
+msgid "Any, e.g. 16:9"
+msgstr "Cualquiera, ej. 16:9"

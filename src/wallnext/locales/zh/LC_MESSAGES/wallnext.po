@@ -614,3 +614,9 @@ msgstr "复制"
 
 msgid "{name} copy"
 msgstr "{name} 副本"
+
+msgid "Ratios"
+msgstr "比例"
+
+msgid "Any, e.g. 16:9"
+msgstr "任意，例如 16:9"
