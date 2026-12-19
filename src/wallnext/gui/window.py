@@ -1,7 +1,7 @@
 """The main window: the navigation rail and its pages."""
 
 from PySide6.QtCore import QTimer
-from PySide6.QtGui import QGuiApplication, QShowEvent
+from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from wallnext import config as cfg
@@ -56,6 +56,18 @@ class SettingsWindow(QWidget):
         navigation.add_footer(chip)
         if page:
             navigation.select(page)
+        # Keyboard: Ctrl+1..4 switch pages, F5 reloads the visible one.
+        self._navigation = navigation
+        self._refreshers = [
+            self._home.refresh,
+            self._feeds.refresh,
+            history.reload,
+            None,
+        ]
+        for index in range(len(self._refreshers)):
+            shortcut = QShortcut(QKeySequence(f"Ctrl+{index + 1}"), self)
+            shortcut.activated.connect(lambda i=index: navigation.select_index(i))
+        QShortcut(QKeySequence("F5"), self).activated.connect(self._refresh_current)
         QGuiApplication.styleHints().colorSchemeChanged.connect(
             lambda _: QTimer.singleShot(0, self._on_scheme_changed)
         )
@@ -72,6 +84,12 @@ class SettingsWindow(QWidget):
         theme.apply_palette()
         restyle(self)
         theme.style_title_bar(self)
+
+    def _refresh_current(self) -> None:
+        """F5: reload the visible page, when it has something to reload."""
+        refresher = self._refreshers[self._navigation.current_index()]
+        if refresher is not None:
+            refresher()
 
     def _store(self, settings: cfg.Settings) -> None:
         cfg.save(settings)

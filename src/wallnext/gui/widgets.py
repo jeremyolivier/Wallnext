@@ -899,6 +899,15 @@ class Navigation(QWidget):
             self._items.button(index).setChecked(True)
             self._pages.setCurrentIndex(index)
 
+    def select_index(self, index: int) -> None:
+        """Show the page at `index`, in add_page order."""
+        if 0 <= index < len(self._titles):
+            self.select(self._titles[index])
+
+    def current_index(self) -> int:
+        """The visible page's index, in add_page order."""
+        return self._pages.currentIndex()
+
     def add_page(
         self,
         title: str,
