@@ -33,7 +33,7 @@ src/wallnext/
   display.py         largest screen resolution (default minimum size)
   download.py        Streaming image download via httpx2
   exceptions.py      WallnextError hierarchy — raise these, not bare exceptions
-  history.py         JSONL history + Qt-generated thumbnails (max 500 entries)
+  history.py         JSONL history (max 500 entries); previews load from the source
   lockscreen.py      WinRT lock screen setter
   refresh.py         Core flow: pick source -> download -> apply -> record
   scheduler.py       Windows Task Scheduler COM wrapper
@@ -74,7 +74,7 @@ installer/           WiX .wxs source
   desktop. Lock screen failures are logged and swallowed; the wallpaper itself
   is already set.
 - **Data files** live in `%APPDATA%\wallnext` (`config.app_data_dir()`):
-  `config.toml`, `history.jsonl`, `history/`, `wallnext.log` (rotating),
+  `config.toml`, `history.jsonl`, `wallnext.log` (rotating),
   `wallpapers/`, `screensaver/`. The Wallhaven key is *not* in config.
 - **Screensaver**: `wallnext.scr` is a copy of the exe (`just build`). It fetches
   new pictures while running, shows cached ones immediately, and exits on any

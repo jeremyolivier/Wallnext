@@ -1,8 +1,10 @@
 r"""The wallpapers shown so far, so a past one can be found again on the web.
 
-Stored as JSON lines in %APPDATA%\wallnext\history.jsonl, newest last, with a
-small copy of each picture in %APPDATA%\wallnext\history\: the pictures
-themselves are deleted once replaced.
+Stored as JSON lines in %APPDATA%\wallnext\history.jsonl, newest last. No
+picture is kept here: the History page fetches each preview from its source
+on demand, in memory only. Entries recorded by older versions may still name
+a local thumbnail in history\ — those files are read as a fallback and removed
+as their entries age out.
 """
 
 from datetime import datetime
@@ -13,14 +15,14 @@ from pydantic import BaseModel, ValidationError
 from wallnext import config
 
 _MAX_ENTRIES = 500
-_THUMBNAIL_WIDTH = 480
 
 
 class Entry(BaseModel):
     shown_at: datetime
     source: str
     url: str  # where the wallpaper lives on the web (page, or image)
-    thumbnail: str = ""  # file name in thumbnails_dir(), if one was made
+    image: str = ""  # the image itself, for on-demand previews
+    thumbnail: str = ""  # legacy: file name in thumbnails_dir(), if one was made
 
     def thumbnail_path(self) -> Path | None:
         return thumbnails_dir() / self.thumbnail if self.thumbnail else None
@@ -48,35 +50,15 @@ def entries() -> list[Entry]:
     return result[::-1]
 
 
-def _thumbnail(picture: Path, name: str) -> str:
-    """Save a small copy of `picture` as `name`; returns "" if that fails."""
-    from PySide6.QtCore import Qt  # lazy: Qt only when a wallpaper is recorded
-    from PySide6.QtGui import QImage
-
-    image = QImage(str(picture))
-    if image.isNull():
-        return ""
-    folder = thumbnails_dir()
-    folder.mkdir(parents=True, exist_ok=True)
-    small = image.scaledToWidth(
-        _THUMBNAIL_WIDTH, Qt.TransformationMode.SmoothTransformation
-    )
-    return name if small.save(str(folder / name), quality=82) else ""
-
-
-def record(source: str, url: str, picture: Path) -> None:
+def record(source: str, url: str, image: str = "") -> None:
     """Add the wallpaper just shown, dropping the oldest past _MAX_ENTRIES."""
-    shown_at = datetime.now().astimezone()
     entry = Entry(
-        shown_at=shown_at,
-        source=source,
-        url=url,
-        thumbnail=_thumbnail(picture, f"{shown_at:%Y%m%d-%H%M%S}.jpg"),
+        shown_at=datetime.now().astimezone(), source=source, url=url, image=image
     )
     everything = [*entries()[::-1], entry]
     kept, dropped = everything[-_MAX_ENTRIES:], everything[:-_MAX_ENTRIES]
     for old in dropped:
-        if thumbnail := old.thumbnail_path():
+        if thumbnail := old.thumbnail_path():  # legacy local thumbnails
             thumbnail.unlink(missing_ok=True)
     path = history_path()
     path.parent.mkdir(parents=True, exist_ok=True)

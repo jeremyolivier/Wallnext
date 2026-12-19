@@ -58,5 +58,9 @@ def refresh(settings: config.Settings, dest_dir: Path) -> Path:
             _new_lock_screen(settings, dest_dir)
     except WallnextError as e:
         logger.warning("Lock screen: %s", e)
-    history.record(source.name, source.page_url(dest) or wallpaper.url, dest)
+    history.record(
+        source.name,
+        source.page_url(dest) or wallpaper.url,
+        wallpaper.preview or wallpaper.url,
+    )
     return dest

@@ -9,6 +9,7 @@ class Wallpaper:
     # Name to save it under. It must let the source recognise the file later
     # (see WallpaperSource.page_url), e.g. "wallhaven-<id>.jpg".
     filename: str
+    preview: str = ""  # a smaller variant of url, when the source has one
 
 
 class WallpaperSource(Protocol):

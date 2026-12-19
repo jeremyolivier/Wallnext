@@ -38,7 +38,6 @@ from wallnext.gui.widgets import (
 _FILES = {
     "config.toml": "Settings and feeds",
     "history.jsonl": "Past wallpapers, with their web address",
-    "history\\": "A thumbnail of each past wallpaper",
     "wallnext.log": "Log of the scheduled changes",
     "wallpapers\\": "The current wallpaper only: Windows needs it on disk",
     "screensaver\\": "The last pictures the screensaver fetched",

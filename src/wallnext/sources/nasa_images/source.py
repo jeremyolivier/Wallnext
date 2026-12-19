@@ -54,6 +54,7 @@ class NasaImagesSource:
     def _wallpaper(self, item: Item) -> Wallpaper | None:
         assets = self._requester.assets(item.href)
         original = next((url for url in assets if "~orig." in url), None)
+        preview = next((url for url in assets if "~small." in url), "")
         metadata = next((url for url in assets if url.endswith("/metadata.json")), None)
         if not original or not metadata:
             return None
@@ -63,7 +64,9 @@ class NasaImagesSource:
         suffix = PurePosixPath(urlsplit(original).path).suffix
         # The id ends up in a file name: escape anything a path cannot hold.
         nasa_id = quote(item.data[0].nasa_id, safe="")
-        return Wallpaper(url=original, filename=f"nasa-{nasa_id}{suffix}")
+        return Wallpaper(
+            url=original, filename=f"nasa-{nasa_id}{suffix}", preview=preview
+        )
 
     @staticmethod
     def page_url(wallpaper: Path) -> str | None:
