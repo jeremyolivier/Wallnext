@@ -621,3 +621,6 @@ msgstr "Seitenverhältnisse"
 
 msgid "Any, e.g. 16:9"
 msgstr "Beliebig, z. B. 16:9"
+
+msgid "All sources"
+msgstr "Alle Quellen"
