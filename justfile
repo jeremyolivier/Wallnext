@@ -20,6 +20,8 @@ default:
 # Compile wallnext into a standalone .exe (and .scr) with Nuitka, with its licenses
 build:
     uv run nuitka {{ nuitka_flags }} {{ version_info }} src/wallnext/main.py
+    # winrt's projection tables are data files Nuitka does not pick up: copy them.
+    $winrt = uv run python -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('winrt').submodule_search_locations[0]))"; Get-ChildItem $winrt -Recurse -Filter '_table.pywinrt' | ForEach-Object { $target = Join-Path 'build/main.dist/winrt' $_.FullName.Substring($winrt.Length + 1); New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null; Copy-Item $_.FullName $target }
     Copy-Item LICENSE build/main.dist/LICENSE.txt
     Copy-Item build/main.dist/wallnext.exe build/main.dist/wallnext.scr
     uv run python -m wallnext.notices build/main.dist/THIRD-PARTY-NOTICES.txt
