@@ -178,7 +178,7 @@ def install(interval_seconds: int) -> Path:
 
         every_interval = task.Triggers.Create(_Trigger.TIME)
         # No offset on purpose: Task Scheduler reads it as local time.
-        every_interval.StartBoundary = datetime.now().isoformat(timespec="seconds")  # noqa: DTZ005
+        every_interval.StartBoundary = datetime.now().isoformat(timespec="seconds")
         every_interval.Repetition.Interval = _interval(interval_seconds)
         # Repetition.Duration left empty: repeat indefinitely.
 
@@ -209,7 +209,7 @@ def restart_countdown(interval_seconds: int) -> None:
     """Push the next scheduled refresh a full interval from now."""
     # A future start boundary: StartWhenAvailable sees no missed run.
     task = _get_task()
-    start = datetime.now() + timedelta(seconds=interval_seconds)  # noqa: DTZ005
+    start = datetime.now() + timedelta(seconds=interval_seconds)
     with _com_errors():
         definition = task.Definition
         for index in range(1, definition.Triggers.Count + 1):
