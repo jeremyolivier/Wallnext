@@ -9,8 +9,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from pydantic import BaseModel
-from PySide6.QtCore import QObject, QRegularExpression, Signal
-from PySide6.QtGui import QRegularExpressionValidator
+from PySide6.QtCore import QObject, QRegularExpression, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QRegularExpressionValidator
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -26,7 +26,14 @@ from PySide6.QtWidgets import (
 from wallnext import config as cfg
 from wallnext import credentials, sources
 from wallnext.exceptions import SourceAPIError, WallnextError
-from wallnext.gui.widgets import Segmented, StatusIcon, combo_box, secondary, stacked
+from wallnext.gui.widgets import (
+    Segmented,
+    StatusIcon,
+    combo_box,
+    secondary,
+    stacked,
+)
+from wallnext.i18n import _
 from wallnext.sources.wallhaven.client import WallhavenRequester
 
 
@@ -119,45 +126,47 @@ def _combo(items: dict[str, str], current: str) -> QComboBox:
 
 
 def _resolution(value: str) -> QLineEdit:
-    field = QLineEdit(value, placeholderText="Any, e.g. 2560x1440")
+    field = QLineEdit(value, placeholderText=_("Any, e.g. 2560x1440"))
     field.setValidator(
         QRegularExpressionValidator(QRegularExpression(r"(\d{1,5}x\d{1,5})?"))
     )
     return field
 
 
-_RESOLUTION_HINT = "Your largest screen by default"
+_RESOLUTION_HINT = _("Your largest screen by default")
 
 
 # --- Wallhaven -------------------------------------------------------------
 
-MODES = {"search": "A search", "collection": "Your collection"}
+MODES = {"search": _("A search"), "collection": _("Your collection")}
 SORTINGS = {
-    "toplist": "Top",
-    "random": "Random",
-    "date_added": "Latest",
-    "views": "Most viewed",
-    "favorites": "Most favorited",
+    "toplist": _("Top"),
+    "random": _("Random"),
+    "date_added": _("Latest"),
+    "views": _("Most viewed"),
+    "favorites": _("Most favorited"),
 }
 TOPRANGES = {
-    "1d": "Last day",
-    "3d": "Last 3 days",
-    "1w": "Last week",
-    "1M": "Last month",
-    "3M": "Last 3 months",
-    "6M": "Last 6 months",
-    "1y": "Last year",
+    "1d": _("Last day"),
+    "3d": _("Last 3 days"),
+    "1w": _("Last week"),
+    "1M": _("Last month"),
+    "3M": _("Last 3 months"),
+    "6M": _("Last 6 months"),
+    "1y": _("Last year"),
 }
 # Wallhaven bitmasks: one flag per chip, in this order.
-CATEGORIES = ["General", "Anime", "People"]
-PURITIES = ["SFW", "Sketchy", "NSFW"]
+CATEGORIES = [_("General"), _("Anime"), _("People")]
+PURITIES = [_("SFW"), _("Sketchy"), _("NSFW")]
 
 
 def wallhaven_summary(s: cfg.WallhavenSettings) -> str:
     if s.mode == "collection":
-        return f"Collection “{s.collection_label}” · {s.username}"
+        return _("Collection “{label}” · {user}").format(
+            label=s.collection_label, user=s.username
+        )
     parts = [
-        f"“{s.query}”" if s.query else "Any keyword",
+        _("“{query}”").format(query=s.query) if s.query else _("Any keyword"),
         SORTINGS.get(s.sorting, s.sorting),
     ]
     if s.sorting == "toplist":
@@ -197,10 +206,10 @@ class WallhavenForm(SettingsForm):
         self._mode = Segmented(MODES)
         self._mode.set_value(settings.mode)
         self._mode.changed.connect(self._sync)
-        self.add_row("Pick from", self._mode)
+        self.add_row(_("Pick from"), self._mode)
 
         # A search.
-        self._query = QLineEdit(settings.query, placeholderText="Any, e.g. nature")
+        self._query = QLineEdit(settings.query, placeholderText=_("Any, e.g. nature"))
         self._query.setClearButtonEnabled(True)
         self._sorting = _combo(SORTINGS, settings.sorting)
         self._sorting.currentIndexChanged.connect(self._sync)
@@ -215,20 +224,24 @@ class WallhavenForm(SettingsForm):
         self._categories = _Flags(CATEGORIES, settings.categories)
         self._atleast = _resolution(settings.atleast)
         self._search_rows = [
-            self.add_row("Keywords", self._query, "Comma-separated: one per picture"),
-            self.add_row("Sort by", sort),
-            self.add_row("Categories", self._categories),
-            self.add_row("Minimum resolution", self._atleast, _RESOLUTION_HINT),
+            self.add_row(
+                _("Keywords"), self._query, _("Comma-separated: one per picture")
+            ),
+            self.add_row(_("Sort by"), sort),
+            self.add_row(_("Categories"), self._categories),
+            self.add_row(_("Minimum resolution"), self._atleast, _RESOLUTION_HINT),
         ]
 
         # A collection.
-        self._username = QLineEdit(settings.username, placeholderText="Your username")
+        self._username = QLineEdit(
+            settings.username, placeholderText=_("Your username")
+        )
         self._username.textChanged.connect(self._sync)
         self._collection = combo_box()
         if settings.collection_id is not None:
             self._collection.addItem(settings.collection_label, settings.collection_id)
         self._collection.currentIndexChanged.connect(self._sync)
-        load = QPushButton("Load")
+        load = QPushButton(_("Load"))
         load.clicked.connect(self._load_collections)
         collection = QWidget()
         pair = QHBoxLayout(collection)
@@ -236,19 +249,19 @@ class WallhavenForm(SettingsForm):
         pair.addWidget(self._collection, 1)
         pair.addWidget(load)
         self.watch(self._collection)
-        self._missing = secondary("Until you pick one, the search is used.")
+        self._missing = secondary(_("Until you pick one, the search is used."))
         self._collection_rows = [
-            self.add_row("Username", self._username),
+            self.add_row(_("Username"), self._username),
             self.add_row(
-                "Collection",
+                _("Collection"),
                 collection,
-                "Private ones too, with your API key set in Settings.",
+                _("Private ones too, with your API key set in Settings."),
             ),
         ]
         self._layout.addWidget(self._missing)
 
         self._purity = _Flags(PURITIES, settings.purity)
-        self.add_row("Purity", self._purity, "Also applies to your collection")
+        self.add_row(_("Purity"), self._purity, _("Also applies to your collection"))
         self._sync()
 
     def _sync(self) -> None:
@@ -271,7 +284,7 @@ class WallhavenForm(SettingsForm):
         username = self._username.text().strip()
         key = credentials.get("wallhaven")
         if not username:
-            QMessageBox.warning(self, "Wallhaven", "Enter your username first.")
+            QMessageBox.warning(self, "Wallhaven", _("Enter your username first."))
             return
         try:
             # With a key: all your collections; without: only the public ones.
@@ -283,7 +296,7 @@ class WallhavenForm(SettingsForm):
         for item in found:
             self._collection.addItem(f"{item.label} ({item.count})", item.id)
         if not found:
-            QMessageBox.information(self, "Wallhaven", "No collection found.")
+            QMessageBox.information(self, "Wallhaven", _("No collection found."))
 
     def settings(self) -> cfg.WallhavenSettings:
         return self._base.model_copy(
@@ -307,7 +320,11 @@ class WallhavenForm(SettingsForm):
 
 
 def _with_resolution(text: str, atleast: str) -> str:
-    return f"{text} · ≥ {atleast}" if atleast else text
+    return (
+        _("{text} · ≥ {resolution}").format(text=text, resolution=atleast)
+        if atleast
+        else text
+    )
 
 
 class _ResolutionForm(SettingsForm):
@@ -321,14 +338,14 @@ class _ResolutionForm(SettingsForm):
         self._add_rows()
 
     def _add_rows(self) -> None:
-        self.add_row("Minimum resolution", self._atleast, self.HINT)
+        self.add_row(_("Minimum resolution"), self._atleast, self.HINT)
 
     def settings(self) -> BaseModel:
         return self._base.model_copy(update={"atleast": self._atleast.text().strip()})
 
 
 class ApodForm(_ResolutionForm):
-    HINT = "Many older pictures are small: a high minimum skips them."
+    HINT = _("Many older pictures are small: a high minimum skips them.")
 
 
 class WikimediaForm(_ResolutionForm):
@@ -339,14 +356,14 @@ class WikimediaForm(_ResolutionForm):
 
 
 def nasa_images_summary(s: cfg.NasaImagesSettings) -> str:
-    return _with_resolution(f"“{s.query}”", s.atleast)
+    return _with_resolution(_("“{query}”").format(query=s.query), s.atleast)
 
 
 class NasaImagesForm(_ResolutionForm):
     def _add_rows(self) -> None:
         self._query = QLineEdit(self._base.query)
         self._query.setClearButtonEnabled(True)
-        self.add_row("Keywords", self._query)
+        self.add_row(_("Keywords"), self._query)
         super()._add_rows()
 
     def settings(self) -> BaseModel:
@@ -357,42 +374,44 @@ class NasaImagesForm(_ResolutionForm):
 SOURCES = [
     Source(
         key="wallhaven",
-        description="Community wallpapers",
+        description=_("Community wallpapers"),
         summary=wallhaven_summary,
         form=WallhavenForm,
         logo="wallhaven.ico",
     ),
     Source(
         key="apod",
-        description="Astronomy Picture of the Day, since 1995",
-        summary=lambda s: _with_resolution("Astronomy Picture of the Day", s.atleast),
+        description=_("Astronomy Picture of the Day, since 1995"),
+        summary=lambda s: _with_resolution(
+            _("Astronomy Picture of the Day"), s.atleast
+        ),
         form=ApodForm,
         logo="nasa.svg",
     ),
     Source(
         key="nasa_images",
-        description="NASA's image library",
+        description=_("NASA's image library"),
         summary=nasa_images_summary,
         form=NasaImagesForm,
         logo="nasa.svg",
     ),
     Source(
         key="wikimedia",
-        description="Pictures of the day, since 2007",
-        summary=lambda s: _with_resolution("Picture of the day", s.atleast),
+        description=_("Pictures of the day, since 2007"),
+        summary=lambda s: _with_resolution(_("Picture of the day"), s.atleast),
         form=WikimediaForm,
         logo="wikimedia.svg",
     ),
     Source(
         key="bing",
-        description="Picture of the day, last 8 days",
-        summary=lambda _: "Picture of the day · last 8 days · 4K",
+        description=_("Picture of the day, last 8 days"),
+        summary=lambda _: _("Picture of the day · last 8 days · 4K"),
         logo="bing.png",
     ),
     Source(
         key="spotlight",
-        description="Windows lock screen pictures",
-        summary=lambda _: "Windows lock screen pictures · 4K",
+        description=_("Windows lock screen pictures"),
+        summary=lambda _: _("Windows lock screen pictures · 4K"),
         logo="windows.svg",
     ),
 ]
@@ -415,7 +434,7 @@ class _KeyTester(QObject):
         except SourceAPIError as e:
             # 401 without a key, 404 with a wrong one.
             refused = e.status_code in (401, 404)
-            self.done.emit("Wallhaven refused this key." if refused else str(e))
+            self.done.emit(_("Wallhaven refused this key.") if refused else str(e))
         except WallnextError as e:
             self.done.emit(str(e))
         else:
@@ -423,47 +442,87 @@ class _KeyTester(QObject):
 
 
 class WallhavenAccount(QWidget):
-    """The Wallhaven API key, kept in the Credential Manager, and a test of it."""
+    """Connect a Wallhaven account: the API key, in three guided steps."""
 
     def __init__(self) -> None:
         super().__init__()
-        self._key = QLineEdit(credentials.get("wallhaven"), placeholderText="API key")
+        self._key = QLineEdit(credentials.get("wallhaven"))
         self._key.setEchoMode(QLineEdit.EchoMode.Password)
         self._key.setClearButtonEnabled(True)
+        self._key.setPlaceholderText(_("Paste the API key here"))
         self._key.setMinimumWidth(260)
-        self._key.editingFinished.connect(self._save)
+        self._key.editingFinished.connect(self._save_and_test)
         self._key.textEdited.connect(lambda _: self._status.clear())
-        self._test_button = QPushButton("Test")
+        self._test_button = QPushButton(_("Test"))
         self._test_button.clicked.connect(self._test)
         self._status = StatusIcon()
         self._tester = _KeyTester(self)
         self._tester.done.connect(self._on_tested)
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self._key)
-        layout.addWidget(self._test_button)
-        layout.addWidget(self._status)
+
+        open_settings = QPushButton(_("Open wallhaven.cc"))
+        open_settings.clicked.connect(
+            lambda: QDesktopServices.openUrl(
+                QUrl("https://wallhaven.cc/settings/account")
+            )
+        )
+
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(10)
+        column.addWidget(
+            self._step(
+                _("1. Open your Wallhaven account settings"),
+                _("On wallhaven.cc: Settings → Account, section « API key »."),
+                open_settings,
+            )
+        )
+        column.addWidget(
+            self._step(
+                _("2. Create an API key and copy it"),
+                _("Generate a new one if you don't have one yet."),
+            )
+        )
+        column.addWidget(
+            self._step(
+                _("3. Paste it here, then test it"),
+                _("Kept in the Windows Credential Manager, never in the config file."),
+            )
+        )
+        key_row = QHBoxLayout()
+        key_row.setContentsMargins(0, 0, 0, 0)
+        key_row.setSpacing(8)
+        key_row.addWidget(self._key, 1)
+        key_row.addWidget(self._test_button)
+        key_row.addWidget(self._status)
+        column.addLayout(key_row)
 
     @staticmethod
-    def hint() -> QLabel:
-        label = secondary(
-            "Optional API key: only needed for your private collections. Copy it "
-            'from <a href="https://wallhaven.cc/settings/account">Settings → '
-            "Account</a> on Wallhaven. Kept in the Windows Credential Manager."
-        )
-        label.setOpenExternalLinks(True)
-        return label
+    def _step(title: str, hint: str, button: QWidget | None = None) -> QWidget:
+        """A numbered step: its title and hint, and an optional button."""
+        box = QWidget()
+        layout = QHBoxLayout(box)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
+        layout.addWidget(stacked(QLabel(title), secondary(hint), spacing=2), 1)
+        if button is not None:
+            layout.addWidget(button, alignment=Qt.AlignmentFlag.AlignVCenter)
+        return box
 
     def _save(self) -> None:
         key = self._key.text().strip()
         if key != credentials.get("wallhaven"):
             credentials.put("wallhaven", key)
 
+    def _save_and_test(self) -> None:
+        self._save()
+        if self._key.text().strip():
+            self._test()  # leaving the field with a key: check it right away
+
     def _test(self) -> None:
         self._save()
         key = self._key.text().strip()
         if not key:
-            self._status.error("Paste your API key first.")
+            self._status.error(_("Paste your API key first."))
             return
         self._test_button.setEnabled(False)
         self._status.busy()
@@ -474,4 +533,4 @@ class WallhavenAccount(QWidget):
         if error:
             self._status.error(error)
         else:
-            self._status.ok("Connected: the key works.")
+            self._status.ok(_("Connected: the key works."))

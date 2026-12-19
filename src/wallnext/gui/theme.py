@@ -7,7 +7,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication, QWidget
 
-LABELS = {"system": "System", "light": "Light", "dark": "Dark"}
+from wallnext.i18n import _
+
+LABELS = {"system": _("System"), "light": _("Light"), "dark": _("Dark")}
 _SCHEMES = {
     "system": Qt.ColorScheme.Unknown,
     "light": Qt.ColorScheme.Light,

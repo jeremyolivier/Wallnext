@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
@@ -21,26 +22,28 @@ from PySide6.QtWidgets import (
 )
 
 from wallnext import config as cfg
-from wallnext import notices
+from wallnext import i18n, notices
 from wallnext.gui import theme
 from wallnext.gui.sources import SOURCES, WallhavenAccount
 from wallnext.gui.widgets import (
     LOGO,
     Card,
     Segmented,
+    combo_box,
     glyph_icon,
     row_text,
     secondary,
     section_title,
 )
+from wallnext.i18n import _
 
 # What %APPDATA%\wallnext holds, as the README lists it.
 _FILES = {
-    "config.toml": "Settings and feeds",
-    "history.jsonl": "Past wallpapers, with their web address",
-    "wallnext.log": "Log of the scheduled changes",
-    "wallpapers\\": "The current wallpaper only: Windows needs it on disk",
-    "screensaver\\": "The last pictures the screensaver fetched",
+    "config.toml": _("Settings and feeds"),
+    "history.jsonl": _("Past wallpapers, with their web address"),
+    "wallnext.log": _("Log of the scheduled changes"),
+    "wallpapers\\": _("The current wallpaper only: Windows needs it on disk"),
+    "screensaver\\": _("The last pictures the screensaver fetched"),
 }
 _FOLDER = "\ue838"  # Segoe Fluent Icons: FolderOpen
 
@@ -106,11 +109,11 @@ class SettingsPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(16)
-        layout.addWidget(_section("Appearance", self._appearance()))
-        layout.addWidget(_section("Accounts", self._accounts()))
+        layout.addWidget(_section(_("Appearance"), self._appearance()))
+        layout.addWidget(_section(_("Accounts"), self._accounts()))
         layout.addWidget(
             _section(
-                r"Stored in %APPDATA%\wallnext", self._files(), self._open_folder()
+                _(r"Stored in %APPDATA%\wallnext"), self._files(), self._open_folder()
             )
         )
         layout.addWidget(self._about())
@@ -119,9 +122,23 @@ class SettingsPage(QWidget):
         themes = Segmented(theme.LABELS)
         themes.set_value(self._settings().theme)
         themes.changed.connect(self._set_theme)
+        language = combo_box()
+        for code, label in [("system", _("System")), *i18n.LANGUAGES.items()]:
+            language.addItem(label, code)
+        language.setCurrentIndex(max(0, language.findData(self._settings().language)))
+        language.currentIndexChanged.connect(
+            lambda: self._set_language(language.currentData())
+        )
         card = Card()
         card.add_row(
-            row_text("Theme", "Follow Windows, or force light or dark."), themes
+            row_text(_("Theme"), _("Follow Windows, or force light or dark.")), themes
+        )
+        card.add_row(
+            row_text(
+                _("Language"),
+                _("Restart WallNext after a change to apply it everywhere."),
+            ),
+            language,
         )
         return card
 
@@ -129,17 +146,27 @@ class SettingsPage(QWidget):
         self._store(self._settings().model_copy(update={"theme": value}))
         theme.apply(value)
 
+    def _set_language(self, code: str) -> None:
+        self._store(self._settings().model_copy(update={"language": code}))
+        QMessageBox.information(
+            self, "WallNext", _("Restart WallNext to apply the new language.")
+        )
+
     def _accounts(self) -> Card:
         wallhaven = next(source for source in SOURCES if source.key == "wallhaven")
         card = Card()
         card.add_row(
-            row_text("Wallhaven", WallhavenAccount.hint(), wallhaven.logo),
+            row_text(
+                _("Wallhaven"),
+                _("Optional: only needed for your private collections."),
+                wallhaven.logo,
+            ),
             WallhavenAccount(),
         )
         return card
 
     def _open_folder(self) -> QPushButton:
-        button = QPushButton("Open folder")
+        button = QPushButton(_("Open folder"))
         button.setFlat(True)
         button.setIcon(glyph_icon(_FOLDER, self))
         button.clicked.connect(
@@ -176,8 +203,10 @@ class SettingsPage(QWidget):
         text.addWidget(name)
         text.addWidget(
             secondary(
-                "MIT License. Pictures belong to their authors; WallNext is not "
-                "affiliated with the sources it shows them from."
+                _(
+                    "MIT License. Pictures belong to their authors; WallNext is not "
+                    "affiliated with the sources it shows them from."
+                )
             )
         )
         identity = QWidget()
@@ -186,10 +215,10 @@ class SettingsPage(QWidget):
         row.setSpacing(14)
         row.addWidget(logo)
         row.addLayout(text, 1)
-        licenses = QPushButton("Licenses")
+        licenses = QPushButton(_("Licenses"))
         licenses.clicked.connect(
             lambda: _TextDialog(
-                "Licenses", notices.license_text() + "\n\n" + notices.text(), self
+                _("Licenses"), notices.license_text() + "\n\n" + notices.text(), self
             ).exec()
         )
         card = Card()

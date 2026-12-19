@@ -4,6 +4,7 @@ from pathlib import Path
 from wallnext import credentials
 from wallnext.config import FeedSource
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 from wallnext.sources.apod.source import ApodSource
 from wallnext.sources.base import Wallpaper, WallpaperSource
 from wallnext.sources.bing.source import BingSource
@@ -53,7 +54,9 @@ def _build(source: FeedSource) -> WallpaperSource:
 def create(sources: list[FeedSource]) -> WallpaperSource:
     """One of a feed's sources, picked at random."""
     if not sources:
-        raise WallnextError("This feed has no source — add one in the settings window.")
+        raise WallnextError(
+            _("This feed has no source — add one in the settings window.")
+        )
     return _build(random.choice(sources))
 
 

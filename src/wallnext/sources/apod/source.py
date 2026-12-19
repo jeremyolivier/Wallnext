@@ -69,7 +69,9 @@ class ApodSource:
                 suffix = PurePosixPath(urlsplit(url).path).suffix
                 return Wallpaper(url=url, filename=f"apod-{entry.date}{suffix}")
         raise SourceError(
-            "No picture large enough found, try again or lower the minimum resolution."
+            _(
+                "No picture large enough found, try again or lower the minimum resolution."
+            )
         )
 
     @staticmethod

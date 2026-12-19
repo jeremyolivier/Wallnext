@@ -34,6 +34,8 @@ src/wallnext/
   download.py        Streaming image download via httpx2
   exceptions.py      WallnextError hierarchy — raise these, not bare exceptions
   history.py         JSONL history (max 500 entries); previews load from the source
+  i18n.py            gettext helpers `_()` / `n()`; init() before any GUI import
+  locales/            wallnext.pot + <lang>/LC_MESSAGES/wallnext.po|.mo (fr, es, de, zh)
   lockscreen.py      WinRT lock screen setter
   refresh.py         Core flow: pick source -> download -> apply -> record
   scheduler.py       Windows Task Scheduler COM wrapper
@@ -103,9 +105,15 @@ Keep the moving parts in sync:
   present them. Do not let raw Win32/httpx exceptions escape to the UI.
 - Use `logger` in `refresh.py` for anything a scheduled run should report —
   those runs have no console.
-- Keep user-facing strings in the code as English; comments explain *why*, not
-  *what* (see existing files). Small lazy imports to avoid loading Qt are an
-  established pattern.
+- Wrap every user-facing string in `_()` (from `wallnext.i18n`), `n()` for
+  plurals; source strings stay English. `i18n.init()` must run before any module
+  holding labels is imported (labels translate at import time), so a language
+  change needs a restart. After editing strings, run `just i18n` to re-extract
+  the .pot and recompile the .mo; keep every catalog complete (a missing
+  translation falls back to English). `WALLNEXT_LANGUAGE` overrides the setting
+  for tests.
+- Comments explain *why*, not *what* (see existing files). Small lazy imports to
+  avoid loading Qt are an established pattern.
 - Respect the Brand section below: Segoe UI, navy/teal palette, cards and the
   navigation rail.
 - Git commit messages use emoji prefixes (e.g. `✨`, `🐛`, `📝`, `🔖`, `🍱`).
@@ -150,6 +158,7 @@ just run-build          # build and launch without installing
 just package BASE_URL   # zip + Scoop manifest into build/dist
 just msi                # WiX MSI (needs `scoop install wixtoolset`)
 just icon               # render the app icon from the SVG
+just i18n               # re-extract the .pot and compile the .mo catalogs
 just clean              # remove build artifacts
 ```
 

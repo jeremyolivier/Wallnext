@@ -83,10 +83,12 @@ def _com_errors() -> Iterator[None]:
         code = excepinfo[5] if excepinfo else hresult
         if code == _NOT_FOUND:
             raise WallnextError(
-                "Schedule not installed — run `wallnext schedule install`."
+                _("Schedule not installed — run `wallnext schedule install`.")
             ) from e
         raise WallnextError(
-            f"Task Scheduler: {win32api.FormatMessage(code).strip()}"
+            _("Task Scheduler: {message}").format(
+                message=win32api.FormatMessage(code).strip()
+            )
         ) from e
 
 

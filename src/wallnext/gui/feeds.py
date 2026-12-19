@@ -34,14 +34,11 @@ from wallnext.gui.widgets import (
     sized_font,
     tile_pixmap,
 )
+from wallnext.i18n import _, n
 
 _SOURCES = {source.key: source for source in SOURCES}
 # Segoe Fluent Icons code points.
 _ADD, _DELETE, _OPEN, _CLOSE = "\ue710", "\ue74d", "\ue70d", "\ue70e"
-
-
-def _count(n: int, noun: str) -> str:
-    return f"{n} {noun}" + ("s" if n != 1 else "")
 
 
 def _followers(settings: cfg.Settings, feed: cfg.Feed) -> list[str]:
@@ -103,10 +100,11 @@ class _FeedCard(QAbstractButton):
         painter.drawText(text, Qt.AlignmentFlag.AlignVCenter, self._feed.name)
         painter.setPen(colors.secondary)
         painter.setFont(sized_font(self, 12.5, QFont.Weight.Normal))
+        count = len(self._feed.sources)
         painter.drawText(
             text.translated(0, 22),
             Qt.AlignmentFlag.AlignVCenter,
-            _count(len(self._feed.sources), "source"),
+            f"{count} {n('source', 'sources', count)}",
         )
         # Round badges: the screens following it.
         painter.setFont(icon_font(12))
@@ -147,7 +145,7 @@ class _SourceRow(QFrame):
         delete = QPushButton()
         delete.setFlat(True)
         delete.setIcon(glyph_icon(_DELETE, self))
-        delete.setToolTip("Remove from this feed")
+        delete.setToolTip(_("Remove from this feed"))
         delete.clicked.connect(remove)
         chevron = QLabel(_CLOSE if is_open else _OPEN)
         chevron.setFont(icon_font(12))
@@ -183,9 +181,11 @@ class _SourceRow(QFrame):
         self._label = QLineEdit(self._source.label, placeholderText=self._gui.name)
         self._label.setClearButtonEnabled(True)
         self._label.editingFinished.connect(self._on_label)
-        column.addWidget(settings_row("Label", self._label, "Optional"))
+        column.addWidget(settings_row(_("Label"), self._label, _("Optional")))
         if self._gui.form is None:
-            note = f"Nothing else to set: {self._gui.description.lower()}."
+            note = _("Nothing else to set: {description}.").format(
+                description=self._gui.description.lower()
+            )
             column.addWidget(secondary(note))
         else:
             self._form = self._gui.form(self._source.settings())
@@ -254,7 +254,7 @@ class _AddSourceDialog(QDialog):
 
     def __init__(self, feed: cfg.Feed, parent: QWidget) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Add a source")
+        self.setWindowTitle(_("Add a source"))
         self.setFixedWidth(640)
         self.chosen = ""
         grid = QGridLayout()
@@ -266,8 +266,10 @@ class _AddSourceDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 24)
         layout.setSpacing(6)
-        layout.addWidget(section_title(f"Add a source to {feed.name}"))
-        layout.addWidget(secondary("None needs an account."))
+        layout.addWidget(
+            section_title(_("Add a source to {feed}").format(feed=feed.name))
+        )
+        layout.addWidget(secondary(_("None needs an account.")))
         layout.addSpacing(12)
         layout.addLayout(grid)
 
@@ -289,12 +291,12 @@ class FeedsPage(QWidget):
         self._open_source = ""  # the source whose settings are shown
 
         # Left: the feeds.
-        new = QPushButton("New feed")
+        new = QPushButton(_("New feed"))
         new.setProperty("primary", True)
         new.setIcon(glyph_icon(_ADD, self, theme.colors().on_accent.name()))
         new.clicked.connect(self._new_feed)
         title = QHBoxLayout()
-        title.addWidget(page_title("Feeds"))
+        title.addWidget(page_title(_("Feeds")))
         title.addStretch()
         title.addWidget(new)
         self._cards = QVBoxLayout()
@@ -304,8 +306,10 @@ class FeedsPage(QWidget):
         left.addLayout(title)
         left.addWidget(
             secondary(
-                "A feed is a group of sources. The desktop, the lock screen and the "
-                "screensaver each follow one."
+                _(
+                    "A feed is a group of sources. The desktop, the lock screen and the "
+                    "screensaver each follow one."
+                )
             )
         )
         left.addLayout(self._cards)
@@ -318,7 +322,7 @@ class FeedsPage(QWidget):
         self._name = QLineEdit()
         self._name.setProperty("inline", True)  # styled in gui/__init__.py
         self._name.editingFinished.connect(self._rename)
-        self._delete = QPushButton("Delete")
+        self._delete = QPushButton(_("Delete"))
         self._delete.setProperty("danger", True)
         self._delete.setIcon(glyph_icon(_DELETE, self, theme.colors().danger.name()))
         self._delete.clicked.connect(self._delete_feed)
@@ -328,15 +332,15 @@ class FeedsPage(QWidget):
         self._name_error = secondary("")
         self._name_error.setProperty("danger", True)
         self._followed_by = QLabel()
-        add = QPushButton("Add source")
+        add = QPushButton(_("Add source"))
         add.setIcon(glyph_icon(_ADD, self))
         add.clicked.connect(self._add_source)
         sources_title = QHBoxLayout()
         sources_heading = QVBoxLayout()
         sources_heading.setSpacing(2)
-        sources_heading.addWidget(section_title("Sources"))
+        sources_heading.addWidget(section_title(_("Sources")))
         sources_heading.addWidget(
-            secondary("Each picture comes from one of them, picked at random.")
+            secondary(_("Each picture comes from one of them, picked at random."))
         )
         sources_title.addLayout(sources_heading, 1)
         sources_title.addWidget(add, 0, Qt.AlignmentFlag.AlignBottom)
@@ -385,21 +389,21 @@ class FeedsPage(QWidget):
             self._name.setText(feed.name)
         single = len(settings.feeds) == 1
         self._delete.setEnabled(not single)
-        self._delete.setToolTip("At least one feed is needed." if single else "")
+        self._delete.setToolTip(_("At least one feed is needed.") if single else "")
         self._show_followers(settings, feed)
         self._show_sources(feed)
 
     def _show_followers(self, settings: cfg.Settings, feed: cfg.Feed) -> None:
         followers = _followers(settings, feed)
         if not followers:
-            self._followed_by.setText("Not followed yet: pick it on Home.")
+            self._followed_by.setText(_("Not followed yet: pick it on Home."))
             return
         accent = theme.colors().accent.name()
         chips = " &nbsp; ".join(
             f'<span style="color: {accent}">{_glyph(SCREENS[f][1])} {SCREENS[f][0]}</span>'
             for f in followers
         )
-        self._followed_by.setText(f"Followed by &nbsp; {chips}")
+        self._followed_by.setText(f"{_('Followed by')} &nbsp; {chips}")
 
     def _show_sources(self, feed: cfg.Feed) -> None:
         _clear(self._sources)
@@ -408,11 +412,11 @@ class FeedsPage(QWidget):
             empty.setObjectName("emptyFeed")  # a dashed outline, in gui/__init__.py
             column = QVBoxLayout(empty)
             column.setContentsMargins(24, 28, 24, 28)
-            title = QLabel("No source yet")
+            title = QLabel(_("No source yet"))
             title.setFont(sized_font(title, 14, QFont.Weight.Medium))
             column.addWidget(title, 0, Qt.AlignmentFlag.AlignHCenter)
             column.addWidget(
-                secondary("Add one: its settings open here."),
+                secondary(_("Add one: its settings open here.")),
                 0,
                 Qt.AlignmentFlag.AlignHCenter,
             )
@@ -448,9 +452,12 @@ class FeedsPage(QWidget):
     def _new_feed(self) -> None:
         names = {f.name for f in self._settings().feeds}
         name = next(
-            n
-            for n in ("New feed", *(f"New feed {i}" for i in range(2, 1000)))
-            if n not in names
+            n_
+            for n_ in (
+                _("New feed"),
+                *(_("New feed {i}").format(i=i) for i in range(2, 1000)),
+            )
+            if n_ not in names
         )
         feed = cfg.Feed(name=name)
         self._feed_id = feed.id
@@ -464,8 +471,9 @@ class FeedsPage(QWidget):
         answer = QMessageBox.question(
             self,
             "WallNext",
-            f"Delete the feed “{feed.name}”? Screens following it switch to "
-            "another feed.",
+            _(
+                "Delete the feed “{feed}”? Screens following it switch to another feed."
+            ).format(feed=feed.name),
         )
         if answer == QMessageBox.StandardButton.Yes:
             self._store(self._settings().without_feed(feed.id))
@@ -477,7 +485,9 @@ class FeedsPage(QWidget):
         taken = {f.name for f in self._settings().feeds if f.id != feed.id}
         if not name or name in taken:
             self._name_error.setText(
-                f"“{name}” is already taken." if name else "A name is needed."
+                _("“{name}” is already taken.").format(name=name)
+                if name
+                else _("A name is needed.")
             )
             self._name.setText(feed.name)
             return

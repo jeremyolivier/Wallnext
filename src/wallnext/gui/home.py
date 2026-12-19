@@ -37,14 +37,21 @@ from wallnext.gui.widgets import (
     secondary,
     source_tile,
 )
+from wallnext.i18n import _
 from wallnext.refresh import refresh
 from wallnext.screensaver import cache
 from wallnext.screensaver import windows as screensaver
 from wallnext.wallpaper import current_wallpaper
 
 _STATUS_POLL_MS = 5000
-_INTERVALS = {10: "10 min", 30: "30 min", 60: "1 h", 180: "3 h", 24 * 60: "1 day"}
-_LOCK_MODES = {"off": "Off", "same": "Same as desktop", "feed": "Own feed"}
+_INTERVALS = {
+    10: _("10 min"),
+    30: _("30 min"),
+    60: _("1 h"),
+    180: _("3 h"),
+    24 * 60: _("1 day"),
+}
+_LOCK_MODES = {"off": _("Off"), "same": _("Same as desktop"), "feed": _("Own feed")}
 _DEFAULT_DELAY = 10  # minutes before the screensaver starts
 # Segoe Fluent Icons code points.
 _NEXT, _OPEN, _PLAY, _SYNC = "\ue893", "\ue8a7", "\ue768", "\ue895"
@@ -54,7 +61,7 @@ _KEY_OF = {cls: key for key, cls in sources.SOURCES.items()}
 
 
 def _interval_label(minutes: int) -> str:
-    return _INTERVALS.get(minutes, f"{minutes} min")
+    return _INTERVALS.get(minutes) or _("{minutes} min").format(minutes=minutes)
 
 
 def _in_background(work: Callable[[], object], done: Signal) -> None:
@@ -99,7 +106,7 @@ class HomePage(QWidget):
         self._hero.view.setIcon(glyph_icon(_OPEN, self, "white"))
         self._hero.view.clicked.connect(self._open_page)
         self._hero.next.setIcon(glyph_icon(_NEXT, self, "#111116"))
-        self._hero.next.setText("Next wallpaper")
+        self._hero.next.setText(_("Next wallpaper"))
         self._hero.next.clicked.connect(self._next_wallpaper)
         self._page_url = ""
 
@@ -147,8 +154,8 @@ class HomePage(QWidget):
         row.addWidget(self._auto)
         row.addWidget(
             row_text(
-                "Change automatically",
-                "Windows does it in the background, even with this window closed.",
+                _("Change automatically"),
+                _("Windows does it in the background, even with this window closed."),
             ),
             1,
         )
@@ -164,9 +171,9 @@ class HomePage(QWidget):
         self._sources.setSpacing(4)
         sources_row = QWidget()
         sources_row.setLayout(self._sources)
-        card.add_row(QLabel("Feed"), self._feed_combo("wallpaper_feed"))
-        card.add_row(QLabel("Changes"), self._changes)
-        card.add_row(QLabel("Sources"), sources_row)
+        card.add_row(QLabel(_("Feed")), self._feed_combo("wallpaper_feed"))
+        card.add_row(QLabel(_("Changes")), self._changes)
+        card.add_row(QLabel(_("Sources")), sources_row)
         return card
 
     def _lock_screen_card(self) -> QWidget:
@@ -175,8 +182,8 @@ class HomePage(QWidget):
         self._lock_mode = Segmented(_LOCK_MODES)
         self._lock_mode.changed.connect(self._on_lock_mode)
         self._lock_hint = secondary("")
-        card.add_row(QLabel("Picture"), self._lock_mode)
-        card.add_row(QLabel("Feed"), self._feed_combo("lockscreen_feed"))
+        card.add_row(QLabel(_("Picture")), self._lock_mode)
+        card.add_row(QLabel(_("Feed")), self._feed_combo("lockscreen_feed"))
         card.add_row(self._lock_hint)
         return card
 
@@ -197,11 +204,13 @@ class HomePage(QWidget):
         preview.setIcon(glyph_icon(_PLAY, self))
         preview.clicked.connect(self._preview)
 
-        card.add_row(QLabel("Feed"), self._feed_combo("screensaver_feed"))
-        card.add_row(QLabel("Start after"), self._delay)
-        card.add_row(row_text("Preview", "New pictures load while it runs."), preview)
+        card.add_row(QLabel(_("Feed")), self._feed_combo("screensaver_feed"))
+        card.add_row(QLabel(_("Start after")), self._delay)
+        card.add_row(
+            row_text(_("Preview"), _("New pictures load while it runs.")), preview
+        )
         if not installed:
-            card.add_row(secondary("No wallnext.exe to run as the screensaver."))
+            card.add_row(secondary(_("No wallnext.exe to run as the screensaver.")))
         return card
 
     # --- showing ----------------------------------------------------------
@@ -213,9 +222,15 @@ class HomePage(QWidget):
         self._show_wallpaper(settings, wallpaper)
         next_run = self._show_schedule(settings)
 
-        changes = f"Every {_interval_label(settings.interval_seconds // 60)}"
+        changes = _("Every {interval}").format(
+            interval=_interval_label(settings.interval_seconds // 60)
+        )
         self._changes.setText(
-            f"{changes} · next {next_run:%H:%M}" if next_run else "When you ask"
+            _("{changes} · next {time}").format(
+                changes=changes, time=f"{next_run:%H:%M}"
+            )
+            if next_run
+            else _("When you ask")
         )
         self._desktop_band.set_pictures([wallpaper] if wallpaper else [])
         kinds = list(dict.fromkeys(s.source_type for s in settings.wallpaper_sources()))
@@ -251,8 +266,12 @@ class HomePage(QWidget):
         size = self._hero.set_picture(wallpaper)
         origin = sources.identify(wallpaper) if wallpaper else None
         feed = settings.feed(settings.wallpaper_feed)
-        self._hero.pill = f"On your desktop · from feed {feed.name}" if feed else ""
-        self._hero.title = wallpaper.stem if wallpaper else "No wallpaper yet"
+        self._hero.pill = (
+            _("On your desktop · from feed {feed}").format(feed=feed.name)
+            if feed
+            else ""
+        )
+        self._hero.title = wallpaper.stem if wallpaper else _("No wallpaper yet")
         self._hero.logo = _SOURCES[_KEY_OF[origin[0]]].logo if origin else ""
         caption = [origin[0].name] if origin else []
         if not size.isEmpty():
@@ -261,7 +280,7 @@ class HomePage(QWidget):
         self._page_url = origin[1] if origin else ""
         self._hero.view.setVisible(bool(origin))
         if origin:
-            self._hero.view.setText(f"View on {origin[0].name}")
+            self._hero.view.setText(_("View on {source}").format(source=origin[0].name))
         self._hero.update()
 
     def _show_schedule(self, settings: cfg.Settings) -> datetime | None:
@@ -280,16 +299,20 @@ class HomePage(QWidget):
         self._interval.setEnabled(on)
 
         feed = settings.feed(settings.wallpaper_feed)
-        every = f"Every {_interval_label(settings.interval_seconds // 60)}"
+        every = _("Every {interval}").format(
+            interval=_interval_label(settings.interval_seconds // 60)
+        )
         next_run = state.next_run if on else None
         if on:
             when = f"{next_run:%H:%M}" if next_run else "—"
             self.status_changed.emit(
-                True, f"Next change at {when}", f"{every} · feed {feed.name}"
+                True,
+                _("Next change at {time}").format(time=when),
+                _("{every} · feed {feed}").format(every=every, feed=feed.name),
             )
         else:
             self.status_changed.emit(
-                False, "Automatic change off", "Turn it on from Home"
+                False, _("Automatic change off"), _("Turn it on from Home")
             )
         return next_run
 
@@ -300,9 +323,11 @@ class HomePage(QWidget):
         feed = settings.feed(settings.lockscreen_feed)
         self._lock_hint.setText(
             {
-                "off": "Windows keeps its own lock screen picture.",
-                "same": "Follows each new desktop wallpaper.",
-                "feed": f"Changes with each wallpaper, from feed {feed.name}.",
+                "off": _("Windows keeps its own lock screen picture."),
+                "same": _("Follows each new desktop wallpaper."),
+                "feed": _("Changes with each wallpaper, from feed {feed}").format(
+                    feed=feed.name
+                ),
             }[mode]
         )
         picture = wallpaper
@@ -338,7 +363,7 @@ class HomePage(QWidget):
 
     def _next_wallpaper(self) -> None:
         self._hero.next.setEnabled(False)
-        self._hero.next.setText("Fetching…")
+        self._hero.next.setText(_("Fetching…"))
         self._hero.next.setIcon(glyph_icon(_SYNC, self, "#111116"))
         self._hero.set_busy(True)
         settings = self._settings()
@@ -348,7 +373,7 @@ class HomePage(QWidget):
 
     def _on_fetched(self, result: object) -> None:
         self._hero.next.setEnabled(True)
-        self._hero.next.setText("Next wallpaper")
+        self._hero.next.setText(_("Next wallpaper"))
         self._hero.next.setIcon(glyph_icon(_NEXT, self, "#111116"))
         self._hero.set_busy(False)
         if isinstance(result, WallnextError):

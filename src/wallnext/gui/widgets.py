@@ -48,6 +48,7 @@ from PySide6.QtWidgets import (
 )
 
 from wallnext.gui import theme
+from wallnext.i18n import _
 
 ICONS = Path(__file__).with_name("icons")
 LOGO = ICONS / "wallnext.svg"  # the app's own
@@ -56,9 +57,9 @@ _ICON_FONTS = ["Segoe Fluent Icons", "Segoe MDL2 Assets"]
 # The screens a feed is shown on, by their settings field: name and icon
 # (Segoe Fluent Icons: TVMonitor, Lock, Slideshow).
 SCREENS = {
-    "wallpaper_feed": ("Desktop", "\ue7f4"),
-    "lockscreen_feed": ("Lock screen", "\ue72e"),
-    "screensaver_feed": ("Screensaver", "\ue786"),
+    "wallpaper_feed": (_("Desktop"), "\ue7f4"),
+    "lockscreen_feed": (_("Lock screen"), "\ue72e"),
+    "screensaver_feed": (_("Screensaver"), "\ue786"),
 }
 
 
@@ -574,7 +575,7 @@ class Segmented(QWidget):
     def _rects(self) -> list[QRectF]:
         metrics = self.fontMetrics()
         rects, x = [], 3.0
-        for _, text in self._choices:
+        for _value, text in self._choices:
             width = metrics.horizontalAdvance(text) + 24
             rects.append(QRectF(x, 3, width, self.height() - 6))
             x += width
@@ -609,7 +610,7 @@ class Segmented(QWidget):
         # Only behind the choices, if a layout made the widget wider.
         track = QRectF(0, 0, self.sizeHint().width(), self.height())
         painter.drawRoundedRect(track, 10, 10)
-        for i, (rect, (_, label)) in enumerate(zip(self._rects(), self._choices)):
+        for i, (rect, (_value, label)) in enumerate(zip(self._rects(), self._choices)):
             if i == self._index:
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(colors.accent)

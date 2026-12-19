@@ -11,6 +11,7 @@ from winrt.windows.storage import StorageFile
 from winrt.windows.system.userprofile import LockScreen
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 
 
 def set_picture(picture: Path) -> None:
@@ -21,4 +22,6 @@ def set_picture(picture: Path) -> None:
     try:
         asyncio.run(apply())
     except OSError as e:
-        raise WallnextError(f"Could not set the lock screen picture: {e}") from e
+        raise WallnextError(
+            _("Could not set the lock screen picture: {error}").format(error=e)
+        ) from e

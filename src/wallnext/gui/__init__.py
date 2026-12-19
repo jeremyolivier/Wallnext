@@ -6,6 +6,11 @@ from PySide6.QtGui import QFont, QFontDatabase, QIcon
 from PySide6.QtWidgets import QApplication
 
 from wallnext import config as cfg
+from wallnext import i18n
+
+# Before the gui modules: their module-level labels translate at import time.
+i18n.init(cfg.load().language)
+
 from wallnext.gui import theme
 from wallnext.gui.widgets import ICONS, LOGO
 from wallnext.gui.window import SettingsWindow

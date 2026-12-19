@@ -11,6 +11,7 @@ from wallnext.gui.history import HistoryPage
 from wallnext.gui.home import HomePage
 from wallnext.gui.settings import SettingsPage
 from wallnext.gui.widgets import Navigation, StatusChip, restyle, secondary
+from wallnext.i18n import _
 
 # Segoe Fluent Icons code points: Home, Library, History, Settings.
 _HOME, _FEEDS, _HISTORY, _SETTINGS = "\ue80f", "\ue8f1", "\ue81c", "\ue713"
@@ -35,19 +36,19 @@ class SettingsWindow(QWidget):
         self._home.refresh()  # the chip missed the first status
 
         navigation = Navigation()
-        navigation.add_page("Home", _HOME, self._home, width=None)
+        navigation.add_page(_("Home"), _HOME, self._home, width=None)
         navigation.add_page(
-            "Feeds", _FEEDS, self._feeds, fill=True, width=None, heading=False
+            _("Feeds"), _FEEDS, self._feeds, fill=True, width=None, heading=False
         )
         navigation.add_page(
-            "History",
+            _("History"),
             _HISTORY,
-            secondary("Past wallpapers, newest first, with a link to their page."),
+            secondary(_("Past wallpapers, newest first, with a link to their page.")),
             history,
             width=None,
         )
         navigation.add_page(
-            "Settings",
+            _("Settings"),
             _SETTINGS,
             SettingsPage(lambda: self._settings, self._store),
             width=780,

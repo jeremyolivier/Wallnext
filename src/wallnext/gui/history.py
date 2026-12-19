@@ -38,6 +38,7 @@ from wallnext.gui.widgets import (
     sized_font,
     tile_pixmap,
 )
+from wallnext.i18n import _
 from wallnext.sources.http import USER_AGENT
 
 # Enough to look back a few days, without loading hundreds of pictures.
@@ -117,9 +118,9 @@ _previews = _Previews()
 def _day(day: date) -> str:
     today = datetime.now().astimezone().date()
     if day == today:
-        return "Today"
+        return _("Today")
     if day == today - timedelta(days=1):
-        return "Yesterday"
+        return _("Yesterday")
     return f"{day:%A %d %B}"
 
 
@@ -213,7 +214,7 @@ class _Tile(QAbstractButton):
             painter.setBrush(QColor("white"))
             painter.drawRoundedRect(badge, 11, 11)
             painter.setPen(QColor("#111116"))
-            painter.drawText(badge, Qt.AlignmentFlag.AlignCenter, "Current")
+            painter.drawText(badge, Qt.AlignmentFlag.AlignCenter, _("Current"))
 
 
 class HistoryPage(QWidget):
@@ -231,7 +232,7 @@ class HistoryPage(QWidget):
             widget.deleteLater()
         entries = history.entries()[:_SHOWN]
         if not entries:
-            self._layout.addWidget(secondary("No wallpaper shown yet."))
+            self._layout.addWidget(secondary(_("No wallpaper shown yet.")))
             return
         days: dict[date, list[history.Entry]] = {}
         for entry in entries:

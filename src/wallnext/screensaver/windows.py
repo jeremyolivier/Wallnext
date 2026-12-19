@@ -14,6 +14,7 @@ import win32con
 import win32gui
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 
 _DESKTOP = r"Control Panel\Desktop"
 _SCREENSAVER = "SCRNSAVE.EXE"
@@ -69,7 +70,7 @@ def timeout_minutes() -> int:
 def enable(timeout: int) -> None:
     scr = scr_path()
     if scr is None:
-        raise WallnextError("No wallnext.exe to run as the screensaver.")
+        raise WallnextError(_("No wallnext.exe to run as the screensaver."))
     # Short (8.3) path: older parts of Windows mishandle spaces in this value.
     with winreg.OpenKey(
         winreg.HKEY_CURRENT_USER, _DESKTOP, 0, winreg.KEY_SET_VALUE

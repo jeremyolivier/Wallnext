@@ -6,6 +6,7 @@ from typing import ClassVar
 from urllib.parse import quote, urlsplit
 
 from wallnext.exceptions import SourceError
+from wallnext.i18n import _
 from wallnext.sources import http
 from wallnext.sources.base import Wallpaper
 from wallnext.sources.nasa_images.client import (
@@ -35,7 +36,9 @@ class NasaImagesSource:
     def random_wallpaper(self) -> Wallpaper:
         first = self._requester.search(self._query)
         if not first.items:
-            raise SourceError(f"NASA Images: nothing matches “{self._query}”.")
+            raise SourceError(
+                _("NASA Images: nothing matches “{query}”.").format(query=self._query)
+            )
         pages = min(math.ceil(first.metadata.total_hits / PAGE_SIZE), MAX_PAGES)
         page = random.randint(1, pages)
         items = (
@@ -47,8 +50,10 @@ class NasaImagesSource:
             if wallpaper := self._wallpaper(item):
                 return wallpaper
         raise SourceError(
-            "NASA Images: no picture large enough found, try again or lower the "
-            "minimum resolution."
+            _(
+                "NASA Images: no picture large enough found, try again or lower the "
+                "minimum resolution."
+            )
         )
 
     def _wallpaper(self, item: Item) -> Wallpaper | None:

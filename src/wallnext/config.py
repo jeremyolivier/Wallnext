@@ -14,6 +14,7 @@ import tomli_w
 from pydantic import BaseModel, Field, model_validator
 
 from wallnext.display import largest_resolution
+from wallnext.i18n import _
 
 APP_NAME = "wallnext"
 
@@ -158,6 +159,7 @@ class Settings(BaseModel):
     # The lock screen picture: left alone, each new wallpaper, or its own feed.
     lock_screen_mode: Literal["off", "same", "feed"] = "off"
     theme: Literal["system", "light", "dark"] = "system"
+    language: Literal["system", "en", "fr", "es", "de", "zh"] = "system"
     feeds: list[Feed] = Field(default_factory=_default_feeds, min_length=1)
     # The feed each screen follows, by id.
     wallpaper_feed: str = _DEFAULT_FEED
@@ -192,7 +194,7 @@ class Settings(BaseModel):
         """A copy without that feed: the screens following it go to the first."""
         feeds = [f for f in self.feeds if f.id != feed_id]
         if not feeds:
-            raise ValueError("The last feed cannot be removed.")
+            raise ValueError(_("The last feed cannot be removed."))
         update: dict[str, Any] = {"feeds": feeds}
         for follower in _FOLLOWERS:
             if getattr(self, follower) == feed_id:

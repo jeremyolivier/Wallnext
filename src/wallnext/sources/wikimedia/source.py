@@ -44,8 +44,10 @@ class WikimediaSource:
                         url=url, filename=f"wikimedia-{page.pageid}{suffix}"
                     )
         raise SourceError(
-            "Wikimedia Commons: no picture large enough found, try again or lower "
-            "the minimum resolution."
+            _(
+                "Wikimedia Commons: no picture large enough found, try again or lower "
+                "the minimum resolution."
+            )
         )
 
     @staticmethod

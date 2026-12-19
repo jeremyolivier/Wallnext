@@ -1,3 +1,6 @@
+from wallnext.i18n import _
+
+
 class WallnextError(Exception):
     """Base exception for wallnext."""
 
@@ -11,7 +14,11 @@ class SourceAPIError(SourceError):
 
     def __init__(self, source: str, status_code: int, message: str) -> None:
         self.status_code = status_code
-        super().__init__(f"{source} API error {status_code}: {message}")
+        super().__init__(
+            _("{source} API error {code}: {message}").format(
+                source=source, code=status_code, message=message
+            )
+        )
 
 
 class SourceNetworkError(SourceError):
