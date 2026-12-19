@@ -43,7 +43,8 @@ from wallnext.sources.http import USER_AGENT
 
 # Enough to look back a few days, without loading hundreds of pictures.
 _SHOWN = 48
-_COLUMNS = 4
+# Small tiles: a day's wallpapers stay discreet, eight to a row.
+_COLUMNS = 8
 # A source's logo, by the name history records (the source class's name).
 _LOGOS = {sources.SOURCES[s.key].name: s.logo for s in SOURCES}
 
@@ -152,7 +153,7 @@ class _Tile(QAbstractButton):
         return round(width * 10 / 16) + 2  # 16:10, and room to lift on hover
 
     def sizeHint(self) -> QSize:
-        return QSize(240, self.heightForWidth(240))
+        return QSize(120, self.heightForWidth(120))
 
     def enterEvent(self, event) -> None:
         self.update()
@@ -165,6 +166,8 @@ class _Tile(QAbstractButton):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         lift = 0 if self.underMouse() else 2
         rect = QRectF(0, lift, self.width(), self.height() - 2)
+        # Narrow tiles drop the source name and shrink the overlays.
+        compact = rect.width() < 170
         clip = QPainterPath()
         clip.addRoundedRect(rect, 10, 10)
         painter.setClipPath(clip)
@@ -179,8 +182,15 @@ class _Tile(QAbstractButton):
             tile = cover(picture, (rect.size() * ratio).toSize())
             painter.drawPixmap(rect, tile, QRectF(tile.rect()))
         elif logo:  # no preview available: the source's logo
-            tile = tile_pixmap(logo, 56, ratio)
-            centre = QRectF(rect.center().x() - 28, rect.center().y() - 40, 56, 56)
+            size = 32 if compact else 56
+            tile = tile_pixmap(logo, size, ratio)
+            lift = 6 if compact else 12
+            centre = QRectF(
+                rect.center().x() - size / 2,
+                rect.center().y() - size / 2 - lift,
+                size,
+                size,
+            )
             painter.drawPixmap(centre, tile, QRectF(tile.rect()))
         shade = QLinearGradient(0, rect.top(), 0, rect.bottom())
         shade.setColorAt(0.55, QColor(0, 0, 0, 0))
@@ -188,32 +198,46 @@ class _Tile(QAbstractButton):
         painter.fillRect(rect, shade)
 
         painter.setPen(QColor("white"))
-        painter.setFont(sized_font(self, 12.5, QFont.Weight.DemiBold))
-        bottom = QRectF(rect.left() + 10, rect.bottom() - 30, rect.width() - 20, 22)
+        painter.setFont(
+            sized_font(self, 10 if compact else 12.5, QFont.Weight.DemiBold)
+        )
+        margin = 6 if compact else 10
+        bar = 20 if compact else 22
+        bottom = QRectF(
+            rect.left() + margin,
+            rect.bottom() - bar - 8,
+            rect.width() - 2 * margin,
+            bar,
+        )
         if logo:
-            tile = tile_pixmap(logo, 16, ratio)
-            badge = QRectF(bottom.left(), bottom.top() + 3, 16, 16)
+            size = 12 if compact else 16
+            tile = tile_pixmap(logo, size, ratio)
+            badge = QRectF(bottom.left(), bottom.top() + (bar - size) / 2, size, size)
             painter.setBrush(QColor("white"))
             painter.setPen(Qt.PenStyle.NoPen)
             painter.drawRoundedRect(badge, 4, 4)
             painter.drawPixmap(badge, tile, QRectF(tile.rect()))
             painter.setPen(QColor("white"))
-        painter.drawText(
-            bottom.adjusted(22, 0, 0, 0),
-            Qt.AlignmentFlag.AlignVCenter,
-            self._entry.source,
-        )
+        if not compact:
+            painter.drawText(
+                bottom.adjusted(22, 0, 0, 0),
+                Qt.AlignmentFlag.AlignVCenter,
+                self._entry.source,
+            )
         painter.drawText(
             bottom,
             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight,
             f"{self._entry.shown_at.astimezone():%H:%M}",
         )
         if self._current:
-            badge = QRectF(rect.left() + 8, rect.top() + 8, 62, 22)
+            width, height = (46, 18) if compact else (62, 22)
+            badge = QRectF(rect.left() + 8, rect.top() + 8, width, height)
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor("white"))
-            painter.drawRoundedRect(badge, 11, 11)
+            painter.drawRoundedRect(badge, height / 2, height / 2)
             painter.setPen(QColor("#111116"))
+            if compact:
+                painter.setFont(sized_font(self, 9, QFont.Weight.DemiBold))
             painter.drawText(badge, Qt.AlignmentFlag.AlignCenter, _("Current"))
 
 
