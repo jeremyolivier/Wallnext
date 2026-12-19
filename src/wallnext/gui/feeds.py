@@ -3,6 +3,7 @@
 A source's settings open in place, one at a time. Every edit is saved at once.
 """
 
+import uuid
 from collections.abc import Callable
 
 from PySide6.QtCore import QRectF, Qt
@@ -38,7 +39,7 @@ from wallnext.i18n import _, n
 
 _SOURCES = {source.key: source for source in SOURCES}
 # Segoe Fluent Icons code points.
-_ADD, _DELETE, _OPEN, _CLOSE = "\ue710", "\ue74d", "\ue70d", "\ue70e"
+_ADD, _DELETE, _OPEN, _CLOSE, _COPY = "\ue710", "\ue74d", "\ue70d", "\ue70e", "\ue8c8"
 
 
 def _followers(settings: cfg.Settings, feed: cfg.Feed) -> list[str]:
@@ -326,8 +327,12 @@ class FeedsPage(QWidget):
         self._delete.setProperty("danger", True)
         self._delete.setIcon(glyph_icon(_DELETE, self, theme.colors().danger.name()))
         self._delete.clicked.connect(self._delete_feed)
+        self._duplicate = QPushButton(_("Duplicate"))
+        self._duplicate.setIcon(glyph_icon(_COPY, self))
+        self._duplicate.clicked.connect(self._duplicate_feed)
         name = QHBoxLayout()
         name.addWidget(self._name, 1)
+        name.addWidget(self._duplicate)
         name.addWidget(self._delete)
         self._name_error = secondary("")
         self._name_error.setProperty("danger", True)
@@ -478,6 +483,25 @@ class FeedsPage(QWidget):
         if answer == QMessageBox.StandardButton.Yes:
             self._store(self._settings().without_feed(feed.id))
             self._select(self._settings().feeds[0].id)
+
+    def _duplicate_feed(self) -> None:
+        feed = self._feed()
+        names = {f.name for f in self._settings().feeds}
+        base = _("{name} copy").format(name=feed.name)
+        name, i = base, 2
+        while name in names:
+            name = f"{base} {i}"
+            i += 1
+        duplicate = cfg.Feed(
+            name=name,
+            sources=[
+                source.model_copy(update={"id": uuid.uuid4().hex[:8]})
+                for source in feed.sources
+            ],
+        )
+        self._feed_id = duplicate.id
+        self._open_source = ""
+        self._commit(duplicate)
 
     def _rename(self) -> None:
         feed = self._feed()

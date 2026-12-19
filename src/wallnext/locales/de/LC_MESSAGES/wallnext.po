@@ -609,3 +609,9 @@ msgstr "Verlauf löschen"
 
 msgid "Delete the whole history? This cannot be undone."
 msgstr "Den gesamten Verlauf löschen? Das kann nicht rückgängig gemacht werden."
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "{name} copy"
+msgstr "{name} Kopie"

@@ -609,3 +609,9 @@ msgstr "Borrar el historial"
 
 msgid "Delete the whole history? This cannot be undone."
 msgstr "¿Eliminar todo el historial? Esta acción no se puede deshacer."
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "{name} copy"
+msgstr "Copia de {name}"
