@@ -7,7 +7,7 @@ import typer
 from rich.table import Table
 
 from wallnext import config as cfg
-from wallnext import i18n, scheduler
+from wallnext import i18n, scheduler, sources
 from wallnext.console import console, err_console
 from wallnext.exceptions import WallnextError
 from wallnext.i18n import _
@@ -55,6 +55,8 @@ def set_random(dir: DirOption = None):
         raise _fail(e)
     logger.info("Wallpaper set: %s", dest.name)
     console.print(f"[green]✓[/green] {_('Wallpaper set:')} [cyan]{dest}[/cyan]")
+    if origin := sources.identify(dest):
+        console.print(f"{_('Page:')} [cyan]{origin[1]}[/cyan]")
 
 
 schedule_app = typer.Typer(

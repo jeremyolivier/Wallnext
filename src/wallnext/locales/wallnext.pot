@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 14:29+0100\n"
+"POT-Creation-Date: 2026-12-19 15:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/wallnext/config.py:197
+#: src/wallnext/config.py:209
 msgid "The last feed cannot be removed."
 msgstr ""
 
@@ -61,92 +61,96 @@ msgstr ""
 msgid "Wallpaper set:"
 msgstr ""
 
-#: src/wallnext/main.py:61
+#: src/wallnext/main.py:59
+msgid "Page:"
+msgstr ""
+
+#: src/wallnext/main.py:63
 msgid "Refresh the wallpaper automatically (Windows Task Scheduler)."
 msgstr ""
 
-#: src/wallnext/main.py:66
+#: src/wallnext/main.py:68
 msgid "Refresh at logon and every configured interval."
 msgstr ""
 
-#: src/wallnext/main.py:72
+#: src/wallnext/main.py:74
 msgid "Schedule installed"
 msgstr ""
 
-#: src/wallnext/main.py:75
+#: src/wallnext/main.py:77
 msgid "Remove the scheduled task."
 msgstr ""
 
-#: src/wallnext/main.py:81
+#: src/wallnext/main.py:83
 msgid "Schedule removed."
 msgstr ""
 
-#: src/wallnext/main.py:85
+#: src/wallnext/main.py:87
 msgid "Resume scheduled refreshes and change the wallpaper now."
 msgstr ""
 
-#: src/wallnext/main.py:92
+#: src/wallnext/main.py:94
 msgid "Refreshes resumed."
 msgstr ""
 
-#: src/wallnext/main.py:95
+#: src/wallnext/main.py:97
 msgid "Pause scheduled refreshes."
 msgstr ""
 
-#: src/wallnext/main.py:101
+#: src/wallnext/main.py:103
 msgid "Refreshes paused."
 msgstr ""
 
-#: src/wallnext/main.py:104
+#: src/wallnext/main.py:106
 msgid "Show the scheduled task status."
 msgstr ""
 
-#: src/wallnext/main.py:108
+#: src/wallnext/main.py:110
 msgid "Schedule not installed — run"
 msgstr ""
 
-#: src/wallnext/main.py:123
+#: src/wallnext/main.py:125
 msgid "success"
 msgstr ""
 
-#: src/wallnext/main.py:126
+#: src/wallnext/main.py:128
 #, python-brace-format
 msgid "failed (code {code})"
 msgstr ""
 
-#: src/wallnext/main.py:127
+#: src/wallnext/main.py:129
 msgid "see"
 msgstr ""
 
-#: src/wallnext/main.py:131
+#: src/wallnext/main.py:133
 msgid "State"
 msgstr ""
 
-#: src/wallnext/main.py:132
+#: src/wallnext/main.py:134
 msgid "Command"
 msgstr ""
 
-#: src/wallnext/main.py:133
+#: src/wallnext/main.py:135
 msgid "Last run"
 msgstr ""
 
-#: src/wallnext/main.py:134
+#: src/wallnext/main.py:136
 msgid "Last result"
 msgstr ""
 
-#: src/wallnext/main.py:135
+#: src/wallnext/main.py:137
 msgid "Next run"
 msgstr ""
 
-#: src/wallnext/gui/window.py:39 src/wallnext/main.py:151
+#: src/wallnext/gui/window.py:39 src/wallnext/main.py:153
 msgid "Home"
 msgstr ""
 
-#: src/wallnext/scheduler.py:86
+#: src/wallnext/scheduler.py:87
 msgid "Schedule not installed — run `wallnext schedule install`."
 msgstr ""
 
-#: src/wallnext/scheduler.py:89
+#: src/wallnext/scheduler.py:90
 #, python-brace-format
 msgid "Task Scheduler: {message}"
 msgstr ""
@@ -214,7 +218,7 @@ msgstr ""
 msgid "Add source"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:341 src/wallnext/gui/home.py:176
+#: src/wallnext/gui/feeds.py:341 src/wallnext/gui/home.py:177
 msgid "Sources"
 msgstr ""
 
@@ -261,19 +265,19 @@ msgstr ""
 msgid "A name is needed."
 msgstr ""
 
-#: src/wallnext/gui/history.py:121
+#: src/wallnext/gui/history.py:122
 msgid "Today"
 msgstr ""
 
-#: src/wallnext/gui/history.py:123
+#: src/wallnext/gui/history.py:124
 msgid "Yesterday"
 msgstr ""
 
-#: src/wallnext/gui/history.py:217
+#: src/wallnext/gui/history.py:241
 msgid "Current"
 msgstr ""
 
-#: src/wallnext/gui/history.py:235
+#: src/wallnext/gui/history.py:259
 msgid "No wallpaper shown yet."
 msgstr ""
 
@@ -314,7 +318,7 @@ msgstr ""
 msgid "{minutes} min"
 msgstr ""
 
-#: src/wallnext/gui/home.py:109 src/wallnext/gui/home.py:376
+#: src/wallnext/gui/home.py:109 src/wallnext/gui/home.py:382
 msgid "Next wallpaper"
 msgstr ""
 
@@ -326,95 +330,95 @@ msgstr ""
 msgid "Windows does it in the background, even with this window closed."
 msgstr ""
 
-#: src/wallnext/gui/home.py:174 src/wallnext/gui/home.py:186
-#: src/wallnext/gui/home.py:207
+#: src/wallnext/gui/home.py:175 src/wallnext/gui/home.py:188
+#: src/wallnext/gui/home.py:210
 msgid "Feed"
 msgstr ""
 
-#: src/wallnext/gui/home.py:175
+#: src/wallnext/gui/home.py:176
 msgid "Changes"
 msgstr ""
 
-#: src/wallnext/gui/home.py:185
+#: src/wallnext/gui/home.py:187
 msgid "Picture"
 msgstr ""
 
-#: src/wallnext/gui/home.py:208
+#: src/wallnext/gui/home.py:211
 msgid "Start after"
 msgstr ""
 
-#: src/wallnext/gui/home.py:210
+#: src/wallnext/gui/home.py:213
 msgid "Preview"
 msgstr ""
 
-#: src/wallnext/gui/home.py:210
+#: src/wallnext/gui/home.py:213
 msgid "New pictures load while it runs."
 msgstr ""
 
-#: src/wallnext/gui/home.py:213 src/wallnext/screensaver/windows.py:73
+#: src/wallnext/gui/home.py:216 src/wallnext/screensaver/windows.py:73
 msgid "No wallnext.exe to run as the screensaver."
 msgstr ""
 
-#: src/wallnext/gui/home.py:225 src/wallnext/gui/home.py:302
+#: src/wallnext/gui/home.py:228 src/wallnext/gui/home.py:306
 #, python-brace-format
 msgid "Every {interval}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:229
+#: src/wallnext/gui/home.py:232
 #, python-brace-format
 msgid "{changes} · next {time}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:233
+#: src/wallnext/gui/home.py:236
 msgid "When you ask"
 msgstr ""
 
-#: src/wallnext/gui/home.py:270
+#: src/wallnext/gui/home.py:274
 #, python-brace-format
 msgid "On your desktop · from feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:274
+#: src/wallnext/gui/home.py:278
 msgid "No wallpaper yet"
 msgstr ""
 
-#: src/wallnext/gui/home.py:283
+#: src/wallnext/gui/home.py:287
 #, python-brace-format
 msgid "View on {source}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:310
+#: src/wallnext/gui/home.py:314
 #, python-brace-format
 msgid "Next change at {time}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:311
+#: src/wallnext/gui/home.py:315
 #, python-brace-format
 msgid "{every} · feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:315
+#: src/wallnext/gui/home.py:321
 msgid "Automatic change off"
 msgstr ""
 
-#: src/wallnext/gui/home.py:315
+#: src/wallnext/gui/home.py:321
 msgid "Turn it on from Home"
 msgstr ""
 
-#: src/wallnext/gui/home.py:326
+#: src/wallnext/gui/home.py:332
 msgid "Windows keeps its own lock screen picture."
 msgstr ""
 
-#: src/wallnext/gui/home.py:327
+#: src/wallnext/gui/home.py:333
 msgid "Follows each new desktop wallpaper."
 msgstr ""
 
-#: src/wallnext/gui/home.py:328
+#: src/wallnext/gui/home.py:334
 #, python-brace-format
 msgid "Changes with each wallpaper, from feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:366
+#: src/wallnext/gui/home.py:372
 msgid "Fetching…"
 msgstr ""
 
@@ -496,270 +500,270 @@ msgstr ""
 msgid "Licenses"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:129
+#: src/wallnext/gui/sources.py:132
 msgid "Any, e.g. 2560x1440"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:136
+#: src/wallnext/gui/sources.py:139
 msgid "Your largest screen by default"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:141
+#: src/wallnext/gui/sources.py:144
 msgid "A search"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:141
+#: src/wallnext/gui/sources.py:144
 msgid "Your collection"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:143
+#: src/wallnext/gui/sources.py:146
 msgid "Top"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:144
+#: src/wallnext/gui/sources.py:147
 msgid "Random"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:145
+#: src/wallnext/gui/sources.py:148
 msgid "Latest"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:146
+#: src/wallnext/gui/sources.py:149
 msgid "Most viewed"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:147
+#: src/wallnext/gui/sources.py:150
 msgid "Most favorited"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:150
+#: src/wallnext/gui/sources.py:153
 msgid "Last day"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:151
+#: src/wallnext/gui/sources.py:154
 msgid "Last 3 days"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:152
+#: src/wallnext/gui/sources.py:155
 msgid "Last week"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:153
+#: src/wallnext/gui/sources.py:156
 msgid "Last month"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:154
+#: src/wallnext/gui/sources.py:157
 msgid "Last 3 months"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:155
+#: src/wallnext/gui/sources.py:158
 msgid "Last 6 months"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:156
+#: src/wallnext/gui/sources.py:159
 msgid "Last year"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:159
+#: src/wallnext/gui/sources.py:162
 msgid "General"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:159
+#: src/wallnext/gui/sources.py:162
 msgid "Anime"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:159
+#: src/wallnext/gui/sources.py:162
 msgid "People"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:160
+#: src/wallnext/gui/sources.py:163
 msgid "SFW"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:160
+#: src/wallnext/gui/sources.py:163
 msgid "Sketchy"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:160
+#: src/wallnext/gui/sources.py:163
 msgid "NSFW"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:165
+#: src/wallnext/gui/sources.py:168
 #, python-brace-format
 msgid "Collection “{label}” · {user}"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:169 src/wallnext/gui/sources.py:359
+#: src/wallnext/gui/sources.py:172 src/wallnext/gui/sources.py:372
 #, python-brace-format
 msgid "“{query}”"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:169
+#: src/wallnext/gui/sources.py:172
 msgid "Any keyword"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:209
+#: src/wallnext/gui/sources.py:214
 msgid "Pick from"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:212
+#: src/wallnext/gui/sources.py:217
 msgid "Any, e.g. nature"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:228 src/wallnext/gui/sources.py:366
+#: src/wallnext/gui/sources.py:233 src/wallnext/gui/sources.py:380
 msgid "Keywords"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:228
+#: src/wallnext/gui/sources.py:233
 msgid "Comma-separated: one per picture"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:230
+#: src/wallnext/gui/sources.py:235
 msgid "Sort by"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:231
+#: src/wallnext/gui/sources.py:236
 msgid "Categories"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:232 src/wallnext/gui/sources.py:341
+#: src/wallnext/gui/sources.py:237 src/wallnext/gui/sources.py:354
 msgid "Minimum resolution"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:237
+#: src/wallnext/gui/sources.py:242
 msgid "Your username"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:244
+#: src/wallnext/gui/sources.py:249
 msgid "Load"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:252
+#: src/wallnext/gui/sources.py:257
 msgid "Until you pick one, the search is used."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:254
+#: src/wallnext/gui/sources.py:259
 msgid "Username"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:256
+#: src/wallnext/gui/sources.py:261
 msgid "Collection"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:258
+#: src/wallnext/gui/sources.py:263
 msgid "Private ones too, with your API key set in Settings."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:264
+#: src/wallnext/gui/sources.py:269
 msgid "Purity"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:264
+#: src/wallnext/gui/sources.py:269
 msgid "Also applies to your collection"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:287
+#: src/wallnext/gui/sources.py:292
 msgid "Enter your username first."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:299
+#: src/wallnext/gui/sources.py:304
 msgid "No collection found."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:324
+#: src/wallnext/gui/sources.py:334
 #, python-brace-format
 msgid "{text} · ≥ {resolution}"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:348
+#: src/wallnext/gui/sources.py:361
 msgid "Many older pictures are small: a high minimum skips them."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:377
+#: src/wallnext/gui/sources.py:392
 msgid "Community wallpapers"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:384
+#: src/wallnext/gui/sources.py:399
 msgid "Astronomy Picture of the Day, since 1995"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:386
+#: src/wallnext/gui/sources.py:401
 msgid "Astronomy Picture of the Day"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:393
+#: src/wallnext/gui/sources.py:408
 msgid "NASA's image library"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:400
+#: src/wallnext/gui/sources.py:415
 msgid "Pictures of the day, since 2007"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:401
+#: src/wallnext/gui/sources.py:416
 msgid "Picture of the day"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:407
+#: src/wallnext/gui/sources.py:422
 msgid "Picture of the day, last 8 days"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:408
+#: src/wallnext/gui/sources.py:423
 msgid "Picture of the day · last 8 days · 4K"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:413
+#: src/wallnext/gui/sources.py:428
 msgid "Windows lock screen pictures"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:414
+#: src/wallnext/gui/sources.py:429
 msgid "Windows lock screen pictures · 4K"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:437
+#: src/wallnext/gui/sources.py:452
 msgid "Wallhaven refused this key."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:452
+#: src/wallnext/gui/sources.py:467
 msgid "Paste the API key here"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:456
+#: src/wallnext/gui/sources.py:471
 msgid "Test"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:462
+#: src/wallnext/gui/sources.py:477
 msgid "Open wallhaven.cc"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:474
+#: src/wallnext/gui/sources.py:489
 msgid "1. Open your Wallhaven account settings"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:475
+#: src/wallnext/gui/sources.py:490
 msgid "On wallhaven.cc: Settings → Account, section « API key »."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:481
+#: src/wallnext/gui/sources.py:496
 msgid "2. Create an API key and copy it"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:482
+#: src/wallnext/gui/sources.py:497
 msgid "Generate a new one if you don't have one yet."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:487
+#: src/wallnext/gui/sources.py:502
 msgid "3. Paste it here, then test it"
 msgstr ""
 
-#: src/wallnext/gui/sources.py:488
+#: src/wallnext/gui/sources.py:503
 msgid "Kept in the Windows Credential Manager, never in the config file."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:525
+#: src/wallnext/gui/sources.py:540
 msgid "Paste your API key first."
 msgstr ""
 
-#: src/wallnext/gui/sources.py:536
+#: src/wallnext/gui/sources.py:551
 msgid "Connected: the key works."
 msgstr ""
 
@@ -771,15 +775,15 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/wallnext/gui/widgets.py:60
+#: src/wallnext/gui/widgets.py:61
 msgid "Desktop"
 msgstr ""
 
-#: src/wallnext/gui/widgets.py:61
+#: src/wallnext/gui/widgets.py:62
 msgid "Lock screen"
 msgstr ""
 
-#: src/wallnext/gui/widgets.py:62
+#: src/wallnext/gui/widgets.py:63
 msgid "Screensaver"
 msgstr ""
 
@@ -795,7 +799,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/wallnext/sources/__init__.py:58
+#: src/wallnext/sources/__init__.py:68
 msgid "This feed has no source — add one in the settings window."
 msgstr ""
 
@@ -809,7 +813,7 @@ msgstr ""
 msgid "{source}: network error: {error}"
 msgstr ""
 
-#: src/wallnext/sources/apod/source.py:73
+#: src/wallnext/sources/apod/source.py:74
 msgid "No picture large enough found, try again or lower the minimum resolution."
 msgstr ""
 
@@ -832,7 +836,7 @@ msgstr ""
 msgid "Wallhaven: no wallpaper matches these settings."
 msgstr ""
 
-#: src/wallnext/sources/wikimedia/source.py:48
+#: src/wallnext/sources/wikimedia/source.py:49
 msgid ""
 "Wikimedia Commons: no picture large enough found, try again or lower the "
 "minimum resolution."

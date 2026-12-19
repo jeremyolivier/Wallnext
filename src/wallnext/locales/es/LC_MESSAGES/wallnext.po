@@ -600,3 +600,6 @@ msgstr "Wallhaven: ningún fondo coincide con estos ajustes."
 
 msgid "Wikimedia Commons: no picture large enough found, try again or lower the minimum resolution."
 msgstr "Wikimedia Commons: no se encontró ninguna imagen suficientemente grande, inténtalo de nuevo o baja la resolución mínima."
+
+msgid "Page:"
+msgstr "Página:"
