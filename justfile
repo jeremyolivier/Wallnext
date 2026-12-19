@@ -15,10 +15,19 @@ version_info := "--product-name=Wallnext --file-description=Wallnext --product-v
 default:
     @just --list
 
+# Extract translatable strings and compile the catalogs (fr, es, de, zh)
+i18n:
+    uv run pybabel extract -k _ -k n:1,2 -o src/wallnext/locales/wallnext.pot src/wallnext
+    uv run pybabel compile -D wallnext -d src/wallnext/locales
+
+# Compile the catalogs so builds ship fresh .mo files
+_i18n-compile:
+    uv run pybabel compile -D wallnext -d src/wallnext/locales
+
 # wallnext.scr is the screensaver: Windows runs .scr files, so the same exe, renamed.
 
 # Compile wallnext into a standalone .exe (and .scr) with Nuitka, with its licenses
-build:
+build: _i18n-compile
     uv run nuitka {{ nuitka_flags }} {{ version_info }} src/wallnext/main.py
     # winrt's projection tables are data files Nuitka does not pick up: copy them.
     $winrt = uv run python -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('winrt').submodule_search_locations[0]))"; Get-ChildItem $winrt -Recurse -Filter '_table.pywinrt' | ForEach-Object { $target = Join-Path 'build/main.dist/winrt' $_.FullName.Substring($winrt.Length + 1); New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null; Copy-Item $_.FullName $target }

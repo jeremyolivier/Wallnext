@@ -1,0 +1,602 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: wallnext\n"
+"POT-Creation-Date: 2026-12-19 14:29+0100\n"
+"PO-Revision-Date: 2026-12-19 15:00+0100\n"
+"Last-Translator: Jérémy Olivier\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "The last feed cannot be removed."
+msgstr "Le dernier feed ne peut pas être supprimé."
+
+msgid "HTTP {code} for {url}"
+msgstr "HTTP {code} pour {url}"
+
+msgid "Download timed out."
+msgstr "Le téléchargement a expiré."
+
+msgid "Network error: {error}"
+msgstr "Erreur réseau : {error}"
+
+msgid "{source} API error {code}: {message}"
+msgstr "Erreur API {source} {code} : {message}"
+
+msgid "Could not set the lock screen picture: {error}"
+msgstr "Impossible de définir l'image de l'écran de verrouillage : {error}"
+
+msgid "Directory where wallpapers are saved. [default: from config]"
+msgstr "Dossier où les fonds d'écran sont enregistrés. [défaut : depuis la config]"
+
+msgid "Error:"
+msgstr "Erreur :"
+
+msgid "Set a random wallpaper as desktop background."
+msgstr "Définit un fond d'écran aléatoire comme arrière-plan du bureau."
+
+msgid "Wallpaper set:"
+msgstr "Fond d'écran défini :"
+
+msgid "Refresh the wallpaper automatically (Windows Task Scheduler)."
+msgstr "Actualise le fond d'écran automatiquement (Planificateur de tâches Windows)."
+
+msgid "Refresh at logon and every configured interval."
+msgstr "Actualise à la connexion et à chaque intervalle configuré."
+
+msgid "Schedule installed"
+msgstr "Planification installée"
+
+msgid "Remove the scheduled task."
+msgstr "Supprime la tâche planifiée."
+
+msgid "Schedule removed."
+msgstr "Planification supprimée."
+
+msgid "Resume scheduled refreshes and change the wallpaper now."
+msgstr "Reprend les actualisations planifiées et change le fond d'écran maintenant."
+
+msgid "Refreshes resumed."
+msgstr "Actualisations reprises."
+
+msgid "Pause scheduled refreshes."
+msgstr "Met en pause les actualisations planifiées."
+
+msgid "Refreshes paused."
+msgstr "Actualisations en pause."
+
+msgid "Show the scheduled task status."
+msgstr "Affiche l'état de la tâche planifiée."
+
+msgid "Schedule not installed — run"
+msgstr "Planification non installée — lancez"
+
+msgid "success"
+msgstr "succès"
+
+msgid "failed (code {code})"
+msgstr "échec (code {code})"
+
+msgid "see"
+msgstr "voir"
+
+msgid "State"
+msgstr "État"
+
+msgid "Command"
+msgstr "Commande"
+
+msgid "Last run"
+msgstr "Dernière exécution"
+
+msgid "Last result"
+msgstr "Dernier résultat"
+
+msgid "Next run"
+msgstr "Prochaine exécution"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Schedule not installed — run `wallnext schedule install`."
+msgstr "Planification non installée — lancez `wallnext schedule install`."
+
+msgid "Task Scheduler: {message}"
+msgstr "Planificateur de tâches : {message}"
+
+msgid "SystemParametersInfoW failed for {path}"
+msgstr "Échec de SystemParametersInfoW pour {path}"
+
+msgid "source"
+msgid_plural "sources"
+msgstr[0] "source"
+msgstr[1] "sources"
+
+msgid "Remove from this feed"
+msgstr "Retirer de ce feed"
+
+msgid "Label"
+msgstr "Libellé"
+
+msgid "Optional"
+msgstr "Facultatif"
+
+msgid "Nothing else to set: {description}."
+msgstr "Rien d'autre à régler : {description}."
+
+msgid "Add a source"
+msgstr "Ajouter une source"
+
+msgid "Add a source to {feed}"
+msgstr "Ajouter une source à {feed}"
+
+msgid "None needs an account."
+msgstr "Aucune ne nécessite de compte."
+
+msgid "New feed"
+msgstr "Nouveau feed"
+
+msgid "Feeds"
+msgstr "Feeds"
+
+msgid "A feed is a group of sources. The desktop, the lock screen and the screensaver each follow one."
+msgstr "Un feed est un groupe de sources. Le bureau, l'écran de verrouillage et l'économiseur d'écran en suivent chacun un."
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Add source"
+msgstr "Ajouter une source"
+
+msgid "Sources"
+msgstr "Sources"
+
+msgid "Each picture comes from one of them, picked at random."
+msgstr "Chaque image vient de l'une d'elles, tirée au hasard."
+
+msgid "At least one feed is needed."
+msgstr "Au moins un feed est nécessaire."
+
+msgid "Not followed yet: pick it on Home."
+msgstr "Pas encore suivi : choisissez-le dans Accueil."
+
+msgid "Followed by"
+msgstr "Suivi par"
+
+msgid "No source yet"
+msgstr "Pas encore de source"
+
+msgid "Add one: its settings open here."
+msgstr "Ajoutez-en une : ses réglages s'ouvrent ici."
+
+msgid "New feed {i}"
+msgstr "Nouveau feed {i}"
+
+msgid "Delete the feed “{feed}”? Screens following it switch to another feed."
+msgstr "Supprimer le feed « {feed} » ? Les écrans qui le suivent passeront à un autre feed."
+
+msgid "“{name}” is already taken."
+msgstr "« {name} » est déjà pris."
+
+msgid "A name is needed."
+msgstr "Un nom est nécessaire."
+
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgid "Yesterday"
+msgstr "Hier"
+
+msgid "Current"
+msgstr "Actuel"
+
+msgid "No wallpaper shown yet."
+msgstr "Aucun fond d'écran affiché pour l'instant."
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "3 h"
+msgstr "3 h"
+
+msgid "1 day"
+msgstr "1 jour"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Same as desktop"
+msgstr "Identique au bureau"
+
+msgid "Own feed"
+msgstr "Feed dédié"
+
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+msgid "Next wallpaper"
+msgstr "Fond suivant"
+
+msgid "Change automatically"
+msgstr "Changer automatiquement"
+
+msgid "Windows does it in the background, even with this window closed."
+msgstr "Windows s'en charge en arrière-plan, même avec cette fenêtre fermée."
+
+msgid "Feed"
+msgstr "Feed"
+
+msgid "Changes"
+msgstr "Changements"
+
+msgid "Picture"
+msgstr "Image"
+
+msgid "Start after"
+msgstr "Démarrer après"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "New pictures load while it runs."
+msgstr "De nouvelles images se chargent pendant l'exécution."
+
+msgid "No wallnext.exe to run as the screensaver."
+msgstr "Aucun wallnext.exe pour servir d'économiseur d'écran."
+
+msgid "Every {interval}"
+msgstr "Tous les {interval}"
+
+msgid "{changes} · next {time}"
+msgstr "{changes} · prochain à {time}"
+
+msgid "When you ask"
+msgstr "Quand vous le demandez"
+
+msgid "On your desktop · from feed {feed}"
+msgstr "Sur votre bureau · du feed {feed}"
+
+msgid "No wallpaper yet"
+msgstr "Pas encore de fond d'écran"
+
+msgid "View on {source}"
+msgstr "Voir sur {source}"
+
+msgid "Next change at {time}"
+msgstr "Prochain changement à {time}"
+
+msgid "{every} · feed {feed}"
+msgstr "{every} · feed {feed}"
+
+msgid "Automatic change off"
+msgstr "Changement automatique désactivé"
+
+msgid "Turn it on from Home"
+msgstr "Activez-le depuis Accueil"
+
+msgid "Windows keeps its own lock screen picture."
+msgstr "Windows garde sa propre image d'écran de verrouillage."
+
+msgid "Follows each new desktop wallpaper."
+msgstr "Suit chaque nouveau fond d'écran du bureau."
+
+msgid "Changes with each wallpaper, from feed {feed}"
+msgstr "Change à chaque fond d'écran, depuis le feed {feed}"
+
+msgid "Fetching…"
+msgstr "Chargement…"
+
+msgid "Settings and feeds"
+msgstr "Réglages et feeds"
+
+msgid "Past wallpapers, with their web address"
+msgstr "Fonds d'écran passés, avec leur adresse web"
+
+msgid "Log of the scheduled changes"
+msgstr "Journal des changements planifiés"
+
+msgid "The current wallpaper only: Windows needs it on disk"
+msgstr "Le fond d'écran actuel uniquement : Windows en a besoin sur le disque"
+
+msgid "The last pictures the screensaver fetched"
+msgstr "Les dernières images récupérées par l'économiseur d'écran"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Accounts"
+msgstr "Comptes"
+
+msgid "Stored in %APPDATA%\\wallnext"
+msgstr "Stocké dans %APPDATA%\\wallnext"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Follow Windows, or force light or dark."
+msgstr "Suit Windows, ou force le clair ou le sombre."
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Restart WallNext after a change to apply it everywhere."
+msgstr "Redémarrez WallNext après un changement pour l'appliquer partout."
+
+msgid "Restart WallNext to apply the new language."
+msgstr "Redémarrez WallNext pour appliquer la nouvelle langue."
+
+msgid "Wallhaven"
+msgstr "Wallhaven"
+
+msgid "Optional: only needed for your private collections."
+msgstr "Facultatif : uniquement pour vos collections privées."
+
+msgid "Open folder"
+msgstr "Ouvrir le dossier"
+
+msgid "MIT License. Pictures belong to their authors; WallNext is not affiliated with the sources it shows them from."
+msgstr "Licence MIT. Les images appartiennent à leurs auteurs ; WallNext n'est pas affilié aux sources dont il les montre."
+
+msgid "Licenses"
+msgstr "Licences"
+
+msgid "Any, e.g. 2560x1440"
+msgstr "Libre, ex. 2560x1440"
+
+msgid "Your largest screen by default"
+msgstr "Votre plus grand écran par défaut"
+
+msgid "A search"
+msgstr "Une recherche"
+
+msgid "Your collection"
+msgstr "Votre collection"
+
+msgid "Top"
+msgstr "Top"
+
+msgid "Random"
+msgstr "Aléatoire"
+
+msgid "Latest"
+msgstr "Derniers"
+
+msgid "Most viewed"
+msgstr "Plus vus"
+
+msgid "Most favorited"
+msgstr "Plus favoris"
+
+msgid "Last day"
+msgstr "Dernier jour"
+
+msgid "Last 3 days"
+msgstr "Derniers 3 jours"
+
+msgid "Last week"
+msgstr "Dernière semaine"
+
+msgid "Last month"
+msgstr "Dernier mois"
+
+msgid "Last 3 months"
+msgstr "Derniers 3 mois"
+
+msgid "Last 6 months"
+msgstr "Derniers 6 mois"
+
+msgid "Last year"
+msgstr "Dernière année"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Anime"
+msgstr "Anime"
+
+msgid "People"
+msgstr "Personnes"
+
+msgid "SFW"
+msgstr "SFW"
+
+msgid "Sketchy"
+msgstr "Sketchy"
+
+msgid "NSFW"
+msgstr "NSFW"
+
+msgid "Collection “{label}” · {user}"
+msgstr "Collection « {label} » · {user}"
+
+msgid "“{query}”"
+msgstr "« {query} »"
+
+msgid "Any keyword"
+msgstr "Tout mot-clé"
+
+msgid "Pick from"
+msgstr "Choisir parmi"
+
+msgid "Any, e.g. nature"
+msgstr "Libre, ex. nature"
+
+msgid "Keywords"
+msgstr "Mots-clés"
+
+msgid "Comma-separated: one per picture"
+msgstr "Séparés par des virgules : un par image"
+
+msgid "Sort by"
+msgstr "Trier par"
+
+msgid "Categories"
+msgstr "Catégories"
+
+msgid "Minimum resolution"
+msgstr "Résolution minimale"
+
+msgid "Your username"
+msgstr "Votre nom d'utilisateur"
+
+msgid "Load"
+msgstr "Charger"
+
+msgid "Until you pick one, the search is used."
+msgstr "Tant que vous n'en choisissez pas, la recherche est utilisée."
+
+msgid "Username"
+msgstr "Nom d'utilisateur"
+
+msgid "Collection"
+msgstr "Collection"
+
+msgid "Private ones too, with your API key set in Settings."
+msgstr "Les privées aussi, avec votre clé API définie dans Réglages."
+
+msgid "Purity"
+msgstr "Pureté"
+
+msgid "Also applies to your collection"
+msgstr "S'applique aussi à votre collection"
+
+msgid "Enter your username first."
+msgstr "Saisissez d'abord votre nom d'utilisateur."
+
+msgid "No collection found."
+msgstr "Aucune collection trouvée."
+
+msgid "{text} · ≥ {resolution}"
+msgstr "{text} · ≥ {resolution}"
+
+msgid "Many older pictures are small: a high minimum skips them."
+msgstr "Beaucoup d'images anciennes sont petites : un minimum élevé les écarte."
+
+msgid "Community wallpapers"
+msgstr "Fonds d'écran communautaires"
+
+msgid "Astronomy Picture of the Day, since 1995"
+msgstr "Image astronomique du jour, depuis 1995"
+
+msgid "Astronomy Picture of the Day"
+msgstr "Image astronomique du jour"
+
+msgid "NASA's image library"
+msgstr "Bibliothèque d'images de la NASA"
+
+msgid "Pictures of the day, since 2007"
+msgstr "Images du jour, depuis 2007"
+
+msgid "Picture of the day"
+msgstr "Image du jour"
+
+msgid "Picture of the day, last 8 days"
+msgstr "Image du jour, 8 derniers jours"
+
+msgid "Picture of the day · last 8 days · 4K"
+msgstr "Image du jour · 8 derniers jours · 4K"
+
+msgid "Windows lock screen pictures"
+msgstr "Images d'écran de verrouillage Windows"
+
+msgid "Windows lock screen pictures · 4K"
+msgstr "Images d'écran de verrouillage Windows · 4K"
+
+msgid "Wallhaven refused this key."
+msgstr "Wallhaven a refusé cette clé."
+
+msgid "Paste the API key here"
+msgstr "Collez la clé API ici"
+
+msgid "Test"
+msgstr "Tester"
+
+msgid "Open wallhaven.cc"
+msgstr "Ouvrir wallhaven.cc"
+
+msgid "1. Open your Wallhaven account settings"
+msgstr "1. Ouvrez les réglages de votre compte Wallhaven"
+
+msgid "On wallhaven.cc: Settings → Account, section « API key »."
+msgstr "Sur wallhaven.cc : Settings → Account, section « API key »."
+
+msgid "2. Create an API key and copy it"
+msgstr "2. Créez une clé API et copiez-la"
+
+msgid "Generate a new one if you don't have one yet."
+msgstr "Générez-en une nouvelle si vous n'en avez pas encore."
+
+msgid "3. Paste it here, then test it"
+msgstr "3. Collez-la ici, puis testez-la"
+
+msgid "Kept in the Windows Credential Manager, never in the config file."
+msgstr "Conservée dans le Gestionnaire d'identifiants Windows, jamais dans le fichier de config."
+
+msgid "Paste your API key first."
+msgstr "Collez d'abord votre clé API."
+
+msgid "Connected: the key works."
+msgstr "Connecté : la clé fonctionne."
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Desktop"
+msgstr "Bureau"
+
+msgid "Lock screen"
+msgstr "Écran de verrouillage"
+
+msgid "Screensaver"
+msgstr "Économiseur d'écran"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "Past wallpapers, newest first, with a link to their page."
+msgstr "Fonds d'écran passés, du plus récent au plus ancien, avec un lien vers leur page."
+
+msgid "Settings"
+msgstr "Réglages"
+
+msgid "This feed has no source — add one in the settings window."
+msgstr "Ce feed n'a pas de source — ajoutez-en une dans la fenêtre des réglages."
+
+msgid "{source}: request timed out."
+msgstr "{source} : la requête a expiré."
+
+msgid "{source}: network error: {error}"
+msgstr "{source} : erreur réseau : {error}"
+
+msgid "No picture large enough found, try again or lower the minimum resolution."
+msgstr "Aucune image assez grande trouvée, réessayez ou baissez la résolution minimale."
+
+msgid "NASA Images: nothing matches “{query}”."
+msgstr "NASA Images : rien ne correspond à « {query} »."
+
+msgid "NASA Images: no picture large enough found, try again or lower the minimum resolution."
+msgstr "NASA Images : aucune image assez grande trouvée, réessayez ou baissez la résolution minimale."
+
+msgid "Windows Spotlight returned no picture."
+msgstr "Windows Spotlight n'a renvoyé aucune image."
+
+msgid "Wallhaven: no wallpaper matches these settings."
+msgstr "Wallhaven : aucun fond d'écran ne correspond à ces réglages."
+
+msgid "Wikimedia Commons: no picture large enough found, try again or lower the minimum resolution."
+msgstr "Wikimedia Commons : aucune image assez grande trouvée, réessayez ou baissez la résolution minimale."
