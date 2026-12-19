@@ -599,3 +599,6 @@ msgstr "Wallhaven：没有符合这些设置的壁纸。"
 
 msgid "Wikimedia Commons: no picture large enough found, try again or lower the minimum resolution."
 msgstr "Wikimedia Commons：未找到足够大的图片，请重试或降低最低分辨率。"
+
+msgid "Page:"
+msgstr "页面："
