@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 15:07+0100\n"
+"POT-Creation-Date: 2026-12-19 15:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -160,108 +160,117 @@ msgstr ""
 msgid "SystemParametersInfoW failed for {path}"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:107
+#: src/wallnext/gui/feeds.py:108
 msgid "source"
 msgid_plural "sources"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/wallnext/gui/feeds.py:148
+#: src/wallnext/gui/feeds.py:149
 msgid "Remove from this feed"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:184
+#: src/wallnext/gui/feeds.py:185
 msgid "Label"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:184
+#: src/wallnext/gui/feeds.py:185
 msgid "Optional"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:186
+#: src/wallnext/gui/feeds.py:187
 #, python-brace-format
 msgid "Nothing else to set: {description}."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:257
+#: src/wallnext/gui/feeds.py:258
 msgid "Add a source"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:270
+#: src/wallnext/gui/feeds.py:271
 #, python-brace-format
 msgid "Add a source to {feed}"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:272
+#: src/wallnext/gui/feeds.py:273
 msgid "None needs an account."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:294 src/wallnext/gui/feeds.py:457
+#: src/wallnext/gui/feeds.py:295 src/wallnext/gui/feeds.py:462
 msgid "New feed"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:299 src/wallnext/gui/window.py:41
+#: src/wallnext/gui/feeds.py:300 src/wallnext/gui/window.py:41
 msgid "Feeds"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:310
+#: src/wallnext/gui/feeds.py:311
 msgid ""
 "A feed is a group of sources. The desktop, the lock screen and the "
 "screensaver each follow one."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:325
+#: src/wallnext/gui/feeds.py:326
 msgid "Delete"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:335
+#: src/wallnext/gui/feeds.py:336
+msgid "Duplicate"
+msgstr ""
+
+#: src/wallnext/gui/feeds.py:340
 msgid "Add source"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:341 src/wallnext/gui/home.py:177
+#: src/wallnext/gui/feeds.py:346 src/wallnext/gui/home.py:177
 msgid "Sources"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:343
+#: src/wallnext/gui/feeds.py:348
 msgid "Each picture comes from one of them, picked at random."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:392
+#: src/wallnext/gui/feeds.py:397
 msgid "At least one feed is needed."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:399
+#: src/wallnext/gui/feeds.py:404
 msgid "Not followed yet: pick it on Home."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:406
+#: src/wallnext/gui/feeds.py:411
 msgid "Followed by"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:415
+#: src/wallnext/gui/feeds.py:420
 msgid "No source yet"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:419
+#: src/wallnext/gui/feeds.py:424
 msgid "Add one: its settings open here."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:458
+#: src/wallnext/gui/feeds.py:463
 #, python-brace-format
 msgid "New feed {i}"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:475
+#: src/wallnext/gui/feeds.py:480
 #, python-brace-format
 msgid "Delete the feed “{feed}”? Screens following it switch to another feed."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:488
+#: src/wallnext/gui/feeds.py:490
+#, python-brace-format
+msgid "{name} copy"
+msgstr ""
+
+#: src/wallnext/gui/feeds.py:512
 #, python-brace-format
 msgid "“{name}” is already taken."
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:490
+#: src/wallnext/gui/feeds.py:514
 msgid "A name is needed."
 msgstr ""
 

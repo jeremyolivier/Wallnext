@@ -609,3 +609,9 @@ msgstr "Effacer l'historique"
 
 msgid "Delete the whole history? This cannot be undone."
 msgstr "Supprimer tout l'historique ? Cette action est irréversible."
+
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+msgid "{name} copy"
+msgstr "{name} copie"
