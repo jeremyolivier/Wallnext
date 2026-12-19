@@ -2,31 +2,8 @@
 
 # WallNext
 
-![ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)
-![ty](https://img.shields.io/badge/typed-ty-blue)
-
 A Windows app that changes your desktop wallpaper on a schedule, with pictures
 from Wallhaven, NASA, Wikimedia Commons, Bing or Windows Spotlight.
-
-## Brand
-
-WallNext's identity takes its shape from the app's purpose: a landscape moving
-through a display, guided by an arrow toward the next view. The horizontal
-lockup is the primary logo; the standalone display mark is used for the app
-icon and at small sizes. Keep clear space around the mark equal to the width of
-the monitor frame. Use the transparent logo on light or dark surfaces; use the
-mark alone below 32 px.
-
-| Color | Use | Value |
-|---|---|---|
-| Navy | Wordmark, dark details | `#10244D` |
-| Teal | Gradient, interactive accent | `#20C9AE` |
-| Mint | Landscape highlight | `#D9F6EF` |
-| White | Screen interior | `#F4FAFC` |
-
-Use Segoe UI (or a similar clean sans-serif) for the wordmark and interface.
-The logo gradients run from navy to teal; interface accents use teal with
-high-contrast text.
 
 ## Install
 
@@ -98,35 +75,6 @@ The Wallhaven API key is kept in the Windows Credential Manager
 The screensaver is `wallnext.scr`, a copy of `wallnext.exe` next to it: turning
 it on points `HKCU\Control Panel\Desktop` at it, as the right-click "Install"
 of a `.scr` does, so it needs no admin rights.
-
-## Development
-
-Requires [uv](https://docs.astral.sh/uv/) and [just](https://just.systems).
-
-```bash
-uv sync
-uv run wallnext       # open the window from source
-just                  # list the tasks
-just build            # compile the exe with Nuitka into build/main.dist
-just run-build        # build it and launch it, without installing it
-just msi              # build the installer (needs WiX: scoop install wixtoolset)
-```
-
-`wallnext set-random` sets one wallpaper and `wallnext schedule …` manages the
-scheduled task: that is what the task and the window call. The packaged exe is
-a windowed app, so these commands print nothing in a terminal; use `uv run
-wallnext …` to see their output.
-
-### Release
-
-The version lives in `pyproject.toml`. `just bump` raises it, commits and tags
-it; pushing the tag starts the release workflow, which builds the exe and
-publishes it with its MSI and Scoop manifest.
-
-```bash
-just bump minor       # or major, patch
-git push --follow-tags
-```
 
 ## License
 

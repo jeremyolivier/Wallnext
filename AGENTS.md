@@ -106,13 +106,36 @@ Keep the moving parts in sync:
 - Keep user-facing strings in the code as English; comments explain *why*, not
   *what* (see existing files). Small lazy imports to avoid loading Qt are an
   established pattern.
-- Respect the visual language in README's Brand section: Segoe UI, navy/teal
-  palette, cards and the navigation rail. Colors come from the Qt palette via
-  `gui/theme.py`; the stylesheet lives in `gui/__init__.py` (with `@ICONS@`
-  substituted at runtime). Qt stylesheets cannot read `data:` URLs — icons are
-  files under `gui/icons`.
+- Respect the Brand section below: Segoe UI, navy/teal palette, cards and the
+  navigation rail.
 - Git commit messages use emoji prefixes (e.g. `✨`, `🐛`, `📝`, `🔖`, `🍱`).
   Match this when committing.
+
+## Brand
+
+The README stays user-facing; the brand rules live here, for whoever edits the
+visuals.
+
+WallNext's identity takes its shape from the app's purpose: a landscape moving
+through a display, guided by an arrow toward the next view. The horizontal
+lockup (`assets/wallnext_brand.svg`) is the primary logo; the standalone
+display mark (`src/wallnext/gui/icons/wallnext.svg`) serves as the app icon and
+at small sizes. Keep clear space around the mark equal to the width of the
+monitor frame. Use the transparent logo on light or dark surfaces; use the mark
+alone below 32 px.
+
+| Color | Use | Value |
+|---|---|---|
+| Navy | Wordmark, dark details | `#10244D` |
+| Teal | Gradient, interactive accent | `#20C9AE` |
+| Mint | Landscape highlight | `#D9F6EF` |
+| White | Screen interior | `#F4FAFC` |
+
+Use Segoe UI (or a similar clean sans-serif) for the wordmark and interface.
+The logo gradients run from navy to teal; interface accents use teal with
+high-contrast text. Colors come from the Qt palette via `gui/theme.py`; the
+stylesheet lives in `gui/__init__.py` (with `@ICONS@` substituted at runtime).
+Qt stylesheets cannot read `data:` URLs — icons are files under `gui/icons`.
 
 ## Commands
 
