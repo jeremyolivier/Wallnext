@@ -1,12 +1,32 @@
-<img src="assets/wallnext.png" alt="" width="96" align="right">
+<img src="assets/wallnext_brand.svg" alt="WallNext logo" width="320" align="right">
 
-# Wallnext
+# WallNext
 
 ![ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)
 ![ty](https://img.shields.io/badge/typed-ty-blue)
 
 A Windows app that changes your desktop wallpaper on a schedule, with pictures
 from Wallhaven, NASA, Wikimedia Commons, Bing or Windows Spotlight.
+
+## Brand
+
+WallNext's identity takes its shape from the app's purpose: a landscape moving
+through a display, guided by an arrow toward the next view. The horizontal
+lockup is the primary logo; the standalone display mark is used for the app
+icon and at small sizes. Keep clear space around the mark equal to the width of
+the monitor frame. Use the transparent logo on light or dark surfaces; use the
+mark alone below 32 px.
+
+| Color | Use | Value |
+|---|---|---|
+| Navy | Wordmark, dark details | `#10244D` |
+| Teal | Gradient, interactive accent | `#20C9AE` |
+| Mint | Landscape highlight | `#D9F6EF` |
+| White | Screen interior | `#F4FAFC` |
+
+Use Segoe UI (or a similar clean sans-serif) for the wordmark and interface.
+The logo gradients run from navy to teal; interface accents use teal with
+high-contrast text.
 
 ## Install
 
@@ -26,7 +46,7 @@ Or extract the release zip anywhere and run `wallnext.exe`.
 
 ## Usage
 
-Open **Wallnext** from the Start menu:
+Open **WallNext** from the Start menu:
 
 - **Home**: the current wallpaper and a link to its page, **Next wallpaper**,
   how often it changes, and one card per screen: the desktop, the lock screen
@@ -37,7 +57,7 @@ Open **Wallnext** from the Start menu:
   at random.
 - **History**: past wallpapers by day; a click opens a picture's page.
 - **Settings**: the theme (follow Windows, light or dark), the Wallhaven API
-  key, what Wallnext stores, and licenses.
+  key, what WallNext stores, and licenses.
 
 The window does not need to stay open: a hidden Windows scheduled task changes
 the wallpaper at logon and then at every interval, each run setting one picture
@@ -110,8 +130,8 @@ git push --follow-tags
 
 ## License
 
-Wallnext is under the [MIT License](LICENSE). The exe also bundles third-party
+WallNext is under the [MIT License](LICENSE). The exe also bundles third-party
 software under its own licenses (Python, Qt and PySide6 under the LGPLv3, …),
 listed in `THIRD-PARTY-NOTICES.txt` next to it and in the **About** page.
-Pictures belong to their authors; Wallnext is not affiliated with the sources it
+Pictures belong to their authors; WallNext is not affiliated with the sources it
 shows them from.

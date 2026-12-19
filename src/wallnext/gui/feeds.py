@@ -463,7 +463,7 @@ class FeedsPage(QWidget):
         feed = self._feed()
         answer = QMessageBox.question(
             self,
-            "Wallnext",
+            "WallNext",
             f"Delete the feed “{feed.name}”? Screens following it switch to "
             "another feed.",
         )

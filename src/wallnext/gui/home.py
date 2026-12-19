@@ -324,7 +324,7 @@ class HomePage(QWidget):
         try:
             action()
         except WallnextError as e:
-            QMessageBox.warning(self, "Wallnext", str(e))
+            QMessageBox.warning(self, "WallNext", str(e))
         self.refresh()
 
     def _follow(self, follower: str, feed_id: str) -> None:
@@ -353,7 +353,7 @@ class HomePage(QWidget):
         self._hero.set_busy(False)
         if isinstance(result, WallnextError):
             self.refresh()
-            QMessageBox.warning(self, "Wallnext", str(result))
+            QMessageBox.warning(self, "WallNext", str(result))
         elif self._auto.isChecked():  # count the interval from now
             interval = self._settings().interval_seconds
             self._run(lambda: scheduler.restart_countdown(interval))
@@ -394,7 +394,7 @@ class HomePage(QWidget):
             else:
                 screensaver.disable()
         except WallnextError as e:
-            QMessageBox.warning(self, "Wallnext", str(e))
+            QMessageBox.warning(self, "WallNext", str(e))
         self.refresh()
 
     def _on_delay(self, minutes: int) -> None:

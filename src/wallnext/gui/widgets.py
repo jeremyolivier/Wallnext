@@ -396,7 +396,7 @@ class Hero(QWidget):
             "QPushButton { background: white; color: #111116; border: none;"
             " border-radius: 10px; padding: 0 18px; min-height: 40px;"
             " font-weight: 600; }"
-            "QPushButton:hover { background: #E6E8FF; }"
+            "QPushButton:hover { background: #D9F6EF; }"
             "QPushButton:disabled { background: rgba(255,255,255,0.7); }"
         )
         buttons = QHBoxLayout()
@@ -864,6 +864,18 @@ class Navigation(QWidget):
         self._rail.setContentsMargins(10, 8, 10, 14)
         self._rail.setSpacing(2)
         self._rail.addStretch()
+        brand = QWidget()
+        brand_layout = QHBoxLayout(brand)
+        brand_layout.setContentsMargins(8, 8, 8, 18)
+        brand_layout.setSpacing(10)
+        mark = QLabel()
+        mark.setPixmap(QIcon(str(LOGO)).pixmap(QSize(32, 32), mark.devicePixelRatioF()))
+        name = QLabel("WallNext")
+        name.setStyleSheet("font-size: 18px; font-weight: 700; letter-spacing: 0.2px;")
+        brand_layout.addWidget(mark)
+        brand_layout.addWidget(name)
+        brand_layout.addStretch()
+        self._rail.insertWidget(0, brand)
         rail = QWidget()
         rail.setFixedWidth(232)
         rail.setLayout(self._rail)
@@ -903,7 +915,7 @@ class Navigation(QWidget):
         self._titles.append(title)
         item = _NavItem(title, glyph)
         self._items.addButton(item, index)
-        self._rail.insertWidget(index, item)  # above the stretch
+        self._rail.insertWidget(index + 1, item)  # below the brand, above the stretch
         if index == 0:
             item.setChecked(True)
 

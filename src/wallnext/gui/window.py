@@ -21,7 +21,7 @@ class SettingsWindow(QWidget):
 
     def __init__(self, page: str | None = None) -> None:
         super().__init__()
-        self.setWindowTitle("Wallnext")
+        self.setWindowTitle("WallNext")
         self.setMinimumSize(1100, 700)
         self._settings = cfg.load()
 

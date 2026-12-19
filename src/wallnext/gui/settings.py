@@ -168,7 +168,7 @@ class SettingsPage(QWidget):
     def _about(self) -> Card:
         logo = QLabel()
         logo.setPixmap(QIcon(str(LOGO)).pixmap(QSize(40, 40), logo.devicePixelRatioF()))
-        name = QLabel(f"Wallnext {version()}")
+        name = QLabel(f"WallNext {version()}")
         bold = QFont(name.font())
         bold.setWeight(QFont.Weight.DemiBold)
         name.setFont(bold)
@@ -177,7 +177,7 @@ class SettingsPage(QWidget):
         text.addWidget(name)
         text.addWidget(
             secondary(
-                "MIT License. Pictures belong to their authors; Wallnext is not "
+                "MIT License. Pictures belong to their authors; WallNext is not "
                 "affiliated with the sources it shows them from."
             )
         )
