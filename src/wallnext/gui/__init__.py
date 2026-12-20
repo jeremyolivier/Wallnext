@@ -108,14 +108,15 @@ _STYLE = """
     }
 
     /* --- Fields --- */
-    QComboBox, QLineEdit {
+    QComboBox, QLineEdit, QSpinBox {
         background: palette(button);
         border: 1px solid palette(mid);
         border-radius: 8px;
         padding: 6px 10px;
         min-height: 20px;
     }
-    QComboBox:hover, QLineEdit:hover, QLineEdit:focus {
+    QComboBox:hover, QLineEdit:hover, QLineEdit:focus,
+    QSpinBox:hover, QSpinBox:focus {
         border-color: palette(highlight);
     }
     QComboBox {
@@ -132,6 +133,18 @@ _STYLE = """
         image: url(@ICONS@/chevron-down.svg);
         width: 12px;
         height: 12px;
+    }
+    /* A spin box paints its own frame; its inner field stays bare. */
+    QSpinBox QLineEdit {
+        background: transparent;
+        border: none;
+        padding: 0;
+        min-height: 0;
+    }
+    QSpinBox::up-button, QSpinBox::down-button {
+        background: transparent;
+        border: none;
+        width: 18px;
     }
     /* The list a combo box opens (see widgets.combo_box) */
     QComboBox QAbstractItemView {

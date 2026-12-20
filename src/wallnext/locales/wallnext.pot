@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 15:14+0100\n"
+"POT-Creation-Date: 2026-12-20 02:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -222,7 +222,7 @@ msgstr ""
 msgid "Add source"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:346 src/wallnext/gui/home.py:177
+#: src/wallnext/gui/feeds.py:346 src/wallnext/gui/home.py:193
 msgid "Sources"
 msgstr ""
 
@@ -298,144 +298,152 @@ msgstr ""
 msgid "Delete the whole history? This cannot be undone."
 msgstr ""
 
-#: src/wallnext/gui/home.py:48
+#: src/wallnext/gui/home.py:49
 msgid "10 min"
 msgstr ""
 
-#: src/wallnext/gui/home.py:49
+#: src/wallnext/gui/home.py:50
 msgid "30 min"
 msgstr ""
 
-#: src/wallnext/gui/home.py:50
+#: src/wallnext/gui/home.py:51
 msgid "1 h"
 msgstr ""
 
-#: src/wallnext/gui/home.py:51
+#: src/wallnext/gui/home.py:52
 msgid "3 h"
 msgstr ""
 
-#: src/wallnext/gui/home.py:52
+#: src/wallnext/gui/home.py:53
 msgid "1 day"
 msgstr ""
 
 #: src/wallnext/gui/home.py:54
+msgid "Custom"
+msgstr ""
+
+#: src/wallnext/gui/home.py:58
 msgid "Off"
 msgstr ""
 
-#: src/wallnext/gui/home.py:54
+#: src/wallnext/gui/home.py:58
 msgid "Same as desktop"
 msgstr ""
 
-#: src/wallnext/gui/home.py:54
+#: src/wallnext/gui/home.py:58
 msgid "Own feed"
 msgstr ""
 
-#: src/wallnext/gui/home.py:64
+#: src/wallnext/gui/home.py:68
 #, python-brace-format
 msgid "{minutes} min"
 msgstr ""
 
-#: src/wallnext/gui/home.py:109 src/wallnext/gui/home.py:382
+#: src/wallnext/gui/home.py:114 src/wallnext/gui/home.py:407
 msgid "Next wallpaper"
 msgstr ""
 
 #: src/wallnext/gui/home.py:157
+msgid "min"
+msgstr ""
+
+#: src/wallnext/gui/home.py:167
 msgid "Change automatically"
 msgstr ""
 
-#: src/wallnext/gui/home.py:158
+#: src/wallnext/gui/home.py:168
 msgid "Windows does it in the background, even with this window closed."
 msgstr ""
 
-#: src/wallnext/gui/home.py:175 src/wallnext/gui/home.py:188
-#: src/wallnext/gui/home.py:210
+#: src/wallnext/gui/home.py:191 src/wallnext/gui/home.py:204
+#: src/wallnext/gui/home.py:226
 msgid "Feed"
 msgstr ""
 
-#: src/wallnext/gui/home.py:176
+#: src/wallnext/gui/home.py:192
 msgid "Changes"
 msgstr ""
 
-#: src/wallnext/gui/home.py:187
+#: src/wallnext/gui/home.py:203
 msgid "Picture"
 msgstr ""
 
-#: src/wallnext/gui/home.py:211
+#: src/wallnext/gui/home.py:227
 msgid "Start after"
 msgstr ""
 
-#: src/wallnext/gui/home.py:213
+#: src/wallnext/gui/home.py:229
 msgid "Preview"
 msgstr ""
 
-#: src/wallnext/gui/home.py:213
+#: src/wallnext/gui/home.py:229
 msgid "New pictures load while it runs."
 msgstr ""
 
-#: src/wallnext/gui/home.py:216 src/wallnext/screensaver/windows.py:73
+#: src/wallnext/gui/home.py:232 src/wallnext/screensaver/windows.py:73
 msgid "No wallnext.exe to run as the screensaver."
 msgstr ""
 
-#: src/wallnext/gui/home.py:228 src/wallnext/gui/home.py:306
+#: src/wallnext/gui/home.py:244 src/wallnext/gui/home.py:331
 #, python-brace-format
 msgid "Every {interval}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:232
+#: src/wallnext/gui/home.py:248
 #, python-brace-format
 msgid "{changes} · next {time}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:236
+#: src/wallnext/gui/home.py:252
 msgid "When you ask"
 msgstr ""
 
-#: src/wallnext/gui/home.py:274
+#: src/wallnext/gui/home.py:290
 #, python-brace-format
 msgid "On your desktop · from feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:278
+#: src/wallnext/gui/home.py:294
 msgid "No wallpaper yet"
 msgstr ""
 
-#: src/wallnext/gui/home.py:287
+#: src/wallnext/gui/home.py:303
 #, python-brace-format
 msgid "View on {source}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:314
+#: src/wallnext/gui/home.py:339
 #, python-brace-format
 msgid "Next change at {time}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:315
+#: src/wallnext/gui/home.py:340
 #, python-brace-format
 msgid "{every} · feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:321
+#: src/wallnext/gui/home.py:346
 msgid "Automatic change off"
 msgstr ""
 
-#: src/wallnext/gui/home.py:321
+#: src/wallnext/gui/home.py:346
 msgid "Turn it on from Home"
 msgstr ""
 
-#: src/wallnext/gui/home.py:332
+#: src/wallnext/gui/home.py:357
 msgid "Windows keeps its own lock screen picture."
 msgstr ""
 
-#: src/wallnext/gui/home.py:333
+#: src/wallnext/gui/home.py:358
 msgid "Follows each new desktop wallpaper."
 msgstr ""
 
-#: src/wallnext/gui/home.py:334
+#: src/wallnext/gui/home.py:359
 #, python-brace-format
 msgid "Changes with each wallpaper, from feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:372
+#: src/wallnext/gui/home.py:397
 msgid "Fetching…"
 msgstr ""
 
