@@ -2,12 +2,11 @@
 
 import subprocess
 import sys
-import threading
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, QUrl, Signal, SignalInstance
+from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QComboBox,
@@ -34,6 +33,7 @@ from wallnext.gui.widgets import (
     Toggle,
     combo_box,
     glyph_icon,
+    in_background,
     row_text,
     secondary,
     source_tile,
@@ -66,18 +66,6 @@ _KEY_OF = {cls: key for key, cls in sources.SOURCES.items()}
 
 def _interval_label(minutes: int) -> str:
     return _INTERVALS.get(minutes) or _("{minutes} min").format(minutes=minutes)
-
-
-def _in_background(work: Callable[[], object], done: SignalInstance) -> None:
-    """Run `work` off the UI thread, then emit `done` with its result or error."""
-
-    def run() -> None:
-        try:
-            done.emit(work())
-        except WallnextError as e:
-            done.emit(e)
-
-    threading.Thread(target=run, daemon=True).start()
 
 
 class _Jobs(QObject):
@@ -406,7 +394,7 @@ class HomePage(QWidget):
         self._hero.next.setIcon(glyph_icon(_SYNC, self, "#111116"))
         self._hero.set_busy(True)
         settings = self._settings()
-        _in_background(
+        in_background(
             lambda: refresh(settings, settings.download_dir), self._jobs.fetched
         )
 
@@ -454,10 +442,14 @@ class HomePage(QWidget):
         self._apply_interval(minutes * 60)
 
     def _apply_interval(self, seconds: int) -> None:
-        settings = self._settings().model_copy(update={"interval_seconds": seconds})
-        self._store(settings)
+        self._store(self._settings().model_copy(update={"interval_seconds": seconds}))
+        self.reschedule()
+
+    def reschedule(self) -> None:
+        """Give the system the interval of the settings, after it changed."""
+        seconds = self._settings().interval_seconds
         if scheduler.is_installed():
-            self._run(lambda: scheduler.set_interval(settings.interval_seconds))
+            self._run(lambda: scheduler.set_interval(seconds))
         else:
             self.refresh()
 

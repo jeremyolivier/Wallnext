@@ -39,12 +39,14 @@ src/wallnext/
   console.py         Rich consoles, forces UTF-8 on Windows streams
   download.py        Streaming image download via httpx2
   exceptions.py      WallnextError hierarchy — raise these, not bare exceptions
+  github.py          sign-in (GitHub App, device flow) and one file of a repository
   history.py         JSONL history (max 500 entries); previews load from the source
   i18n.py            gettext helpers `_()` / `n()`; init() before any GUI import
   locales/            wallnext.pot + <lang>/LC_MESSAGES/wallnext.po|.mo (fr, es, de, zh)
   refresh.py         Core flow: pick source -> download -> apply -> record
+  sync.py            settings shared through a GitHub repository (no Qt)
   system/            what differs between systems; windows/ and linux/ both hold:
-    credentials.py   Wallhaven API key (Credential Manager, Secret Service)
+    credentials.py   Wallhaven API key, GitHub tokens (Credential Manager, Secret Service)
     display.py       largest screen resolution (default minimum size)
     lockscreen.py    lock screen picture (WinRT, KDE Plasma)
     paths.py         where settings and data live
@@ -58,7 +60,8 @@ src/wallnext/
     home.py          current wallpaper, schedule, per-screen cards
     feeds.py         feed list + in-place source editor
     sources.py       source catalogue + settings forms, Wallhaven account
-    settings.py      theme, account, files, About
+    settings.py      theme, sync, account, files, About
+    sync.py          GitHub account and repository, banner offering to sync
     history.py, widgets.py, theme.py, icons/
   sources/           one package per source (client.py, models.py, source.py)
     __init__.py      SOURCES registry, create() (random pick), identify()
@@ -66,7 +69,8 @@ src/wallnext/
     http.py          shared httpx2 client, errors, resolution filters
   screensaver/       Qt Quick slideshow (slideshow.qml) and its cache (Windows)
 scripts/             icon.py (app icon), icon_font.py (Linux icon font),
-                     package.ps1 / package.sh, and the CI tests (smoke-*, …)
+                     package.ps1 / package.sh, check_sync.py (sync tests),
+                     and the CI tests (smoke-*, …)
 installer/           WiX .wxs source; linux/: install.sh, menu entry
 .github/workflows/   ci.yml: checks, builds, tests on fresh VMs (pull requests)
                      build-linux.yml: Linux packages and their tests
@@ -94,6 +98,20 @@ installer/           WiX .wxs source; linux/: install.sh, menu entry
   `~/.local/share/wallnext` (`system.paths`):
   `config.toml`, `history.jsonl`, `wallnext.log` (rotating),
   `wallpapers/`, `screensaver/`. The Wallhaven key is *not* in config.
+- **Sync** (`sync.py`): `wallnext.toml`, at the root of the user's repository,
+  holds the `SHARED` settings only. `check` compares three versions: this
+  computer, GitHub, and the one both last agreed on (`sync.json`), and returns
+  what may be offered; `run` acts after the user accepted, and does nothing when
+  the situation changed since. Only the window syncs, never scheduled runs. A new
+  setting is shared only once added to `SHARED`; raise `_VERSION` when older
+  versions could no longer read the file.
+- **GitHub sign-in** (`github.py`): a GitHub App with the device flow, so there
+  is no secret to ship. The app needs *Contents: read and write* and *Device
+  flow* on, webhook off, installable on any account. Its client ID and slug are
+  public (`CLIENT_ID`, `APP_SLUG`; `WALLNEXT_GITHUB_CLIENT_ID` and
+  `WALLNEXT_GITHUB_APP` override them to try another app). Without them the
+  window hides the sign-in, and only public repositories are read. Not an OAuth
+  App: its `repo` scope would open every private repository.
 - **Screensaver**: `wallnext.scr` is a copy of the exe (`just build`). It fetches
   new pictures while running, shows cached ones immediately, and exits on any
   key/click/mouse move. It uses a lock file to avoid duplicate instances and
@@ -195,6 +213,9 @@ included for the screensaver.
 
 ## Tests
 
+`uv run python scripts/check_sync.py` checks the sync against a stand-in for
+GitHub, in a few seconds and without network.
+
 CI uses the packaged app on fresh VMs: on Windows, the MSI, the window, the
 wallpaper, the scheduled task and the screensaver (`scripts/smoke-windows.ps1`),
 and Scoop (`scripts/smoke-scoop.ps1`); on Linux, the install and the systemd
@@ -231,9 +252,11 @@ between a candidate and a release.
 - Do not delete files in the wallpaper folder that a source cannot identify
   (`--dir` may contain unrelated images).
 - Do not switch to a resident background process or a Windows service.
-- Do not store the API key in `config.toml`.
-- Do not block the Qt UI thread with network calls (use the `_in_background` /
-  Signal pattern from `home.py`).
+- Do not store the API key or a token in `config.toml`, nor share it through sync.
+- Do not take a folder, or anything else outside `SHARED`, from GitHub: someone
+  else may have written that file. Do not sync without the user's click.
+- Do not block the Qt UI thread with network calls (use `in_background` from
+  `gui/widgets.py` with a Signal).
 - Do not import PySide6 at module import time in CLI/scheduled code paths.
 - Do not point the screensaver at another app's `.scr`; only enable/disable
   WallNext's own.

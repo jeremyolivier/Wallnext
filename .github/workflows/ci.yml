@@ -27,6 +27,7 @@ jobs:
       - run: uv run ruff format --check .
       # Each system's modules only type-check with its own libraries.
       - run: uv run ty check --exclude ${{ matrix.other }}
+      - run: uv run python scripts/check_sync.py
 
   build-linux:
     uses: ./.github/workflows/build-linux.yml

@@ -23,6 +23,7 @@ from wallnext import config as cfg
 from wallnext import i18n, notices
 from wallnext.gui import theme
 from wallnext.gui.sources import SOURCES, WallhavenAccount
+from wallnext.gui.sync import SyncCard, SyncController
 from wallnext.gui.widgets import (
     LOGO,
     Card,
@@ -39,6 +40,7 @@ from wallnext.system import paths, screensaver
 # What WallNext's folders hold, as the README lists it.
 _FILES = {
     "config.toml": _("Settings and feeds"),
+    "sync.json": _("The settings last synced with GitHub"),
     "history.jsonl": _("Past wallpapers, with their web address"),
     "wallnext.log": _("Log of the scheduled changes"),
     f"wallpapers{os.sep}": _(
@@ -95,6 +97,7 @@ class SettingsPage(QWidget):
         self,
         settings: Callable[[], cfg.Settings],
         store: Callable[[cfg.Settings], None],
+        sync: SyncController,
     ) -> None:
         super().__init__()
         self._settings = settings
@@ -103,6 +106,9 @@ class SettingsPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(16)
         layout.addWidget(_section(_("Appearance"), self._appearance()))
+        layout.addWidget(
+            _section(_("Sync with GitHub"), SyncCard(settings, store, sync))
+        )
         layout.addWidget(_section(_("Accounts"), self._accounts()))
         layout.addWidget(
             _section(
@@ -114,13 +120,12 @@ class SettingsPage(QWidget):
         layout.addWidget(self._about())
 
     def _appearance(self) -> Card:
-        themes = Segmented(theme.LABELS)
-        themes.set_value(self._settings().theme)
+        themes = self._themes = Segmented(theme.LABELS)
         themes.changed.connect(self._set_theme)
-        language = combo_box()
+        language = self._language = combo_box()
         for code, label in [("system", _("System")), *i18n.LANGUAGES.items()]:
             language.addItem(label, code)
-        language.setCurrentIndex(max(0, language.findData(self._settings().language)))
+        self.refresh()
         language.currentIndexChanged.connect(
             lambda: self._set_language(language.currentData())
         )
@@ -138,15 +143,28 @@ class SettingsPage(QWidget):
         )
         return card
 
+    def refresh(self) -> None:
+        """Show the settings as saved, after they were replaced."""
+        settings = self._settings()
+        self._themes.set_value(settings.theme)
+        self._language.blockSignals(True)
+        self._language.setCurrentIndex(
+            max(0, self._language.findData(settings.language))
+        )
+        self._language.blockSignals(False)
+
+    def hint_restart(self) -> None:
+        QMessageBox.information(
+            self, "WallNext", _("Restart WallNext to apply the new language.")
+        )
+
     def _set_theme(self, value: str) -> None:
         self._store(self._settings().model_copy(update={"theme": value}))
         theme.apply(value)
 
     def _set_language(self, code: str) -> None:
         self._store(self._settings().model_copy(update={"language": code}))
-        QMessageBox.information(
-            self, "WallNext", _("Restart WallNext to apply the new language.")
-        )
+        self.hint_restart()
 
     def _accounts(self) -> Card:
         wallhaven = next(source for source in SOURCES if source.key == "wallhaven")

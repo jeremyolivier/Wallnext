@@ -10,6 +10,7 @@ from wallnext.gui.feeds import FeedsPage
 from wallnext.gui.history import HistoryPage
 from wallnext.gui.home import HomePage
 from wallnext.gui.settings import SettingsPage
+from wallnext.gui.sync import SyncBanner, SyncController
 from wallnext.gui.widgets import Navigation, StatusChip, restyle, secondary
 from wallnext.i18n import _
 
@@ -25,6 +26,7 @@ class SettingsWindow(QWidget):
         self.setWindowTitle("WallNext")
         self.setMinimumSize(1100, 700)
         self._settings = cfg.load()
+        self._sync = SyncController(lambda: self._settings, self._replace, self)
 
         chip = StatusChip()
         self._home = HomePage(lambda: self._settings, self._store)
@@ -47,10 +49,13 @@ class SettingsWindow(QWidget):
             history,
             width=None,
         )
+        self._preferences = SettingsPage(
+            lambda: self._settings, self._store, self._sync
+        )
         navigation.add_page(
             _("Settings"),
             _SETTINGS,
-            SettingsPage(lambda: self._settings, self._store),
+            self._preferences,
             width=780,
         )
         navigation.add_footer(chip)
@@ -62,7 +67,7 @@ class SettingsWindow(QWidget):
             self._home.refresh,
             self._feeds.refresh,
             history.reload,
-            None,
+            self._sync.refresh,
         ]
         for index in range(len(self._refreshers)):
             shortcut = QShortcut(QKeySequence(f"Ctrl+{index + 1}"), self)
@@ -73,7 +78,10 @@ class SettingsWindow(QWidget):
         )
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(navigation)
+        layout.setSpacing(0)
+        layout.addWidget(SyncBanner(self._sync))
+        layout.addWidget(navigation, 1)
+        self._sync.refresh()  # GitHub may hold newer settings
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
@@ -86,14 +94,28 @@ class SettingsWindow(QWidget):
         theme.style_title_bar(self)
 
     def _refresh_current(self) -> None:
-        """F5: reload the visible page, when it has something to reload."""
-        refresher = self._refreshers[self._navigation.current_index()]
-        if refresher is not None:
-            refresher()
+        """F5: reload the visible page (Settings: compare with GitHub)."""
+        self._refreshers[self._navigation.current_index()]()
 
     def _store(self, settings: cfg.Settings) -> None:
         cfg.save(settings)
         self._settings = settings
+        self._sync.settings_changed()
+
+    def _replace(self, settings: cfg.Settings) -> None:
+        """Save settings that came from GitHub, and show them everywhere."""
+        old = self._settings
+        self._store(settings)
+        self._home.refresh_feeds()
+        if settings.interval_seconds != old.interval_seconds:
+            self._home.reschedule()
+        self._feeds.refresh()
+        self._preferences.refresh()
+        if settings.theme != old.theme:
+            theme.apply(settings.theme)
+        if settings.language != old.language:
+            # Later: the dialog would hold up the end of the sync.
+            QTimer.singleShot(0, self._preferences.hint_restart)
 
     def _feeds_changed(self, settings: cfg.Settings) -> None:
         self._store(settings)

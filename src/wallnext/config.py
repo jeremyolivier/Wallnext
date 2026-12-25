@@ -173,6 +173,9 @@ class Settings(BaseModel):
     wallpaper_feed: str = _DEFAULT_FEED
     lockscreen_feed: str = _DEFAULT_FEED
     screensaver_feed: str = _DEFAULT_FEED
+    # "owner/name" of the GitHub repository sharing these settings between
+    # computers, or "" (see wallnext.sync).
+    sync_repository: str = ""
 
     def feed(self, feed_id: str) -> Feed | None:
         """The feed identified by `feed_id`, or None."""

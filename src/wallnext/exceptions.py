@@ -31,3 +31,15 @@ class WallpaperSetError(WallnextError):
 
 class DownloadError(WallnextError):
     """Failed to download a wallpaper image."""
+
+
+class GitHubError(WallnextError):
+    """GitHub could not be reached, or refused a request."""
+
+
+class GitHubConflictError(GitHubError):
+    """The file changed on GitHub since it was read."""
+
+
+class SyncError(WallnextError):
+    """The settings kept on GitHub cannot be used."""
