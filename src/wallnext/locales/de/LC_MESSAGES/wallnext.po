@@ -627,3 +627,6 @@ msgstr "Benutzerdefiniert"
 
 msgid "min"
 msgstr "Min."
+
+msgid "All sources"
+msgstr "Alle Quellen"

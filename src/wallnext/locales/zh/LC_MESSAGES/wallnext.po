@@ -626,3 +626,6 @@ msgstr "自定义"
 
 msgid "min"
 msgstr "分钟"
+
+msgid "All sources"
+msgstr "所有来源"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 02:55+0100\n"
+"POT-Creation-Date: 2026-12-25 15:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -274,27 +274,31 @@ msgstr ""
 msgid "A name is needed."
 msgstr ""
 
-#: src/wallnext/gui/history.py:125
+#: src/wallnext/gui/history.py:127
 msgid "Today"
 msgstr ""
 
-#: src/wallnext/gui/history.py:127
+#: src/wallnext/gui/history.py:129
 msgid "Yesterday"
 msgstr ""
 
-#: src/wallnext/gui/history.py:244
+#: src/wallnext/gui/history.py:246
 msgid "Current"
 msgstr ""
 
-#: src/wallnext/gui/history.py:266
+#: src/wallnext/gui/history.py:271
+msgid "All sources"
+msgstr ""
+
+#: src/wallnext/gui/history.py:282
 msgid "Clear history"
 msgstr ""
 
-#: src/wallnext/gui/history.py:273
+#: src/wallnext/gui/history.py:294
 msgid "No wallpaper shown yet."
 msgstr ""
 
-#: src/wallnext/gui/history.py:295
+#: src/wallnext/gui/history.py:320
 msgid "Delete the whole history? This cannot be undone."
 msgstr ""
 

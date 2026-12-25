@@ -627,3 +627,6 @@ msgstr "Personalizado"
 
 msgid "min"
 msgstr "min"
+
+msgid "All sources"
+msgstr "Todas las fuentes"
