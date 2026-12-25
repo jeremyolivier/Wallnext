@@ -23,6 +23,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QAbstractButton,
+    QComboBox,
     QGridLayout,
     QHBoxLayout,
     QMessageBox,
@@ -35,6 +36,7 @@ from PySide6.QtWidgets import (
 from wallnext import history, sources
 from wallnext.gui.sources import SOURCES
 from wallnext.gui.widgets import (
+    combo_box,
     cover,
     secondary,
     section_title,
@@ -250,6 +252,7 @@ class HistoryPage(QWidget):
         self._layout = QVBoxLayout(self)
         self._layout.setContentsMargins(0, 0, 0, 0)
         self._layout.setSpacing(12)
+        self._filter_source = ""  # the source filter, "" for all
         self.reload()
 
     def reload(self) -> None:
@@ -258,10 +261,23 @@ class HistoryPage(QWidget):
                 widget.setParent(None)  # gone now, not at the next event loop
                 widget.deleteLater()
         everything = history.entries()
-        entries = everything[:_SHOWN]
+        current = everything[0] if everything else None
         bar = QWidget()
         row = QHBoxLayout(bar)
         row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(8)
+        present = sorted({entry.source for entry in everything})
+        combo = combo_box()
+        combo.addItem(_("All sources"), "")
+        for name in present:
+            combo.addItem(name, name)
+        combo.blockSignals(True)
+        combo.setCurrentIndex(max(0, combo.findData(self._filter_source)))
+        combo.blockSignals(False)
+        self._filter_source = combo.currentData() or ""
+        combo.currentIndexChanged.connect(lambda _i, c=combo: self._set_filter(c))
+        combo.setVisible(len(present) > 1)  # one source: no choice to make
+        row.addWidget(combo)
         row.addStretch()
         clear = QPushButton(_("Clear history"))
         clear.setProperty("danger", True)
@@ -269,6 +285,11 @@ class HistoryPage(QWidget):
         row.addWidget(clear)
         bar.setVisible(bool(everything))
         self._layout.addWidget(bar)
+        entries = [
+            entry
+            for entry in everything
+            if not self._filter_source or entry.source == self._filter_source
+        ][:_SHOWN]
         if not entries:
             self._layout.addWidget(secondary(_("No wallpaper shown yet.")))
             return
@@ -280,13 +301,17 @@ class HistoryPage(QWidget):
             grid = QGridLayout()
             grid.setSpacing(12)
             for i, entry in enumerate(shown):
-                tile = _Tile(entry, current=entry is entries[0])
+                tile = _Tile(entry, current=entry is current)
                 grid.addWidget(tile, i // _COLUMNS, i % _COLUMNS)
             for column in range(_COLUMNS):  # equal columns, even on a short row
                 grid.setColumnStretch(column, 1)
             box = QWidget()
             box.setLayout(grid)
             self._layout.addWidget(box)
+
+    def _set_filter(self, combo: QComboBox) -> None:
+        self._filter_source = combo.currentData() or ""
+        self.reload()
 
     def _clear(self) -> None:
         answer = QMessageBox.question(

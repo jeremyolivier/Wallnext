@@ -621,3 +621,6 @@ msgstr "Ratios"
 
 msgid "Any, e.g. 16:9"
 msgstr "Libre, ex. 16:9"
+
+msgid "All sources"
+msgstr "Toutes les sources"
