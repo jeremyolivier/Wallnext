@@ -13,7 +13,11 @@
     Scope="perUserOrMachine"
     Codepage="1252">
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Wallnext is already installed." />
+    <!-- Release candidates carry the number of their final release: same
+         numbers must replace each other too. -->
+    <MajorUpgrade
+      AllowSameVersionUpgrades="yes"
+      DowngradeErrorMessage="A newer version of Wallnext is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/jeremyolivier/wallnext" />

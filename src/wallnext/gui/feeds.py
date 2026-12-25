@@ -35,6 +35,7 @@ from wallnext.gui.sources import SOURCES, settings_row
 from wallnext.gui.widgets import (
     SCREENS,
     glyph_icon,
+    icon_family,
     icon_font,
     page_title,
     secondary,
@@ -43,6 +44,7 @@ from wallnext.gui.widgets import (
     tile_pixmap,
 )
 from wallnext.i18n import _, n
+from wallnext.system import screensaver
 
 _SOURCES = {source.key: source for source in SOURCES}
 # Segoe Fluent Icons code points.
@@ -63,7 +65,7 @@ def _followers(settings: cfg.Settings, feed: cfg.Feed) -> list[str]:
 
 def _glyph(glyph: str) -> str:
     """Rich text showing an icon of the icon font, inline."""
-    return f"<span style=\"font-family: 'Segoe Fluent Icons'\">{glyph}</span>"
+    return f"<span style=\"font-family: '{icon_family()}'\">{glyph}</span>"
 
 
 class _FeedCard(QAbstractButton):
@@ -339,6 +341,11 @@ class FeedsPage(QWidget):
                 _(
                     "A feed is a group of sources. The desktop, the lock screen and the "
                     "screensaver each follow one."
+                )
+                if screensaver.SUPPORTED
+                else _(
+                    "A feed is a group of sources. The desktop and the lock screen "
+                    "each follow one."
                 )
             )
         )

@@ -1,7 +1,6 @@
 import random
 from pathlib import Path
 
-from wallnext import credentials
 from wallnext.config import (
     ApodSettings,
     FeedSource,
@@ -19,6 +18,7 @@ from wallnext.sources.spotlight.source import SpotlightSource
 from wallnext.sources.wallhaven.client import WallhavenRequester
 from wallnext.sources.wallhaven.source import WallhavenSource
 from wallnext.sources.wikimedia.source import WikimediaSource
+from wallnext.system import credentials
 
 __all__ = ["SOURCES", "Wallpaper", "WallpaperSource", "create", "identify"]
 

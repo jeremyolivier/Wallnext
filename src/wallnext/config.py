@@ -4,7 +4,6 @@ A feed is a named group of sources. Each screen (desktop, lock screen,
 screensaver) follows one feed, and its pictures come from that feed's sources.
 """
 
-import os
 import tomllib
 import uuid
 from pathlib import Path
@@ -13,20 +12,17 @@ from typing import Any, Literal, get_args
 import tomli_w
 from pydantic import BaseModel, Field, model_validator
 
-from wallnext.display import largest_resolution
 from wallnext.i18n import _
-
-APP_NAME = "wallnext"
+from wallnext.system import display, paths
 
 
 def app_data_dir() -> Path:
-    """Per-user data directory, e.g. %APPDATA%\\wallnext."""
-    base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
-    return Path(base) / APP_NAME
+    """Per-user data directory, see `system.paths`."""
+    return paths.data_dir()
 
 
 def config_path() -> Path:
-    return app_data_dir() / "config.toml"
+    return paths.config_dir() / "config.toml"
 
 
 def log_path() -> Path:
@@ -39,9 +35,9 @@ class WallhavenSettings(BaseModel):
     purity: str = "100"
     sorting: str = "toplist"
     toprange: str = "1M"
-    atleast: str = Field(default_factory=largest_resolution)
+    atleast: str = Field(default_factory=display.largest_resolution)
     ratios: str = ""
-    # Collection mode. The API key is in the Credential Manager, not here.
+    # Collection mode. The API key is in the system's secret store, not here.
     mode: Literal["search", "collection"] = "search"
     username: str = ""
     collection_id: int | None = None
@@ -55,16 +51,16 @@ class WallhavenSettings(BaseModel):
 
 
 class ApodSettings(BaseModel):
-    atleast: str = Field(default_factory=largest_resolution)
+    atleast: str = Field(default_factory=display.largest_resolution)
 
 
 class NasaImagesSettings(BaseModel):
     query: str = "galaxy"
-    atleast: str = Field(default_factory=largest_resolution)
+    atleast: str = Field(default_factory=display.largest_resolution)
 
 
 class WikimediaSettings(BaseModel):
-    atleast: str = Field(default_factory=largest_resolution)
+    atleast: str = Field(default_factory=display.largest_resolution)
 
 
 class BingSettings(BaseModel):

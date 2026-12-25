@@ -26,7 +26,7 @@ class SourceNetworkError(SourceError):
 
 
 class WallpaperSetError(WallnextError):
-    """Failed to apply wallpaper via Win32 API."""
+    """Failed to apply the wallpaper to the desktop."""
 
 
 class DownloadError(WallnextError):

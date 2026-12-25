@@ -41,9 +41,6 @@ msgstr "Establece un fondo de pantalla aleatorio como fondo del escritorio."
 msgid "Wallpaper set:"
 msgstr "Fondo establecido:"
 
-msgid "Refresh the wallpaper automatically (Windows Task Scheduler)."
-msgstr "Actualiza el fondo de pantalla automáticamente (Programador de tareas de Windows)."
-
 msgid "Refresh at logon and every configured interval."
 msgstr "Actualiza al iniciar sesión y en cada intervalo configurado."
 
@@ -229,9 +226,6 @@ msgstr "Siguiente fondo"
 msgid "Change automatically"
 msgstr "Cambiar automáticamente"
 
-msgid "Windows does it in the background, even with this window closed."
-msgstr "Windows lo hace en segundo plano, incluso con esta ventana cerrada."
-
 msgid "Feed"
 msgstr "Feed"
 
@@ -283,9 +277,6 @@ msgstr "Cambio automático desactivado"
 msgid "Turn it on from Home"
 msgstr "Actívalo desde Inicio"
 
-msgid "Windows keeps its own lock screen picture."
-msgstr "Windows conserva su propia imagen de pantalla de bloqueo."
-
 msgid "Follows each new desktop wallpaper."
 msgstr "Sigue cada nuevo fondo de escritorio."
 
@@ -304,9 +295,6 @@ msgstr "Fondos pasados, con su dirección web"
 msgid "Log of the scheduled changes"
 msgstr "Registro de los cambios programados"
 
-msgid "The current wallpaper only: Windows needs it on disk"
-msgstr "Solo el fondo actual: Windows lo necesita en el disco"
-
 msgid "The last pictures the screensaver fetched"
 msgstr "Las últimas imágenes descargadas por el salvapantallas"
 
@@ -316,17 +304,11 @@ msgstr "Apariencia"
 msgid "Accounts"
 msgstr "Cuentas"
 
-msgid "Stored in %APPDATA%\\wallnext"
-msgstr "Guardado en %APPDATA%\\wallnext"
-
 msgid "System"
 msgstr "Sistema"
 
 msgid "Theme"
 msgstr "Tema"
-
-msgid "Follow Windows, or force light or dark."
-msgstr "Sigue Windows, o fuerza claro u oscuro."
 
 msgid "Language"
 msgstr "Idioma"
@@ -630,3 +612,57 @@ msgstr "min"
 
 msgid "All sources"
 msgstr "Todas las fuentes"
+
+msgid "Refresh the wallpaper automatically, in the background."
+msgstr "Actualiza el fondo de pantalla automáticamente, en segundo plano."
+
+msgid "A feed is a group of sources. The desktop and the lock screen each follow one."
+msgstr "Un feed es un grupo de fuentes. El escritorio y la pantalla de bloqueo siguen cada uno uno."
+
+msgid "It works in the background, even with this window closed."
+msgstr "Funciona en segundo plano, incluso con esta ventana cerrada."
+
+msgid "The lock screen keeps its own picture."
+msgstr "La pantalla de bloqueo conserva su propia imagen."
+
+msgid "Your desktop chooses its lock screen picture itself."
+msgstr "Tu escritorio elige por sí mismo la imagen de su pantalla de bloqueo."
+
+msgid "The current wallpaper only: the desktop needs it on disk"
+msgstr "Solo el fondo actual: el escritorio lo necesita en el disco"
+
+msgid "Stored in {folder}"
+msgstr "Guardado en {folder}"
+
+msgid "Follow the system, or force light or dark."
+msgstr "Sigue el sistema, o fuerza claro u oscuro."
+
+msgid "Kept in the system keyring, never in the config file."
+msgstr "Guardada en el llavero del sistema, nunca en el archivo de config."
+
+msgid "The system keyring is locked."
+msgstr "El llavero del sistema está bloqueado."
+
+msgid "The system keyring is not available: {error}"
+msgstr "El llavero del sistema no está disponible: {error}"
+
+msgid "Setting the lock screen picture needs KDE Plasma."
+msgstr "Cambiar la imagen de la pantalla de bloqueo requiere KDE Plasma."
+
+msgid "{program} is not installed."
+msgstr "{program} no está instalado."
+
+msgid "{program} did not answer."
+msgstr "{program} no respondió."
+
+msgid "{program} failed: {error}"
+msgstr "{program} falló: {error}"
+
+msgid "The screensaver is only available on Windows."
+msgstr "El salvapantallas solo está disponible en Windows."
+
+msgid "xrandr reports no monitor."
+msgstr "xrandr no detecta ningún monitor."
+
+msgid "Unsupported desktop ({desktop}). Supported: {supported}, and any X11 window manager with feh installed."
+msgstr "Escritorio no compatible ({desktop}). Compatibles: {supported}, y cualquier gestor de ventanas X11 con feh instalado."

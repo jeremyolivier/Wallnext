@@ -41,9 +41,6 @@ msgstr "Définit un fond d'écran aléatoire comme arrière-plan du bureau."
 msgid "Wallpaper set:"
 msgstr "Fond d'écran défini :"
 
-msgid "Refresh the wallpaper automatically (Windows Task Scheduler)."
-msgstr "Actualise le fond d'écran automatiquement (Planificateur de tâches Windows)."
-
 msgid "Refresh at logon and every configured interval."
 msgstr "Actualise à la connexion et à chaque intervalle configuré."
 
@@ -229,9 +226,6 @@ msgstr "Fond suivant"
 msgid "Change automatically"
 msgstr "Changer automatiquement"
 
-msgid "Windows does it in the background, even with this window closed."
-msgstr "Windows s'en charge en arrière-plan, même avec cette fenêtre fermée."
-
 msgid "Feed"
 msgstr "Feed"
 
@@ -283,9 +277,6 @@ msgstr "Changement automatique désactivé"
 msgid "Turn it on from Home"
 msgstr "Activez-le depuis Accueil"
 
-msgid "Windows keeps its own lock screen picture."
-msgstr "Windows garde sa propre image d'écran de verrouillage."
-
 msgid "Follows each new desktop wallpaper."
 msgstr "Suit chaque nouveau fond d'écran du bureau."
 
@@ -304,9 +295,6 @@ msgstr "Fonds d'écran passés, avec leur adresse web"
 msgid "Log of the scheduled changes"
 msgstr "Journal des changements planifiés"
 
-msgid "The current wallpaper only: Windows needs it on disk"
-msgstr "Le fond d'écran actuel uniquement : Windows en a besoin sur le disque"
-
 msgid "The last pictures the screensaver fetched"
 msgstr "Les dernières images récupérées par l'économiseur d'écran"
 
@@ -316,17 +304,11 @@ msgstr "Apparence"
 msgid "Accounts"
 msgstr "Comptes"
 
-msgid "Stored in %APPDATA%\\wallnext"
-msgstr "Stocké dans %APPDATA%\\wallnext"
-
 msgid "System"
 msgstr "Système"
 
 msgid "Theme"
 msgstr "Thème"
-
-msgid "Follow Windows, or force light or dark."
-msgstr "Suit Windows, ou force le clair ou le sombre."
 
 msgid "Language"
 msgstr "Langue"
@@ -630,3 +612,57 @@ msgstr "min"
 
 msgid "All sources"
 msgstr "Toutes les sources"
+
+msgid "Refresh the wallpaper automatically, in the background."
+msgstr "Actualise le fond d'écran automatiquement, en arrière-plan."
+
+msgid "A feed is a group of sources. The desktop and the lock screen each follow one."
+msgstr "Un feed est un groupe de sources. Le bureau et l'écran de verrouillage en suivent chacun un."
+
+msgid "It works in the background, even with this window closed."
+msgstr "Fonctionne en arrière-plan, même avec cette fenêtre fermée."
+
+msgid "The lock screen keeps its own picture."
+msgstr "L'écran de verrouillage garde sa propre image."
+
+msgid "Your desktop chooses its lock screen picture itself."
+msgstr "Votre bureau choisit lui-même l'image de son écran de verrouillage."
+
+msgid "The current wallpaper only: the desktop needs it on disk"
+msgstr "Le fond d'écran actuel uniquement : le bureau en a besoin sur le disque"
+
+msgid "Stored in {folder}"
+msgstr "Stocké dans {folder}"
+
+msgid "Follow the system, or force light or dark."
+msgstr "Suit le système, ou force le clair ou le sombre."
+
+msgid "Kept in the system keyring, never in the config file."
+msgstr "Conservée dans le trousseau du système, jamais dans le fichier de config."
+
+msgid "The system keyring is locked."
+msgstr "Le trousseau du système est verrouillé."
+
+msgid "The system keyring is not available: {error}"
+msgstr "Le trousseau du système n'est pas disponible : {error}"
+
+msgid "Setting the lock screen picture needs KDE Plasma."
+msgstr "Changer l'image de l'écran de verrouillage nécessite KDE Plasma."
+
+msgid "{program} is not installed."
+msgstr "{program} n'est pas installé."
+
+msgid "{program} did not answer."
+msgstr "{program} n'a pas répondu."
+
+msgid "{program} failed: {error}"
+msgstr "{program} a échoué : {error}"
+
+msgid "The screensaver is only available on Windows."
+msgstr "L'économiseur d'écran n'est disponible que sous Windows."
+
+msgid "xrandr reports no monitor."
+msgstr "xrandr ne signale aucun écran."
+
+msgid "Unsupported desktop ({desktop}). Supported: {supported}, and any X11 window manager with feh installed."
+msgstr "Bureau non pris en charge ({desktop}). Pris en charge : {supported}, et tout gestionnaire de fenêtres X11 avec feh installé."

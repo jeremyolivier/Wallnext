@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WallNext
+Comment=Change your wallpaper on a schedule
+Exec=wallnext
+Icon=wallnext
+Terminal=false
+Categories=Utility;
+Keywords=wallpaper;background;

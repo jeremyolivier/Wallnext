@@ -4,6 +4,7 @@ To add a source to the window: append it to SOURCES, with a form editing its
 settings model (config.SOURCE_SETTINGS) if it has any.
 """
 
+import sys
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -26,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from wallnext import config as cfg
-from wallnext import credentials, sources
+from wallnext import sources
 from wallnext.exceptions import SourceAPIError, WallnextError
 from wallnext.gui.widgets import (
     Segmented,
@@ -37,6 +38,7 @@ from wallnext.gui.widgets import (
 )
 from wallnext.i18n import _
 from wallnext.sources.wallhaven.client import WallhavenRequester
+from wallnext.system import credentials
 
 
 @dataclass(frozen=True)
@@ -499,7 +501,8 @@ class WallhavenAccount(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        self._key = QLineEdit(credentials.get("wallhaven"))
+        self._stored_key = credentials.get("wallhaven")
+        self._key = QLineEdit(self._stored_key)
         self._key.setEchoMode(QLineEdit.EchoMode.Password)
         self._key.setClearButtonEnabled(True)
         self._key.setPlaceholderText(_("Paste the API key here"))
@@ -538,7 +541,9 @@ class WallhavenAccount(QWidget):
         column.addWidget(
             self._step(
                 _("3. Paste it here, then test it"),
-                _("Kept in the Windows Credential Manager, never in the config file."),
+                _("Kept in the Windows Credential Manager, never in the config file.")
+                if sys.platform == "win32"
+                else _("Kept in the system keyring, never in the config file."),
             )
         )
         key_row = QHBoxLayout()
@@ -561,18 +566,27 @@ class WallhavenAccount(QWidget):
             layout.addWidget(button, alignment=Qt.AlignmentFlag.AlignVCenter)
         return box
 
-    def _save(self) -> None:
+    def _save(self) -> bool:
+        """Store the key; False when the secret store refused it."""
         key = self._key.text().strip()
-        if key != credentials.get("wallhaven"):
-            credentials.put("wallhaven", key)
+        # Only write a changed key: an unreadable store reads as empty, and
+        # writing that back would erase the key.
+        if key != self._stored_key:
+            try:
+                credentials.put("wallhaven", key)
+            except WallnextError as e:
+                self._status.error(str(e))
+                return False
+            self._stored_key = key
+        return True
 
     def _save_and_test(self) -> None:
-        self._save()
-        if self._key.text().strip():
+        if self._save() and self._key.text().strip():
             self._test()  # leaving the field with a key: check it right away
 
     def _test(self) -> None:
-        self._save()
+        if not self._save():
+            return
         key = self._key.text().strip()
         if not key:
             self._status.error(_("Paste your API key first."))

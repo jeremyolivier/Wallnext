@@ -14,6 +14,10 @@ from wallnext.exceptions import WallnextError
 from wallnext.i18n import _
 
 
+def supported() -> bool:
+    return True
+
+
 def set_picture(picture: Path) -> None:
     async def apply() -> None:
         file = await StorageFile.get_file_from_path_async(str(picture.resolve()))

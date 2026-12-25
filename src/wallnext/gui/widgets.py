@@ -1,5 +1,6 @@
 """Widgets Qt does not ship."""
 
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -50,11 +51,14 @@ from PySide6.QtWidgets import (
 
 from wallnext.gui import theme
 from wallnext.i18n import _
+from wallnext.system import screensaver
 
 ICONS = Path(__file__).with_name("icons")
 LOGO = ICONS / "wallnext.svg"  # the app's own
-# Windows 11's icon font, then Windows 10's (same code points for ours).
-_ICON_FONTS = ["Segoe Fluent Icons", "Segoe MDL2 Assets"]
+# Windows 11's icon font, then Windows 10's (same code points for ours), then our
+# own where both are missing (Linux), made by scripts/icon_font.py.
+_ICON_FONTS = ["Segoe Fluent Icons", "Segoe MDL2 Assets", "WallNext Icons"]
+_OWN_ICON_FONT = ICONS / "wallnext-icons.ttf"
 # The screens a feed is shown on, by their settings field: name and icon
 # (Segoe Fluent Icons: TVMonitor, Lock, Slideshow).
 SCREENS = {
@@ -62,6 +66,8 @@ SCREENS = {
     "lockscreen_feed": (_("Lock screen"), "\ue72e"),
     "screensaver_feed": (_("Screensaver"), "\ue786"),
 }
+if not screensaver.SUPPORTED:
+    del SCREENS["screensaver_feed"]
 
 
 def sized_font(widget: QWidget, pixels: float, weight: QFont.Weight) -> QFont:
@@ -71,9 +77,18 @@ def sized_font(widget: QWidget, pixels: float, weight: QFont.Weight) -> QFont:
     return font
 
 
+@cache
+def icon_family() -> str:
+    """The icon font to draw glyphs with. Needs the QApplication."""
+    installed = QFontDatabase.families()
+    if not any(family in installed for family in _ICON_FONTS):
+        QFontDatabase.addApplicationFont(str(_OWN_ICON_FONT))
+        installed = QFontDatabase.families()
+    return next((family for family in _ICON_FONTS if family in installed), "")
+
+
 def icon_font(pixels: int) -> QFont:
-    families = [f for f in _ICON_FONTS if f in QFontDatabase.families()]
-    font = QFont(families[0]) if families else QFont()
+    font = QFont(icon_family()) if icon_family() else QFont()
     font.setPixelSize(pixels)
     return font
 
@@ -325,7 +340,7 @@ def row_text(title: str, subtitle: str | QLabel = "", logo: str = "") -> QWidget
 
 
 def glyph_icon(glyph: str, widget: QWidget, color: str | None = None) -> QIcon:
-    """An icon drawn from Windows' own icon font, in `color` or the text color."""
+    """An icon drawn from the icon font, in `color` or the text color."""
     ratio = widget.devicePixelRatioF()
     pixmap = QPixmap(QSize(20, 20) * ratio)
     pixmap.setDevicePixelRatio(ratio)
@@ -836,7 +851,9 @@ class StatusChip(QWidget):
         painter.drawText(
             QRectF(28, 8, rect.width() - 36, 20),
             Qt.AlignmentFlag.AlignVCenter,
-            self._title,
+            painter.fontMetrics().elidedText(
+                self._title, Qt.TextElideMode.ElideRight, int(rect.width() - 36)
+            ),
         )
         painter.setPen(self.palette().color(QPalette.ColorRole.PlaceholderText))
         painter.setFont(sized_font(self, 11.5, QFont.Weight.Normal))

@@ -2,10 +2,10 @@ import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from wallnext import config, history, lockscreen, sources
+from wallnext import config, history, sources
 from wallnext.download import download
 from wallnext.exceptions import WallnextError
-from wallnext.wallpaper import set_wallpaper
+from wallnext.system import lockscreen, wallpaper
 
 logger = logging.getLogger("wallnext")
 
@@ -34,10 +34,10 @@ def _remove_others(download_dir: Path, current: Path) -> None:
 
 def _new_lock_screen(settings: config.Settings, dest_dir: Path) -> None:
     """Set a picture from the lock screen's own feed."""
-    wallpaper = sources.create(settings.lockscreen_sources()).random_wallpaper()
+    picked = sources.create(settings.lockscreen_sources()).random_wallpaper()
     folder = dest_dir / "lockscreen"
     folder.mkdir(parents=True, exist_ok=True)
-    dest = download(wallpaper.url, folder / wallpaper.filename)
+    dest = download(picked.url, folder / picked.filename)
     lockscreen.set_picture(dest)
     _remove_others(folder, dest)
 
@@ -45,11 +45,11 @@ def _new_lock_screen(settings: config.Settings, dest_dir: Path) -> None:
 def refresh(settings: config.Settings, dest_dir: Path) -> Path:
     """Download a wallpaper matching `settings`, apply it, and record it."""
     source = sources.create(settings.wallpaper_sources())
-    wallpaper = source.random_wallpaper()
-    # Keep the image on disk: Windows reads this path from the registry on every
-    # logon, so deleting it (as a temp file) leaves a black desktop after reboot.
-    dest = download(wallpaper.url, dest_dir / wallpaper.filename)
-    set_wallpaper(dest)
+    picked = source.random_wallpaper()
+    # Keep the image on disk: the desktop reads this path again at every logon,
+    # so deleting it (as a temp file) leaves a black desktop after reboot.
+    dest = download(picked.url, dest_dir / picked.filename)
+    wallpaper.set_wallpaper(dest)
     _remove_others(dest_dir, dest)
     try:  # the wallpaper itself is set
         if settings.lock_screen_mode == "same":
@@ -60,7 +60,7 @@ def refresh(settings: config.Settings, dest_dir: Path) -> Path:
         logger.warning("Lock screen: %s", e)
     history.record(
         source.name,
-        source.page_url(dest) or wallpaper.url,
-        wallpaper.preview or wallpaper.url,
+        source.page_url(dest) or picked.url,
+        picked.preview or picked.url,
     )
     return dest

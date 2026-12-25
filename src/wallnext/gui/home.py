@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from wallnext import config as cfg
-from wallnext import lockscreen, scheduler, sources
+from wallnext import sources
 from wallnext.exceptions import WallnextError
 from wallnext.gui.sources import SOURCES
 from wallnext.gui.widgets import (
@@ -41,8 +41,8 @@ from wallnext.gui.widgets import (
 from wallnext.i18n import _
 from wallnext.refresh import refresh
 from wallnext.screensaver import cache
-from wallnext.screensaver import windows as screensaver
-from wallnext.wallpaper import current_wallpaper
+from wallnext.system import lockscreen, scheduler, screensaver
+from wallnext.system import wallpaper as desktop
 
 _STATUS_POLL_MS = 5000
 _INTERVALS = {
@@ -119,7 +119,8 @@ class HomePage(QWidget):
         cards.setSpacing(16)
         cards.addWidget(self._desktop_card(), 1)
         cards.addWidget(self._lock_screen_card(), 1)
-        cards.addWidget(self._screensaver_card(), 1)
+        if screensaver.SUPPORTED:
+            cards.addWidget(self._screensaver_card(), 1)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -149,6 +150,7 @@ class HomePage(QWidget):
 
     def _schedule_bar(self) -> QWidget:
         self._auto = Toggle()
+        self._auto.setAccessibleName(_("Change automatically"))
         self._auto.toggled.connect(self._on_auto)
         self._interval = Segmented(_INTERVALS)
         self._interval.changed.connect(self._on_interval)
@@ -165,7 +167,7 @@ class HomePage(QWidget):
         row.addWidget(
             row_text(
                 _("Change automatically"),
-                _("Windows does it in the background, even with this window closed."),
+                _("It works in the background, even with this window closed."),
             ),
             1,
         )
@@ -199,6 +201,7 @@ class HomePage(QWidget):
         self._lock_band = card.band
         self._lock_mode = Segmented(_LOCK_MODES)
         self._lock_mode.changed.connect(self._on_lock_mode)
+        self._lock_mode.setEnabled(lockscreen.supported())
         self._lock_hint = secondary("")
         card.add_row(QLabel(_("Picture")), self._lock_mode)
         card.add_row(QLabel(_("Feed")), self._feed_combo("lockscreen_feed"))
@@ -211,6 +214,7 @@ class HomePage(QWidget):
         self._saver.setEnabled(installed)
         self._saver.toggled.connect(self._on_screensaver)
         title, glyph = SCREENS["screensaver_feed"]
+        self._saver.setAccessibleName(title)
         card = BandCard(glyph, title, corner=self._saver)
         self._saver_band = card.band
 
@@ -237,7 +241,7 @@ class HomePage(QWidget):
     def refresh(self) -> None:
         """Show the current state: the wallpaper, the schedule, each screen."""
         settings = self._settings()
-        wallpaper = current_wallpaper()
+        wallpaper = desktop.current_wallpaper()
         self._show_wallpaper(settings, wallpaper)
         next_run = self._show_schedule(settings)
 
@@ -262,7 +266,8 @@ class HomePage(QWidget):
                 self._sources.addWidget(source_tile(_SOURCES[kind].logo, 20))
 
         self._show_lock_screen(settings, wallpaper)
-        self._show_screensaver()
+        if screensaver.SUPPORTED:
+            self._show_screensaver()
 
     def refresh_feeds(self) -> None:
         """Refill the feed combos, then show everything, after feeds changed.
@@ -348,20 +353,23 @@ class HomePage(QWidget):
         return next_run
 
     def _show_lock_screen(self, settings: cfg.Settings, wallpaper: Path | None) -> None:
-        mode = settings.lock_screen_mode
+        supported = lockscreen.supported()
+        mode = settings.lock_screen_mode if supported else "off"
         self._lock_mode.set_value(mode)
         self._feed_combos["lockscreen_feed"].setEnabled(mode == "feed")
         feed = settings.feed(settings.lockscreen_feed)
         self._lock_hint.setText(
             {
-                "off": _("Windows keeps its own lock screen picture."),
+                "off": _("The lock screen keeps its own picture.")
+                if supported
+                else _("Your desktop chooses its lock screen picture itself."),
                 "same": _("Follows each new desktop wallpaper."),
                 "feed": _("Changes with each wallpaper, from feed {feed}").format(
                     feed=feed.name if feed else ""
                 ),
             }[mode]
         )
-        picture = wallpaper
+        picture = wallpaper if supported else None
         own = settings.download_dir / "lockscreen"
         if mode == "feed" and own.exists():
             picture = max(own.iterdir(), key=lambda p: p.stat().st_mtime, default=None)
@@ -455,7 +463,7 @@ class HomePage(QWidget):
 
     def _on_lock_mode(self, mode: str) -> None:
         self._store(self._settings().model_copy(update={"lock_screen_mode": mode}))
-        wallpaper = current_wallpaper()
+        wallpaper = desktop.current_wallpaper()
         if mode == "same" and wallpaper:  # don't wait for the next change
             self._run(lambda: lockscreen.set_picture(wallpaper))
         else:

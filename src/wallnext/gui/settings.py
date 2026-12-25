@@ -1,11 +1,9 @@
 """The Settings page: theme, accounts, the app's files, and about."""
 
 import importlib.metadata
-import sys
+import os
 from collections.abc import Callable
 
-import pywintypes
-import win32api
 from PySide6.QtCore import QSize, QUrl
 from PySide6.QtGui import QDesktopServices, QFont, QFontDatabase, QIcon
 from PySide6.QtWidgets import (
@@ -36,29 +34,24 @@ from wallnext.gui.widgets import (
     section_title,
 )
 from wallnext.i18n import _
+from wallnext.system import paths, screensaver
 
-# What %APPDATA%\wallnext holds, as the README lists it.
+# What WallNext's folders hold, as the README lists it.
 _FILES = {
     "config.toml": _("Settings and feeds"),
     "history.jsonl": _("Past wallpapers, with their web address"),
     "wallnext.log": _("Log of the scheduled changes"),
-    "wallpapers\\": _("The current wallpaper only: Windows needs it on disk"),
-    "screensaver\\": _("The last pictures the screensaver fetched"),
+    f"wallpapers{os.sep}": _(
+        "The current wallpaper only: the desktop needs it on disk"
+    ),
 }
+if screensaver.SUPPORTED:
+    _FILES[f"screensaver{os.sep}"] = _("The last pictures the screensaver fetched")
 _FOLDER = "\ue838"  # Segoe Fluent Icons: FolderOpen
 
 
 def version() -> str:
-    if "__compiled__" in globals():
-        # Packaged by Nuitka: read the version `just build` put in the exe.
-        try:
-            info = win32api.GetFileVersionInfo(sys.executable, "\\")
-        except pywintypes.error:
-            # Some standalone builds do not expose the PE version resource
-            # through sys.executable.
-            return importlib.metadata.version("wallnext")
-        major_minor, patch = info["FileVersionMS"], info["FileVersionLS"]
-        return f"{major_minor >> 16}.{major_minor & 0xFFFF}.{patch >> 16}"
+    # The builds carry the package's metadata (see the justfile).
     return importlib.metadata.version("wallnext")
 
 
@@ -113,7 +106,9 @@ class SettingsPage(QWidget):
         layout.addWidget(_section(_("Accounts"), self._accounts()))
         layout.addWidget(
             _section(
-                _(r"Stored in %APPDATA%\wallnext"), self._files(), self._open_folder()
+                _("Stored in {folder}").format(folder=paths.DATA_LABEL),
+                self._files(),
+                self._open_folder(),
             )
         )
         layout.addWidget(self._about())
@@ -131,7 +126,8 @@ class SettingsPage(QWidget):
         )
         card = Card()
         card.add_row(
-            row_text(_("Theme"), _("Follow Windows, or force light or dark.")), themes
+            row_text(_("Theme"), _("Follow the system, or force light or dark.")),
+            themes,
         )
         card.add_row(
             row_text(

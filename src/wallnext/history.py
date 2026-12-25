@@ -1,9 +1,9 @@
-r"""The wallpapers shown so far, so a past one can be found again on the web.
+"""The wallpapers shown so far, so a past one can be found again on the web.
 
-Stored as JSON lines in %APPDATA%\wallnext\history.jsonl, newest last. No
+Stored as JSON lines in history.jsonl, in the data directory, newest last. No
 picture is kept here: the History page fetches each preview from its source
 on demand, in memory only. Entries recorded by older versions may still name
-a local thumbnail in history\ — those files are read as a fallback and removed
+a local thumbnail in history/ — those files are read as a fallback and removed
 as their entries age out.
 """
 

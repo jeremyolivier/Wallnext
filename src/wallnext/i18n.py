@@ -10,6 +10,7 @@ import ctypes
 import gettext
 import locale
 import os
+import sys
 from contextlib import suppress
 from pathlib import Path
 
@@ -24,14 +25,23 @@ LANGUAGES = {
 
 # Windows primary language ids (winnt.h) for the languages we ship.
 _WINDOWS_LANGUAGES = {0x09: "en", 0x0C: "fr", 0x0A: "es", 0x07: "de", 0x04: "zh"}
-# Windows locale names, for localized day and month names (%A, %B).
-_TIME_LOCALES = {
-    "en": "English_United States.1252",
-    "fr": "French_France.1252",
-    "es": "Spanish_Spain.1252",
-    "de": "German_Germany.1252",
-    "zh": "zh-CN",
-}
+# Locale names of each system, for localized day and month names (%A, %B).
+if sys.platform == "win32":
+    _TIME_LOCALES = {
+        "en": "English_United States.1252",
+        "fr": "French_France.1252",
+        "es": "Spanish_Spain.1252",
+        "de": "German_Germany.1252",
+        "zh": "zh-CN",
+    }
+else:
+    _TIME_LOCALES = {
+        "en": "C",
+        "fr": "fr_FR.UTF-8",
+        "es": "es_ES.UTF-8",
+        "de": "de_DE.UTF-8",
+        "zh": "zh_CN.UTF-8",
+    }
 
 _translation = gettext.NullTranslations()
 
@@ -47,16 +57,26 @@ def n(singular: str, plural: str, count: int) -> str:
 
 
 def system_language() -> str:
-    """The Windows display language, mapped to one of ours ("en" if unknown)."""
-    try:
-        lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-    except AttributeError, OSError:
-        return "en"
-    return _WINDOWS_LANGUAGES.get(lang_id & 0xFF, "en")
+    """The system's display language, mapped to one of ours ("en" if unknown)."""
+    if sys.platform == "win32":
+        try:
+            lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+        except AttributeError, OSError:
+            return "en"
+        return _WINDOWS_LANGUAGES.get(lang_id & 0xFF, "en")
+    # As gettext does: the first of these that is set, e.g. "fr_FR.UTF-8".
+    # LANGUAGE is a list by preference, e.g. "fr_CA:fr:en".
+    for variable in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        for name in os.environ.get(variable, "").split(":"):
+            if name[:2] in LANGUAGES:
+                return name[:2]
+        if os.environ.get(variable):
+            return "en"
+    return "en"
 
 
 def init(language: str) -> None:
-    """Activate `language`: "system" follows Windows, else a code of LANGUAGES.
+    """Activate `language`: "system" follows the system, else a code of LANGUAGES.
 
     WALLNEXT_LANGUAGE overrides the setting (handy for tests). Must run before
     the modules holding user-facing labels are imported: module-level strings

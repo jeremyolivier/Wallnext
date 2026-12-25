@@ -41,9 +41,6 @@ msgstr "将随机壁纸设为桌面背景。"
 msgid "Wallpaper set:"
 msgstr "壁纸已设置："
 
-msgid "Refresh the wallpaper automatically (Windows Task Scheduler)."
-msgstr "自动刷新壁纸（Windows 任务计划程序）。"
-
 msgid "Refresh at logon and every configured interval."
 msgstr "登录时及每个配置的间隔刷新。"
 
@@ -228,9 +225,6 @@ msgstr "下一张壁纸"
 msgid "Change automatically"
 msgstr "自动更换"
 
-msgid "Windows does it in the background, even with this window closed."
-msgstr "Windows 在后台处理，即使关闭此窗口。"
-
 msgid "Feed"
 msgstr "Feed"
 
@@ -282,9 +276,6 @@ msgstr "自动更换已关闭"
 msgid "Turn it on from Home"
 msgstr "在主页开启"
 
-msgid "Windows keeps its own lock screen picture."
-msgstr "Windows 保留自己的锁屏图片。"
-
 msgid "Follows each new desktop wallpaper."
 msgstr "跟随每张新桌面壁纸。"
 
@@ -303,9 +294,6 @@ msgstr "过往壁纸及其网页地址"
 msgid "Log of the scheduled changes"
 msgstr "计划更换的日志"
 
-msgid "The current wallpaper only: Windows needs it on disk"
-msgstr "仅当前壁纸：Windows 需要它在磁盘上"
-
 msgid "The last pictures the screensaver fetched"
 msgstr "屏保获取的最后几张图片"
 
@@ -315,17 +303,11 @@ msgstr "外观"
 msgid "Accounts"
 msgstr "账户"
 
-msgid "Stored in %APPDATA%\\wallnext"
-msgstr "存储在 %APPDATA%\\wallnext"
-
 msgid "System"
 msgstr "系统"
 
 msgid "Theme"
 msgstr "主题"
-
-msgid "Follow Windows, or force light or dark."
-msgstr "跟随 Windows，或强制浅色/深色。"
 
 msgid "Language"
 msgstr "语言"
@@ -629,3 +611,57 @@ msgstr "分钟"
 
 msgid "All sources"
 msgstr "所有来源"
+
+msgid "Refresh the wallpaper automatically, in the background."
+msgstr "在后台自动刷新壁纸。"
+
+msgid "A feed is a group of sources. The desktop and the lock screen each follow one."
+msgstr "feed 是一组源。桌面和锁屏各自关注一个。"
+
+msgid "It works in the background, even with this window closed."
+msgstr "在后台运行，即使关闭此窗口。"
+
+msgid "The lock screen keeps its own picture."
+msgstr "锁屏保留自己的图片。"
+
+msgid "Your desktop chooses its lock screen picture itself."
+msgstr "您的桌面环境自行选择锁屏图片。"
+
+msgid "The current wallpaper only: the desktop needs it on disk"
+msgstr "仅当前壁纸：桌面需要它在磁盘上"
+
+msgid "Stored in {folder}"
+msgstr "存储在 {folder}"
+
+msgid "Follow the system, or force light or dark."
+msgstr "跟随系统，或强制浅色/深色。"
+
+msgid "Kept in the system keyring, never in the config file."
+msgstr "保存在系统密钥环中，绝不写入配置文件。"
+
+msgid "The system keyring is locked."
+msgstr "系统密钥环已锁定。"
+
+msgid "The system keyring is not available: {error}"
+msgstr "系统密钥环不可用：{error}"
+
+msgid "Setting the lock screen picture needs KDE Plasma."
+msgstr "设置锁屏图片需要 KDE Plasma。"
+
+msgid "{program} is not installed."
+msgstr "未安装 {program}。"
+
+msgid "{program} did not answer."
+msgstr "{program} 没有响应。"
+
+msgid "{program} failed: {error}"
+msgstr "{program} 失败：{error}"
+
+msgid "The screensaver is only available on Windows."
+msgstr "屏保仅在 Windows 上可用。"
+
+msgid "xrandr reports no monitor."
+msgstr "xrandr 未报告任何显示器。"
+
+msgid "Unsupported desktop ({desktop}). Supported: {supported}, and any X11 window manager with feh installed."
+msgstr "不支持的桌面环境（{desktop}）。支持：{supported}，以及任何安装了 feh 的 X11 窗口管理器。"

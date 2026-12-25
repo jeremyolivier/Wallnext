@@ -20,7 +20,7 @@ from PySide6.QtQuick import QQuickView
 
 from wallnext import config
 from wallnext.screensaver import cache
-from wallnext.wallpaper import current_wallpaper
+from wallnext.system import wallpaper
 
 _QML = Path(__file__).with_name("slideshow.qml")
 # Mouse travel (px) tolerated before quitting: mice jitter on their own.
@@ -94,8 +94,8 @@ def run() -> None:
     lock = QLockFile(str(Path(tempfile.gettempdir()) / "wallnext-screensaver.lock"))
     if not lock.tryLock(0):
         return
-    wallpaper = current_wallpaper()
-    kept = cache.pictures() or ([wallpaper] if wallpaper else [])
+    current = wallpaper.current_wallpaper()
+    kept = cache.pictures() or ([current] if current else [])
     if not kept:
         return
 

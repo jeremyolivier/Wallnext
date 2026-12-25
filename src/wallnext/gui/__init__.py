@@ -215,6 +215,7 @@ _STYLE = """
 def run(page: str | None = None) -> None:
     app = QApplication(sys.argv)
     app.setApplicationDisplayName("WallNext")
+    app.setDesktopFileName("wallnext")  # Linux: its menu entry, for the icon
     app.setWindowIcon(QIcon(str(LOGO)))
     # Fusion paints with the palette; the native style ignores parts of it.
     app.setStyle("Fusion")

@@ -41,9 +41,6 @@ msgstr "Legt ein zufälliges Hintergrundbild als Desktop-Hintergrund fest."
 msgid "Wallpaper set:"
 msgstr "Hintergrundbild gesetzt:"
 
-msgid "Refresh the wallpaper automatically (Windows Task Scheduler)."
-msgstr "Aktualisiert das Hintergrundbild automatisch (Windows-Aufgabenplanung)."
-
 msgid "Refresh at logon and every configured interval."
 msgstr "Aktualisiert bei der Anmeldung und in jedem konfigurierten Intervall."
 
@@ -229,9 +226,6 @@ msgstr "Nächstes Hintergrundbild"
 msgid "Change automatically"
 msgstr "Automatisch ändern"
 
-msgid "Windows does it in the background, even with this window closed."
-msgstr "Windows erledigt das im Hintergrund, auch bei geschlossenem Fenster."
-
 msgid "Feed"
 msgstr "Feed"
 
@@ -283,9 +277,6 @@ msgstr "Automatische Änderung aus"
 msgid "Turn it on from Home"
 msgstr "Aktiviere sie unter Start"
 
-msgid "Windows keeps its own lock screen picture."
-msgstr "Windows behält sein eigenes Sperrbildschirmbild."
-
 msgid "Follows each new desktop wallpaper."
 msgstr "Folgt jedem neuen Desktop-Hintergrundbild."
 
@@ -304,9 +295,6 @@ msgstr "Vergangene Hintergrundbilder, mit ihrer Webadresse"
 msgid "Log of the scheduled changes"
 msgstr "Protokoll der geplanten Änderungen"
 
-msgid "The current wallpaper only: Windows needs it on disk"
-msgstr "Nur das aktuelle Hintergrundbild: Windows braucht es auf der Festplatte"
-
 msgid "The last pictures the screensaver fetched"
 msgstr "Die letzten Bilder, die der Bildschirmschoner geladen hat"
 
@@ -316,17 +304,11 @@ msgstr "Darstellung"
 msgid "Accounts"
 msgstr "Konten"
 
-msgid "Stored in %APPDATA%\\wallnext"
-msgstr "Gespeichert in %APPDATA%\\wallnext"
-
 msgid "System"
 msgstr "System"
 
 msgid "Theme"
 msgstr "Design"
-
-msgid "Follow Windows, or force light or dark."
-msgstr "Folgt Windows oder erzwingt hell oder dunkel."
 
 msgid "Language"
 msgstr "Sprache"
@@ -630,3 +612,57 @@ msgstr "Min."
 
 msgid "All sources"
 msgstr "Alle Quellen"
+
+msgid "Refresh the wallpaper automatically, in the background."
+msgstr "Aktualisiert das Hintergrundbild automatisch im Hintergrund."
+
+msgid "A feed is a group of sources. The desktop and the lock screen each follow one."
+msgstr "Ein Feed ist eine Gruppe von Quellen. Desktop und Sperrbildschirm folgen jeweils einem."
+
+msgid "It works in the background, even with this window closed."
+msgstr "Läuft im Hintergrund, auch bei geschlossenem Fenster."
+
+msgid "The lock screen keeps its own picture."
+msgstr "Der Sperrbildschirm behält sein eigenes Bild."
+
+msgid "Your desktop chooses its lock screen picture itself."
+msgstr "Deine Desktop-Umgebung wählt ihr Sperrbildschirmbild selbst."
+
+msgid "The current wallpaper only: the desktop needs it on disk"
+msgstr "Nur das aktuelle Hintergrundbild: Der Desktop braucht es auf der Festplatte"
+
+msgid "Stored in {folder}"
+msgstr "Gespeichert in {folder}"
+
+msgid "Follow the system, or force light or dark."
+msgstr "Folgt dem System oder erzwingt hell oder dunkel."
+
+msgid "Kept in the system keyring, never in the config file."
+msgstr "Im Schlüsselbund des Systems gespeichert, nie in der Config-Datei."
+
+msgid "The system keyring is locked."
+msgstr "Der Schlüsselbund des Systems ist gesperrt."
+
+msgid "The system keyring is not available: {error}"
+msgstr "Der Schlüsselbund des Systems ist nicht verfügbar: {error}"
+
+msgid "Setting the lock screen picture needs KDE Plasma."
+msgstr "Das Ändern des Sperrbildschirmbilds erfordert KDE Plasma."
+
+msgid "{program} is not installed."
+msgstr "{program} ist nicht installiert."
+
+msgid "{program} did not answer."
+msgstr "{program} hat nicht geantwortet."
+
+msgid "{program} failed: {error}"
+msgstr "{program} ist fehlgeschlagen: {error}"
+
+msgid "The screensaver is only available on Windows."
+msgstr "Der Bildschirmschoner ist nur unter Windows verfügbar."
+
+msgid "xrandr reports no monitor."
+msgstr "xrandr meldet keinen Monitor."
+
+msgid "Unsupported desktop ({desktop}). Supported: {supported}, and any X11 window manager with feh installed."
+msgstr "Nicht unterstützter Desktop ({desktop}). Unterstützt: {supported} sowie jeder X11-Fenstermanager mit installiertem feh."

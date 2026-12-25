@@ -80,7 +80,7 @@ class SettingsWindow(QWidget):
         theme.style_title_bar(self)
 
     def _on_scheme_changed(self) -> None:
-        """Windows, or the Theme setting, switched between light and dark."""
+        """The system, or the Theme setting, switched between light and dark."""
         theme.apply_palette()
         restyle(self)
         theme.style_title_bar(self)

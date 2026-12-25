@@ -1,6 +1,7 @@
-"""Light or dark: follow Windows, or force one. And the colors of each."""
+"""Light or dark: follow the system, or force one. And the colors of each."""
 
 import ctypes
+import sys
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
@@ -90,7 +91,7 @@ def apply(theme: str) -> None:
 def apply_palette() -> None:
     """Paint Qt's palette with the colors of the scheme shown now.
 
-    Called again when Windows switches between light and dark.
+    Called again when the system switches between light and dark.
     """
     c = colors()
     roles = {
@@ -130,7 +131,12 @@ _DWMWA_CAPTION_COLOR = 35
 
 
 def style_title_bar(window: QWidget) -> None:
-    """Blend the native title bar into the window's own background."""
+    """Blend the native title bar into the window's own background.
+
+    Windows only: on Linux the desktop draws the title bar in its own colors.
+    """
+    if sys.platform != "win32":
+        return
     hwnd = int(window.winId())
     dwm = ctypes.windll.dwmapi
     dark = ctypes.c_int(1 if _dark() else 0)
