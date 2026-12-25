@@ -6,8 +6,15 @@ A source's settings open in place, one at a time. Every edit is saved at once.
 import uuid
 from collections.abc import Callable
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent
+from PySide6.QtCore import QRectF, Qt, QUrl
+from PySide6.QtGui import (
+    QColor,
+    QDesktopServices,
+    QFont,
+    QMouseEvent,
+    QPainter,
+    QPaintEvent,
+)
 from PySide6.QtWidgets import (
     QAbstractButton,
     QDialog,
@@ -39,7 +46,14 @@ from wallnext.i18n import _, n
 
 _SOURCES = {source.key: source for source in SOURCES}
 # Segoe Fluent Icons code points.
-_ADD, _DELETE, _OPEN, _CLOSE, _COPY = "\ue710", "\ue74d", "\ue70d", "\ue70e", "\ue8c8"
+_ADD, _DELETE, _OPEN, _CLOSE, _COPY, _LINK = (
+    "\ue710",
+    "\ue74d",
+    "\ue70d",
+    "\ue70e",
+    "\ue8c8",
+    "\ue8a7",
+)
 
 
 def _followers(settings: cfg.Settings, feed: cfg.Feed) -> list[str]:
@@ -148,6 +162,13 @@ class _SourceRow(QFrame):
         delete.setIcon(glyph_icon(_DELETE, self))
         delete.setToolTip(_("Remove from this feed"))
         delete.clicked.connect(remove)
+        self._url = ""
+        self._view = QPushButton()
+        self._view.setFlat(True)
+        self._view.setIcon(glyph_icon(_LINK, self))
+        self._view.setToolTip(_("View on {source}").format(source=self._gui.name))
+        self._view.clicked.connect(self._on_view)
+        self._view.hide()
         chevron = QLabel(_CLOSE if is_open else _OPEN)
         chevron.setFont(icon_font(12))
 
@@ -160,6 +181,7 @@ class _SourceRow(QFrame):
         header.setSpacing(14)
         header.addWidget(logo)
         header.addLayout(text, 1)
+        header.addWidget(self._view)
         header.addWidget(delete)
         header.addWidget(chevron)
         layout = QVBoxLayout(self)
@@ -172,7 +194,14 @@ class _SourceRow(QFrame):
 
     def _show(self) -> None:
         self._name.setText(self._source.label or self._gui.name)
-        self._summary.setText(self._gui.summary(self._source.settings()))
+        settings = self._source.settings()
+        self._summary.setText(self._gui.summary(settings))
+        self._url = (self._gui.url(settings) if self._gui.url else None) or ""
+        self._view.setVisible(bool(self._url))
+
+    def _on_view(self) -> None:
+        if self._url:
+            QDesktopServices.openUrl(QUrl(self._url))
 
     def _settings(self) -> QWidget:
         body = QWidget()

@@ -8,6 +8,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, cast
+from urllib.parse import urlencode
 
 from pydantic import BaseModel
 from PySide6.QtCore import QObject, QRegularExpression, Qt, QUrl, Signal
@@ -43,6 +44,7 @@ class Source:
     key: str  # as in wallnext.sources.SOURCES and config.SOURCE_TYPES
     description: str  # what pictures it gives
     summary: Callable[[Any], str]  # one line describing its settings
+    url: Callable[[Any], str | None] | None = None  # the page of what it loads
     form: type[SettingsForm] | None = None
     logo: str = ""  # file in gui/icons
 
@@ -179,6 +181,30 @@ def wallhaven_summary(s: cfg.WallhavenSettings) -> str:
     if s.ratios:
         parts.append(s.ratios)
     return " · ".join(parts)
+
+
+def wallhaven_url(s: cfg.WallhavenSettings) -> str | None:
+    """The wallhaven.cc page listing what this source loads."""
+    if s.mode == "collection" and s.collection_id is not None and s.username:
+        return f"https://wallhaven.cc/user/{s.username}/favorites/{s.collection_id}"
+    # A search, with the parameters the API call sends. Of several
+    # comma-separated keywords the source picks one per picture: the
+    # first is shown, a comma would read as a phrase on the site.
+    query = s.query.split(",", 1)[0].strip()
+    params = {
+        k: v
+        for k, v in {
+            "q": query,
+            "categories": s.categories,
+            "purity": s.purity,
+            "sorting": s.sorting,
+            "topRange": s.toprange if s.sorting == "toplist" else None,
+            "atleast": s.atleast or None,
+            "ratios": s.ratios or None,
+        }.items()
+        if v
+    }
+    return "https://wallhaven.cc/search?" + urlencode(params)
 
 
 class _Flags(QWidget):
@@ -402,6 +428,7 @@ SOURCES = [
         key="wallhaven",
         description=_("Community wallpapers"),
         summary=wallhaven_summary,
+        url=wallhaven_url,
         form=WallhavenForm,
         logo="wallhaven.ico",
     ),
