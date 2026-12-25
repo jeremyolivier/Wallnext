@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -50,7 +51,10 @@ _INTERVALS = {
     60: _("1 h"),
     180: _("3 h"),
     24 * 60: _("1 day"),
+    "custom": _("Custom"),
 }
+# The preset choices, without the "custom" one.
+_PRESET_MINUTES = frozenset(k for k in _INTERVALS if isinstance(k, int))
 _LOCK_MODES = {"off": _("Off"), "same": _("Same as desktop"), "feed": _("Own feed")}
 _DEFAULT_DELAY = 10  # minutes before the screensaver starts
 # Segoe Fluent Icons code points.
@@ -101,6 +105,7 @@ class HomePage(QWidget):
         self._feed_combos: dict[str, QComboBox] = {}
         self._jobs = _Jobs(self)
         self._jobs.fetched.connect(self._on_fetched)
+        self._custom_mode = False  # an interval picked freehand, not a preset
 
         self._hero = Hero()
         self._hero.view.setIcon(glyph_icon(_OPEN, self, "white"))
@@ -147,6 +152,11 @@ class HomePage(QWidget):
         self._auto.toggled.connect(self._on_auto)
         self._interval = Segmented(_INTERVALS)
         self._interval.changed.connect(self._on_interval)
+        self._custom = QSpinBox()
+        self._custom.setRange(1, 7 * 24 * 60)  # a week
+        self._custom.setSuffix(" " + _("min"))
+        self._custom.valueChanged.connect(self._on_custom_interval)
+        self._custom.hide()
         text = QWidget()
         row = QHBoxLayout(text)
         row.setContentsMargins(0, 0, 0, 0)
@@ -159,8 +169,14 @@ class HomePage(QWidget):
             ),
             1,
         )
+        pickers = QWidget()
+        pickers_row = QHBoxLayout(pickers)
+        pickers_row.setContentsMargins(0, 0, 0, 0)
+        pickers_row.setSpacing(8)
+        pickers_row.addWidget(self._interval)
+        pickers_row.addWidget(self._custom)
         card = Card()
-        card.add_row(text, self._interval)
+        card.add_row(text, pickers)
         return card
 
     def _desktop_card(self) -> QWidget:
@@ -299,8 +315,17 @@ class HomePage(QWidget):
         self._auto.blockSignals(True)
         self._auto.setChecked(on)
         self._auto.blockSignals(False)
-        self._interval.set_value(settings.interval_seconds // 60)
+        minutes = settings.interval_seconds // 60
+        custom = self._custom_mode or minutes not in _PRESET_MINUTES
+        self._interval.set_value("custom" if custom else minutes)
         self._interval.setEnabled(on)
+        self._custom.setEnabled(on)
+        self._custom.setVisible(custom)
+        if custom and not self._custom.hasFocus():
+            # Don't fight the user while they type a value.
+            self._custom.blockSignals(True)
+            self._custom.setValue(min(max(minutes, 1), self._custom.maximum()))
+            self._custom.blockSignals(False)
 
         feed = settings.feed(settings.wallpaper_feed)
         every = _("Every {interval}").format(
@@ -400,10 +425,28 @@ class HomePage(QWidget):
         else:
             self._run(lambda: scheduler.install(interval))
 
-    def _on_interval(self, minutes: int) -> None:
-        settings = self._settings().model_copy(
-            update={"interval_seconds": minutes * 60}
-        )
+    def _on_interval(self, value: object) -> None:
+        if value == "custom":
+            self._custom_mode = True
+            self._interval.set_value("custom")
+            minutes = self._settings().interval_seconds // 60
+            self._custom.blockSignals(True)
+            self._custom.setValue(min(max(minutes, 1), self._custom.maximum()))
+            self._custom.blockSignals(False)
+            self._custom.show()
+            self._custom.setFocus()
+            return
+        assert isinstance(value, int)  # the other keys are preset minutes
+        self._custom_mode = False
+        self._custom.hide()
+        self._apply_interval(value * 60)
+
+    def _on_custom_interval(self, minutes: int) -> None:
+        self._custom_mode = True
+        self._apply_interval(minutes * 60)
+
+    def _apply_interval(self, seconds: int) -> None:
+        settings = self._settings().model_copy(update={"interval_seconds": seconds})
         self._store(settings)
         if scheduler.is_installed():
             self._run(lambda: scheduler.set_interval(settings.interval_seconds))

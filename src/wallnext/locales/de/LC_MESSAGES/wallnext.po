@@ -622,5 +622,11 @@ msgstr "Seitenverhältnisse"
 msgid "Any, e.g. 16:9"
 msgstr "Beliebig, z. B. 16:9"
 
+msgid "Custom"
+msgstr "Benutzerdefiniert"
+
+msgid "min"
+msgstr "Min."
+
 msgid "All sources"
 msgstr "Alle Quellen"

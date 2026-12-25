@@ -621,5 +621,11 @@ msgstr "比例"
 msgid "Any, e.g. 16:9"
 msgstr "任意，例如 16:9"
 
+msgid "Custom"
+msgstr "自定义"
+
+msgid "min"
+msgstr "分钟"
+
 msgid "All sources"
 msgstr "所有来源"
