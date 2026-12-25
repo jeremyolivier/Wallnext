@@ -6,6 +6,7 @@ from typing import ClassVar
 from urllib.parse import quote, urlsplit
 
 from wallnext.exceptions import SourceError
+from wallnext.i18n import _
 from wallnext.sources import http
 from wallnext.sources.base import Wallpaper
 from wallnext.sources.nasa_images.client import (
@@ -35,7 +36,9 @@ class NasaImagesSource:
     def random_wallpaper(self) -> Wallpaper:
         first = self._requester.search(self._query)
         if not first.items:
-            raise SourceError(f"NASA Images: nothing matches “{self._query}”.")
+            raise SourceError(
+                _("NASA Images: nothing matches “{query}”.").format(query=self._query)
+            )
         pages = min(math.ceil(first.metadata.total_hits / PAGE_SIZE), MAX_PAGES)
         page = random.randint(1, pages)
         items = (
@@ -47,13 +50,16 @@ class NasaImagesSource:
             if wallpaper := self._wallpaper(item):
                 return wallpaper
         raise SourceError(
-            "NASA Images: no picture large enough found, try again or lower the "
-            "minimum resolution."
+            _(
+                "NASA Images: no picture large enough found, try again or lower the "
+                "minimum resolution."
+            )
         )
 
     def _wallpaper(self, item: Item) -> Wallpaper | None:
         assets = self._requester.assets(item.href)
         original = next((url for url in assets if "~orig." in url), None)
+        preview = next((url for url in assets if "~small." in url), "")
         metadata = next((url for url in assets if url.endswith("/metadata.json")), None)
         if not original or not metadata:
             return None
@@ -63,7 +69,9 @@ class NasaImagesSource:
         suffix = PurePosixPath(urlsplit(original).path).suffix
         # The id ends up in a file name: escape anything a path cannot hold.
         nasa_id = quote(item.data[0].nasa_id, safe="")
-        return Wallpaper(url=original, filename=f"nasa-{nasa_id}{suffix}")
+        return Wallpaper(
+            url=original, filename=f"nasa-{nasa_id}{suffix}", preview=preview
+        )
 
     @staticmethod
     def page_url(wallpaper: Path) -> str | None:

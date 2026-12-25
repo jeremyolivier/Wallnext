@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-DATA_LABEL = "~/.local/share/wallnext and ~/.config/wallnext"
+DATA_LABEL = "~/.local/share/wallnext · ~/.config/wallnext"
 
 
 def xdg(variable: str, default: str) -> Path:

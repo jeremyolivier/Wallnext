@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 from wallnext.system.linux import desktop, paths
 from wallnext.system.linux.run import run
 
@@ -23,7 +24,7 @@ def supported() -> bool:
 def set_picture(picture: Path) -> None:
     tool = _kwriteconfig()
     if "kde" not in desktop.names() or tool is None:
-        raise WallnextError("Setting the lock screen picture needs KDE Plasma.")
+        raise WallnextError(_("Setting the lock screen picture needs KDE Plasma."))
     # Plasma reads the file at each lock: keep a copy of our own, as the
     # wallpaper it comes from is deleted at the next change.
     folder = paths.data_dir() / "lockscreen"
@@ -32,7 +33,9 @@ def set_picture(picture: Path) -> None:
     try:
         shutil.copy2(picture, copy)
     except OSError as e:
-        raise WallnextError(f"Could not set the lock screen picture: {e}") from e
+        raise WallnextError(
+            _("Could not set the lock screen picture: {error}").format(error=e)
+        ) from e
     greeter = [tool, "--file", "kscreenlockerrc", "--group", "Greeter"]
     run(*greeter, "--key", "WallpaperPlugin", "org.kde.image")
     group = ["--group", "Wallpaper", "--group", "org.kde.image", "--group", "General"]

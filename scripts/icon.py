@@ -3,7 +3,7 @@
     uv run python scripts/icon.py    # or: just icon
 
 Writes assets/wallnext.ico (every size Windows asks for, as PNG entries, which
-Windows Vista and later read) and assets/wallnext.png.
+Windows Vista and later read).
 """
 
 import struct
@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parents[1]
 LOGO = ROOT / "src" / "wallnext" / "gui" / "icons" / "wallnext.svg"
 ASSETS = ROOT / "assets"
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
-README_SIZE = 256
 
 
 def render(renderer: QSvgRenderer, size: int) -> QImage:
@@ -59,8 +58,7 @@ def main() -> None:
     ASSETS.mkdir(exist_ok=True)
     pngs = [png_bytes(render(renderer, size)) for size in ICO_SIZES]
     (ASSETS / "wallnext.ico").write_bytes(ico(pngs, ICO_SIZES))
-    render(renderer, README_SIZE).save(str(ASSETS / "wallnext.png"))
-    print(f"Wrote {ASSETS / 'wallnext.ico'} and {ASSETS / 'wallnext.png'}")
+    print(f"Wrote {ASSETS / 'wallnext.ico'}")
 
 
 if __name__ == "__main__":

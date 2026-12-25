@@ -34,4 +34,4 @@ while [ -n "$progress" ]; do
 done
 
 left=$(missing | tr '\n' ' ')
-[ -z "$left" ] || echo "Warning: this system lacks libraries Wallnext needs: $left"
+[ -z "$left" ] || echo "Warning: this system lacks libraries WallNext needs: $left"

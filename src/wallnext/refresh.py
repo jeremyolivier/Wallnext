@@ -5,8 +5,7 @@ from pathlib import Path
 from wallnext import config, history, sources
 from wallnext.download import download
 from wallnext.exceptions import WallnextError
-from wallnext.screensaver import cache as screensaver_cache
-from wallnext.system import lockscreen, screensaver, wallpaper
+from wallnext.system import lockscreen, wallpaper
 
 logger = logging.getLogger("wallnext")
 
@@ -33,24 +32,35 @@ def _remove_others(download_dir: Path, current: Path) -> None:
             old.unlink(missing_ok=True)
 
 
+def _new_lock_screen(settings: config.Settings, dest_dir: Path) -> None:
+    """Set a picture from the lock screen's own feed."""
+    picked = sources.create(settings.lockscreen_sources()).random_wallpaper()
+    folder = dest_dir / "lockscreen"
+    folder.mkdir(parents=True, exist_ok=True)
+    dest = download(picked.url, folder / picked.filename)
+    lockscreen.set_picture(dest)
+    _remove_others(folder, dest)
+
+
 def refresh(settings: config.Settings, dest_dir: Path) -> Path:
     """Download a wallpaper matching `settings`, apply it, and record it."""
-    source = sources.create(settings)
+    source = sources.create(settings.wallpaper_sources())
     picked = source.random_wallpaper()
     # Keep the image on disk: the desktop reads this path again at every logon,
     # so deleting it (as a temp file) leaves a black desktop after reboot.
     dest = download(picked.url, dest_dir / picked.filename)
     wallpaper.set_wallpaper(dest)
     _remove_others(dest_dir, dest)
-    if settings.lock_screen:
-        try:
+    try:  # the wallpaper itself is set
+        if settings.lock_screen_mode == "same":
             lockscreen.set_picture(dest)
-        except WallnextError as e:  # the wallpaper itself is set
-            logger.warning("%s", e)
-    if screensaver.is_enabled():
-        try:
-            screensaver_cache.add(dest)
-        except OSError as e:  # the wallpaper is set: a cache miss is not fatal
-            logger.warning("Screensaver cache: %s", e)
-    history.record(source.name, source.page_url(dest) or picked.url)
+        elif settings.lock_screen_mode == "feed":
+            _new_lock_screen(settings, dest_dir)
+    except WallnextError as e:
+        logger.warning("Lock screen: %s", e)
+    history.record(
+        source.name,
+        source.page_url(dest) or picked.url,
+        picked.preview or picked.url,
+    )
     return dest

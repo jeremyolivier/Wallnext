@@ -1,0 +1,9 @@
+{
+  "context_servers": {
+    "logoloom": {
+      "command": "npx",
+      "args": ["-y", "@mcpware/logoloom"],
+      "env": {}
+    }
+  }
+}

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 
 # Set by Qt for our own process: they would break the desktop's Qt tools.
 _QT_PATHS = (
@@ -37,10 +38,18 @@ def run(*command: str) -> str:
             env=_environment(),
         )
     except FileNotFoundError as e:
-        raise WallnextError(f"{command[0]} is not installed.") from e
+        raise WallnextError(
+            _("{program} is not installed.").format(program=command[0])
+        ) from e
     except subprocess.TimeoutExpired as e:
-        raise WallnextError(f"{command[0]} did not answer.") from e
+        raise WallnextError(
+            _("{program} did not answer.").format(program=command[0])
+        ) from e
     if result.returncode:
         detail = (result.stderr or result.stdout).strip()
-        raise WallnextError(f"{command[0]} failed: {detail or result.returncode}")
+        raise WallnextError(
+            _("{program} failed: {error}").format(
+                program=command[0], error=detail or result.returncode
+            )
+        )
     return result.stdout

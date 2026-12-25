@@ -8,10 +8,6 @@ $ErrorActionPreference = 'Stop'
 if ($env:CI -ne 'true') { throw 'Only meant for a throwaway CI machine.' }
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
-Add-Type -Namespace Wallnext -Name Mouse -MemberDefinition @'
-[DllImport("user32.dll")]
-public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, System.UIntPtr extra);
-'@
 
 $shots = (New-Item -ItemType Directory -Force (Join-Path $env:RUNNER_TEMP 'screenshots')).FullName
 $data = Join-Path $env:APPDATA 'wallnext'
@@ -95,22 +91,12 @@ function Wait-Window($process) {
     }
 }
 
-function Find-Visible($window, [System.Windows.Automation.ControlType]$type, [string]$name) {
+# Also what the VM's small screen cuts off: patterns work without a click.
+function Find-Element($window, [System.Windows.Automation.ControlType]$type, [string]$name) {
     $ofType = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty, $type)
     $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $ofType) |
-        Where-Object { -not $_.Current.IsOffscreen -and (-not $name -or $_.Current.Name -eq $name) }
-}
-
-# A real click: selecting a list entry through UI Automation does not open it.
-function Invoke-Click($window, $element) {
-    $window.SetFocus()
-    $box = $element.Current.BoundingRectangle
-    [System.Windows.Forms.Cursor]::Position = [System.Drawing.Point]::new(
-        [int]($box.X + $box.Width / 2), [int]($box.Y + $box.Height / 2))
-    Start-Sleep -Milliseconds 500
-    [Wallnext.Mouse]::mouse_event(2, 0, 0, 0, [System.UIntPtr]::Zero)  # left down
-    [Wallnext.Mouse]::mouse_event(4, 0, 0, 0, [System.UIntPtr]::Zero)  # left up
+        Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1
 }
 
 function Close-App($process) {
@@ -188,12 +174,8 @@ $app = Start-App $exe
 $window = Wait-Window $app
 Start-Sleep -Seconds 5
 Save-Screenshot '2-window'
-$page = Wait-Until 'the Wallpaper page entry' {
-    Find-Visible $window ([System.Windows.Automation.ControlType]::ListItem) 'Wallpaper'
-}
-Invoke-Click $window $page
 $next = Wait-Until 'the Next wallpaper button' {
-    Find-Visible $window ([System.Windows.Automation.ControlType]::Button) 'Next wallpaper'
+    Find-Element $window ([System.Windows.Automation.ControlType]::Button) 'Next wallpaper'
 }
 $before = Get-Changes
 $next.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -250,9 +232,8 @@ Wait-TaskIdle
 function Switch-Screensaver {
     $process = Start-App $scr '/c'
     $window = Wait-Window $process
-    $box = Wait-Until 'the screensaver check box' {
-        $boxes = @(Find-Visible $window ([System.Windows.Automation.ControlType]::CheckBox))
-        if ($boxes.Count -eq 1) { $boxes[0] }
+    $box = Wait-Until 'the screensaver switch' {
+        Find-Element $window ([System.Windows.Automation.ControlType]::CheckBox) 'Screensaver'
     }
     $box.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     return $process
@@ -262,14 +243,15 @@ function Get-Screensaver { (Get-ItemProperty $desktopKey).'SCRNSAVE.EXE' }
 
 $settings = Switch-Screensaver
 $null = Wait-Until 'the screensaver to be registered' { (Get-Screensaver) -like '*wallnext.scr' }
-$null = Wait-Until 'screensaver pictures' {
-    @(Get-ChildItem (Join-Path $data 'screensaver') -ErrorAction SilentlyContinue).Count -ge 3
-} 240
 Save-Screenshot '4-screensaver-page'
 Close-App $settings
 
 $saver = Start-App $scr '/s'
-Start-Sleep -Seconds 20
+# It downloads its pictures while it runs.
+$null = Wait-Until 'screensaver pictures' {
+    @(Get-ChildItem (Join-Path $data 'screensaver') -ErrorAction SilentlyContinue).Count -ge 1
+} 120
+Start-Sleep -Seconds 10
 if ($saver.HasExited) { throw "The screensaver closed by itself, with $($saver.ExitCode)." }
 Save-Screenshot '5-screensaver'
 $saver.Kill($true)

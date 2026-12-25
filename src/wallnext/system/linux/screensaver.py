@@ -3,10 +3,9 @@
 from pathlib import Path
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 
 SUPPORTED = False
-
-_UNSUPPORTED = "The screensaver is only available on Windows."
 
 
 def scr_path() -> Path | None:
@@ -22,11 +21,11 @@ def timeout_minutes() -> int:
 
 
 def enable(timeout: int) -> None:
-    raise WallnextError(_UNSUPPORTED)
+    raise WallnextError(_("The screensaver is only available on Windows."))
 
 
 def set_timeout(minutes: int) -> None:
-    raise WallnextError(_UNSUPPORTED)
+    raise WallnextError(_("The screensaver is only available on Windows."))
 
 
 def disable() -> None:

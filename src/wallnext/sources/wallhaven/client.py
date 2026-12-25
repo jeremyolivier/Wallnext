@@ -55,6 +55,10 @@ class WallhavenRequester:
         resp = self._get(path, headers=self._key_header)
         return Collections.model_validate(resp.json()).data
 
+    def check_key(self) -> None:
+        """Raise SourceAPIError unless the API key is valid: /settings needs one."""
+        self._get("/settings", headers=self._key_header)
+
     def collection(
         self, username: str, collection_id: int, purity: str = "100", page: int = 1
     ) -> SearchResult:

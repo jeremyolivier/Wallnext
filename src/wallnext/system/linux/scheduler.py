@@ -18,6 +18,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 from wallnext.system.linux import paths
 from wallnext.system.linux.run import run
 from wallnext.system.schedule import State, Status
@@ -120,7 +121,9 @@ def _write(path: Path, text: str) -> None:
 
 def _require_installed() -> None:
     if not is_installed():
-        raise WallnextError("Schedule not installed — run `wallnext schedule install`.")
+        raise WallnextError(
+            _("Schedule not installed — run `wallnext schedule install`.")
+        )
 
 
 def _service_command() -> str:
@@ -213,7 +216,7 @@ def _moment(monotonic_microseconds: str) -> datetime | None:
     if not value:
         return None
     ago = time.clock_gettime(time.CLOCK_MONOTONIC) - value / 1_000_000
-    return datetime.now() - timedelta(seconds=ago)  # noqa: DTZ005
+    return datetime.now() - timedelta(seconds=ago)
 
 
 def _interval_seconds() -> int:

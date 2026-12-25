@@ -10,7 +10,7 @@ https://learn.microsoft.com/windows/win32/taskschd/task-scheduler-objects
 
 import math
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from enum import IntEnum
@@ -25,6 +25,7 @@ import win32con
 import win32timezone  # noqa: F401 — lazily imported by pywin32, listed for Nuitka
 
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 from wallnext.system.schedule import State, Status
 
 TASK_NAME = "wallnext"
@@ -55,21 +56,23 @@ _NOT_FOUND = -2147024894  # HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND)
 
 
 @contextmanager
-def _com_errors() -> Iterator[None]:
+def _com_errors() -> Generator[None]:
     """Turn COM failures into WallnextError with Windows' own message."""
     try:
         yield
     except pywintypes.com_error as e:
         # The meaningful HRESULT is in excepinfo; the outer one is a generic
         # "exception occurred".
-        hresult, _, excepinfo, _ = e.args
+        hresult, excepinfo = e.args[0], e.args[2]
         code = excepinfo[5] if excepinfo else hresult
         if code == _NOT_FOUND:
             raise WallnextError(
-                "Schedule not installed — run `wallnext schedule install`."
+                _("Schedule not installed — run `wallnext schedule install`.")
             ) from e
         raise WallnextError(
-            f"Task Scheduler: {win32api.FormatMessage(code).strip()}"
+            _("Task Scheduler: {message}").format(
+                message=win32api.FormatMessage(code).strip()
+            )
         ) from e
 
 
@@ -161,7 +164,7 @@ def install(interval_seconds: int) -> Path:
 
         every_interval = task.Triggers.Create(_Trigger.TIME)
         # No offset on purpose: Task Scheduler reads it as local time.
-        every_interval.StartBoundary = datetime.now().isoformat(timespec="seconds")  # noqa: DTZ005
+        every_interval.StartBoundary = datetime.now().isoformat(timespec="seconds")
         every_interval.Repetition.Interval = _interval(interval_seconds)
         # Repetition.Duration left empty: repeat indefinitely.
 
@@ -192,7 +195,7 @@ def restart_countdown(interval_seconds: int) -> None:
     """Push the next scheduled refresh a full interval from now."""
     # A future start boundary: StartWhenAvailable sees no missed run.
     task = _get_task()
-    start = datetime.now() + timedelta(seconds=interval_seconds)  # noqa: DTZ005
+    start = datetime.now() + timedelta(seconds=interval_seconds)
     with _com_errors():
         definition = task.Definition
         for index in range(1, definition.Triggers.Count + 1):

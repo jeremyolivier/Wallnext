@@ -3,6 +3,7 @@ from pathlib import Path
 import httpx2
 
 from wallnext.exceptions import DownloadError
+from wallnext.i18n import _
 from wallnext.sources.http import USER_AGENT
 
 
@@ -21,9 +22,11 @@ def download(url: str, dest: Path) -> Path:
             with open(dest, "wb") as f:
                 f.writelines(resp.iter_bytes())
     except httpx2.HTTPStatusError as e:
-        raise DownloadError(f"HTTP {e.response.status_code} for {url}") from e
+        raise DownloadError(
+            _("HTTP {code} for {url}").format(code=e.response.status_code, url=url)
+        ) from e
     except httpx2.TimeoutException as e:
-        raise DownloadError("Download timed out.") from e
+        raise DownloadError(_("Download timed out.")) from e
     except httpx2.RequestError as e:
-        raise DownloadError(f"Network error: {e}") from e
+        raise DownloadError(_("Network error: {error}").format(error=e)) from e
     return dest

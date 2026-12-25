@@ -7,10 +7,15 @@ import typer
 from rich.table import Table
 
 from wallnext import config as cfg
+from wallnext import i18n, sources
 from wallnext.console import console, err_console
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 from wallnext.refresh import logger, refresh, setup_file_logging
 from wallnext.system import scheduler
+
+# Before the command definitions: their help strings translate at import time.
+i18n.init(cfg.load().language)
 
 app = typer.Typer(pretty_exceptions_enable=False)
 
@@ -19,7 +24,7 @@ DirOption = Annotated[
     typer.Option(
         "--dir",
         "-d",
-        help="Directory where wallpapers are saved. [default: from config]",
+        help=_("Directory where wallpapers are saved. [default: from config]"),
     ),
 ]
 
@@ -34,11 +39,11 @@ def default(ctx: typer.Context):
 
 
 def _fail(e: WallnextError) -> typer.Exit:
-    err_console.print(f"[bold red]Error:[/bold red] {e}")
+    err_console.print(f"[bold red]{_('Error:')}[/bold red] {e}")
     return typer.Exit(1)
 
 
-@app.command(help="Set a random wallpaper as desktop background.")
+@app.command(help=_("Set a random wallpaper as desktop background."))
 def set_random(dir: DirOption = None):
     # Also the scheduled task's entry point: it has no console, so the outcome
     # is recorded in the log file.
@@ -50,49 +55,53 @@ def set_random(dir: DirOption = None):
         logger.warning("Refresh failed: %s", e)
         raise _fail(e)
     logger.info("Wallpaper set: %s", dest.name)
-    console.print(f"[green]✓[/green] Wallpaper set: [cyan]{dest}[/cyan]")
+    console.print(f"[green]✓[/green] {_('Wallpaper set:')} [cyan]{dest}[/cyan]")
+    if origin := sources.identify(dest):
+        console.print(f"{_('Page:')} [cyan]{origin[1]}[/cyan]")
 
 
 schedule_app = typer.Typer(
-    help="Refresh the wallpaper automatically, in the background."
+    help=_("Refresh the wallpaper automatically, in the background.")
 )
 app.add_typer(schedule_app, name="schedule")
 
 
-@schedule_app.command(help="Refresh at logon and every configured interval.")
+@schedule_app.command(help=_("Refresh at logon and every configured interval."))
 def install():
     try:
         exe = scheduler.install(cfg.load().interval_seconds)
     except WallnextError as e:
         raise _fail(e)
-    console.print(f"[green]✓[/green] Schedule installed ([cyan]{exe}[/cyan]).")
+    console.print(f"[green]✓[/green] {_('Schedule installed')} ([cyan]{exe}[/cyan]).")
 
 
-@schedule_app.command(help="Remove the scheduled task.")
+@schedule_app.command(help=_("Remove the scheduled task."))
 def uninstall():
     try:
         scheduler.uninstall()
     except WallnextError as e:
         raise _fail(e)
-    console.print("[green]✓[/green] Schedule removed.")
+    console.print(f"[green]✓[/green] {_('Schedule removed.')}")
 
 
-@schedule_app.command(help="Resume scheduled refreshes and change the wallpaper now.")
+@schedule_app.command(
+    help=_("Resume scheduled refreshes and change the wallpaper now.")
+)
 def start():
     try:
         scheduler.start()
     except WallnextError as e:
         raise _fail(e)
-    console.print("[green]✓[/green] Refreshes resumed.")
+    console.print(f"[green]✓[/green] {_('Refreshes resumed.')}")
 
 
-@schedule_app.command(help="Pause scheduled refreshes.")
+@schedule_app.command(help=_("Pause scheduled refreshes."))
 def stop():
     try:
         scheduler.stop()
     except WallnextError as e:
         raise _fail(e)
-    console.print("[green]✓[/green] Refreshes paused.")
+    console.print(f"[green]✓[/green] {_('Refreshes paused.')}")
 
 
 if sys.platform != "win32":
@@ -106,11 +115,12 @@ if sys.platform != "win32":
             raise _fail(e)
 
 
-@schedule_app.command(help="Show the scheduled task status.")
+@schedule_app.command(help=_("Show the scheduled task status."))
 def status():
     if not scheduler.is_installed():
         console.print(
-            "Schedule not installed — run [cyan]wallnext schedule install[/cyan]."
+            _("Schedule not installed — run")
+            + " [cyan]wallnext schedule install[/cyan]."
         )
         return
     try:
@@ -124,16 +134,19 @@ def status():
     if s.last_result is None:
         result = "—"
     elif s.last_result == 0:
-        result = "[green]success[/green]"
+        result = f"[green]{_('success')}[/green]"
     else:
-        result = f"[red]failed (code {s.last_result:#x})[/red] — see {cfg.log_path()}"
+        result = (
+            f"[red]{_('failed (code {code})').format(code=hex(s.last_result))}[/red]"
+            f" — {_('see')} {cfg.log_path()}"
+        )
 
     table = Table.grid(padding=(0, 2))
-    table.add_row("State", s.state.name.lower())
-    table.add_row("Command", s.command)
-    table.add_row("Last run", when(s.last_run))
-    table.add_row("Last result", result)
-    table.add_row("Next run", when(s.next_run))
+    table.add_row(_("State"), s.state.name.lower())
+    table.add_row(_("Command"), s.command)
+    table.add_row(_("Last run"), when(s.last_run))
+    table.add_row(_("Last result"), result)
+    table.add_row(_("Next run"), when(s.next_run))
     console.print(table)
 
 
@@ -150,7 +163,7 @@ def main():
     elif mode == "/c":
         from wallnext import gui
 
-        gui.run(page="Screensaver")
+        gui.run(page=_("Home"))
     elif sys.platform == "win32":
         app()
     else:

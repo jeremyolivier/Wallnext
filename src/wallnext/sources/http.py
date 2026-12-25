@@ -6,6 +6,7 @@ from typing import Any
 import httpx2
 
 from wallnext.exceptions import SourceAPIError, SourceNetworkError
+from wallnext.i18n import _
 
 # Some APIs (Wikimedia) reject generic user agents such as httpx2's default.
 USER_AGENT = "wallnext/0.1 (+https://github.com/jeremyolivier/wallnext)"
@@ -25,9 +26,13 @@ def get(client: httpx2.Client, source: str, url: str, **kwargs: Any) -> httpx2.R
     except httpx2.HTTPStatusError as e:
         raise SourceAPIError(source, e.response.status_code, e.response.text) from e
     except httpx2.TimeoutException as e:
-        raise SourceNetworkError(f"{source}: request timed out.") from e
+        raise SourceNetworkError(
+            _("{source}: request timed out.").format(source=source)
+        ) from e
     except httpx2.RequestError as e:
-        raise SourceNetworkError(f"{source}: network error: {e}") from e
+        raise SourceNetworkError(
+            _("{source}: network error: {error}").format(source=source, error=e)
+        ) from e
     return resp
 
 

@@ -6,6 +6,7 @@ from typing import ClassVar
 from urllib.parse import urlsplit
 
 from wallnext.exceptions import SourceError
+from wallnext.i18n import _
 from wallnext.sources import http
 from wallnext.sources.base import Wallpaper
 from wallnext.sources.wikimedia.client import WikimediaRequester
@@ -32,8 +33,8 @@ class WikimediaSource:
         )
 
     def random_wallpaper(self) -> Wallpaper:
-        span = (date.today() - _FIRST_DAY).days  # noqa: DTZ011 — a local calendar day
-        for _ in range(_ATTEMPTS):
+        span = (date.today() - _FIRST_DAY).days
+        for _attempt in range(_ATTEMPTS):
             day = _FIRST_DAY + timedelta(days=random.randint(0, span))
             for page in self._requester.picture_of_the_day(day):
                 info = next((i for i in page.imageinfo if self._fits(i)), None)
@@ -44,8 +45,10 @@ class WikimediaSource:
                         url=url, filename=f"wikimedia-{page.pageid}{suffix}"
                     )
         raise SourceError(
-            "Wikimedia Commons: no picture large enough found, try again or lower "
-            "the minimum resolution."
+            _(
+                "Wikimedia Commons: no picture large enough found, try again or lower "
+                "the minimum resolution."
+            )
         )
 
     @staticmethod

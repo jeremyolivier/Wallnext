@@ -126,6 +126,15 @@ def generate() -> str:
             )
         )
 
+    sections.append(
+        _section(
+            "Fluent UI System Icons — MIT",
+            "The window's icons on Linux: a few glyphs of this font, from "
+            "https://github.com/microsoft/fluentui-system-icons.",
+            [(_LICENSES / "fluentui-system-icons.txt").read_text("utf-8").strip()],
+        )
+    )
+
     header = (
         "Wallnext includes the following third-party software, each under its "
         "own license.\n"

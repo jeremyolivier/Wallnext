@@ -24,19 +24,30 @@ version_info := "--product-name=Wallnext --file-description=Wallnext --product-v
 default:
     @just --list
 
+# Extract translatable strings and compile the catalogs (fr, es, de, zh)
+i18n:
+    uv run pybabel extract -k _ -k n:1,2 -o src/wallnext/locales/wallnext.pot src/wallnext
+    uv run pybabel compile -D wallnext -d src/wallnext/locales
+
+# Compile the catalogs so builds ship fresh .mo files
+_i18n-compile:
+    uv run pybabel compile -D wallnext -d src/wallnext/locales
+
 # wallnext.scr is the screensaver: Windows runs .scr files, so the same exe, renamed.
 
 # Compile wallnext into a standalone .exe (and .scr) with Nuitka, with its licenses
 [windows]
-build:
+build: _i18n-compile
     uv run nuitka {{ nuitka_flags }} {{ version_info }} src/wallnext/main.py
+    # winrt's projection tables are data files Nuitka does not pick up: copy them.
+    $winrt = uv run python -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('winrt').submodule_search_locations[0]))"; Get-ChildItem $winrt -Recurse -Filter '_table.pywinrt' | ForEach-Object { $target = Join-Path 'build/main.dist/winrt' $_.FullName.Substring($winrt.Length + 1); New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null; Copy-Item $_.FullName $target }
     Copy-Item LICENSE build/main.dist/LICENSE.txt
     Copy-Item build/main.dist/wallnext.exe build/main.dist/wallnext.scr
     uv run python -m wallnext.notices build/main.dist/THIRD-PARTY-NOTICES.txt
 
 # Compile wallnext into a standalone program with Nuitka, with its licenses
 [linux]
-build:
+build: _i18n-compile
     uv run nuitka {{ linux_flags }} src/wallnext/main.py
     cp LICENSE build/main.dist/LICENSE.txt
     uv run python -m wallnext.notices build/main.dist/THIRD-PARTY-NOTICES.txt
@@ -122,7 +133,7 @@ rc kind="next":
     git commit -m "🔖 Release candidate v$(uv version --short --color never)"
     git tag -a "v$(uv version --short --color never)" -m "Release candidate v$(uv version --short --color never)"
 
-# Render the app icon (assets/wallnext.ico, .png) from src/wallnext/gui/icons/wallnext.svg
+# Render the app icon from src/wallnext/gui/icons/wallnext.svg
 icon:
     uv run python scripts/icon.py
 

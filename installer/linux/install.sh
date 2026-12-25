@@ -59,14 +59,14 @@ install_wallnext() {
     if [ -n "${WALLNEXT_ARCHIVE:-}" ]; then
         cp "$WALLNEXT_ARCHIVE" "$work/$ARCHIVE"
     else
-        echo "Downloading Wallnext…"
+        echo "Downloading WallNext…"
         fetch "$RELEASE/$ARCHIVE" "$work/$ARCHIVE"
         fetch "$RELEASE/$ARCHIVE.sha256" "$work/$ARCHIVE.sha256"
         (cd "$work" && sha256sum -c --quiet "$ARCHIVE.sha256") ||
             fail "The download is damaged: try again."
     fi
     tar -xzf "$work/$ARCHIVE" -C "$work"
-    [ -x "$work/wallnext/wallnext.bin" ] || fail "The archive holds no Wallnext."
+    [ -x "$work/wallnext/wallnext.bin" ] || fail "The archive holds no WallNext."
 
     # Copy next to the destination first, then swap: an update never leaves a
     # half-installed app.
@@ -83,7 +83,7 @@ install_wallnext() {
     refresh_menu
 
     echo
-    echo "Wallnext is installed. Open it from your applications menu, or run: $bin"
+    echo "WallNext is installed. Open it from your applications menu, or run: $bin"
     case ":$PATH:" in
         *":${bin%/*}:"*) ;;
         *) echo "(Log out and back in to run it by name: ${bin%/*} is not in PATH yet.)" ;;
@@ -98,7 +98,7 @@ uninstall_wallnext() {
     rm -rf "$lib"
     rm -f "$bin" "$desktop" "$icon"
     refresh_menu
-    echo "Wallnext is removed. Your settings stay in ~/.config/wallnext and $data/wallnext."
+    echo "WallNext is removed. Your settings stay in ~/.config/wallnext and $data/wallnext."
 }
 
 main "$@"

@@ -93,12 +93,12 @@ shows_current 2-next-wallpaper
 # The window opens on this desktop.
 "$wallnext" >"$shots/window.log" 2>&1 &
 window=$!
-xdotool search --sync --onlyvisible --name Wallnext >/dev/null &
+xdotool search --sync --onlyvisible --name WallNext >/dev/null &
 search=$!
 for _ in $(seq 30); do kill -0 "$search" 2>/dev/null || break; sleep 1; done
 if kill -0 "$search" 2>/dev/null; then
     kill "$search"
-    echo "::error title=No Wallnext window::$(tail -n 5 "$shots/window.log" | tr '\n' ' ')"
+    echo "::error title=No WallNext window::$(tail -n 5 "$shots/window.log" | tr '\n' ' ')"
     false
 fi
 sleep 5

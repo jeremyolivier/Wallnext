@@ -1,8 +1,15 @@
 import random
 from pathlib import Path
 
-from wallnext.config import Settings
+from wallnext.config import (
+    ApodSettings,
+    FeedSource,
+    NasaImagesSettings,
+    WallhavenSettings,
+    WikimediaSettings,
+)
 from wallnext.exceptions import WallnextError
+from wallnext.i18n import _
 from wallnext.sources.apod.source import ApodSource
 from wallnext.sources.base import Wallpaper, WallpaperSource
 from wallnext.sources.bing.source import BingSource
@@ -15,7 +22,7 @@ from wallnext.system import credentials
 
 __all__ = ["SOURCES", "Wallpaper", "WallpaperSource", "create", "identify"]
 
-# Keyed like the [sources.<key>] tables of config.toml.
+# Keyed like config.SOURCE_TYPES.
 SOURCES: dict[str, type[WallpaperSource]] = {
     "wallhaven": WallhavenSource,
     "apod": ApodSource,
@@ -26,37 +33,41 @@ SOURCES: dict[str, type[WallpaperSource]] = {
 }
 
 
-def _build(key: str, settings: Settings) -> WallpaperSource:
-    match key:
+def _build(source: FeedSource) -> WallpaperSource:
+    settings = source.settings()
+    match source.source_type:
         case "wallhaven":
-            wallhaven = settings.sources.wallhaven
-            if wallhaven.mode == "collection" and wallhaven.collection_id is not None:
+            assert isinstance(settings, WallhavenSettings)
+            if settings.mode == "collection" and settings.collection_id is not None:
                 return WallhavenSource(
                     WallhavenRequester(credentials.get("wallhaven")),
-                    collection=(wallhaven.username, wallhaven.collection_id),
-                    purity=wallhaven.purity,
+                    collection=(settings.username, settings.collection_id),
+                    purity=settings.purity,
                 )
-            return WallhavenSource(**wallhaven.search_params())
+            return WallhavenSource(**settings.search_params())
         case "apod":
-            return ApodSource(atleast=settings.sources.apod.atleast)
+            assert isinstance(settings, ApodSettings)
+            return ApodSource(atleast=settings.atleast)
         case "nasa_images":
-            nasa = settings.sources.nasa_images
-            return NasaImagesSource(query=nasa.query, atleast=nasa.atleast)
+            assert isinstance(settings, NasaImagesSettings)
+            return NasaImagesSource(query=settings.query, atleast=settings.atleast)
         case "wikimedia":
-            return WikimediaSource(atleast=settings.sources.wikimedia.atleast)
+            assert isinstance(settings, WikimediaSettings)
+            return WikimediaSource(atleast=settings.atleast)
         case "bing":
             return BingSource()
         case "spotlight":
             return SpotlightSource()
-    raise ValueError(f"Unknown source: {key}")
+    raise ValueError(f"Unknown source: {source.source_type}")
 
 
-def create(settings: Settings) -> WallpaperSource:
-    """One of the enabled sources, picked at random."""
-    enabled = [key for key in SOURCES if settings.source(key).enabled]
-    if not enabled:
-        raise WallnextError("No source enabled — enable one in the settings window.")
-    return _build(random.choice(enabled), settings)
+def create(sources: list[FeedSource]) -> WallpaperSource:
+    """One of a feed's sources, picked at random."""
+    if not sources:
+        raise WallnextError(
+            _("This feed has no source — add one in the settings window.")
+        )
+    return _build(random.choice(sources))
 
 
 def identify(wallpaper: Path) -> tuple[type[WallpaperSource], str] | None:

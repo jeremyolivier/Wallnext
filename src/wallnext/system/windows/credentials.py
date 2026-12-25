@@ -7,8 +7,6 @@ Control Panel > Credential Manager > Windows Credentials.
 import pywintypes
 import win32cred
 
-STORE = "Windows Credential Manager"
-
 _ERROR_NOT_FOUND = 1168
 
 

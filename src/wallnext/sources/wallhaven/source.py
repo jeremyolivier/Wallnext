@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 from wallnext.exceptions import SourceError
+from wallnext.i18n import _
 from wallnext.sources.base import Wallpaper
 from wallnext.sources.wallhaven.client import WallhavenRequester
 from wallnext.sources.wallhaven.models import SearchResult
@@ -38,10 +39,14 @@ class WallhavenSource:
     def random_wallpaper(self) -> Wallpaper:
         result = self._collection_page() if self._collection else self._search_page()
         if not result.data:
-            raise SourceError("Wallhaven: no wallpaper matches these settings.")
-        url = random.choice(result.data).path
+            raise SourceError(_("Wallhaven: no wallpaper matches these settings."))
+        pick = random.choice(result.data)
         # Keep Wallhaven's file name, wallhaven-<id>.<ext>: page_url relies on it.
-        return Wallpaper(url=url, filename=url.rsplit("/", 1)[-1])
+        return Wallpaper(
+            url=pick.path,
+            filename=pick.path.rsplit("/", 1)[-1],
+            preview=pick.thumbs.small,
+        )
 
     def _search_page(self) -> SearchResult:
         """A random page of the search, not always the first 24 results."""

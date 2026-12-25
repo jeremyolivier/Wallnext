@@ -4,6 +4,7 @@ from typing import ClassVar
 from urllib.parse import urlsplit
 
 from wallnext.exceptions import SourceError
+from wallnext.i18n import _
 from wallnext.sources.base import Wallpaper
 from wallnext.sources.spotlight.client import SpotlightRequester
 
@@ -19,7 +20,7 @@ class SpotlightSource:
     def random_wallpaper(self) -> Wallpaper:
         ads = self._requester.selection()
         if not ads:
-            raise SourceError("Windows Spotlight returned no picture.")
+            raise SourceError(_("Windows Spotlight returned no picture."))
         url = random.choice(ads).landscapeImage.asset
         return Wallpaper(
             url=url, filename=f"spotlight-{PurePosixPath(urlsplit(url).path).name}"

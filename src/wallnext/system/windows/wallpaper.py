@@ -6,6 +6,7 @@ import win32con
 import win32gui
 
 from wallnext.exceptions import WallpaperSetError
+from wallnext.i18n import _
 
 SPI_SETDESKWALLPAPER: Final[int] = 0x0014
 SPIF_UPDATEINIFILE: Final[int] = 0x01
@@ -29,7 +30,9 @@ def set_wallpaper(path: Path) -> None:
         SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
     )
     if not ok:
-        raise WallpaperSetError(f"SystemParametersInfoW failed for {path}")
+        raise WallpaperSetError(
+            _("SystemParametersInfoW failed for {path}").format(path=path)
+        )
 
 
 def current_wallpaper() -> Path | None:

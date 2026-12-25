@@ -4,15 +4,14 @@ Through the Secret Service API, offered by GNOME Keyring and KWallet. Each one
 is an item labelled "wallnext/<name>".
 """
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import closing, contextmanager
 
 import secretstorage
 from secretstorage.exceptions import SecretStorageException
 
 from wallnext.exceptions import WallnextError
-
-STORE = "system keyring"
+from wallnext.i18n import _
 
 
 def _attributes(name: str) -> dict[str, str]:
@@ -20,17 +19,19 @@ def _attributes(name: str) -> dict[str, str]:
 
 
 @contextmanager
-def _keyring() -> Iterator[secretstorage.Collection]:
+def _keyring() -> Generator[secretstorage.Collection]:
     """The default keyring, unlocked."""
     try:
         with closing(secretstorage.dbus_init()) as connection:
             collection = secretstorage.get_default_collection(connection)
             if collection.is_locked() and collection.unlock():
                 # unlock() returns True when the user dismissed the prompt.
-                raise WallnextError("The system keyring is locked.")
+                raise WallnextError(_("The system keyring is locked."))
             yield collection
     except (SecretStorageException, OSError) as e:
-        raise WallnextError(f"The system keyring is not available: {e}") from e
+        raise WallnextError(
+            _("The system keyring is not available: {error}").format(error=e)
+        ) from e
 
 
 def get(name: str) -> str:

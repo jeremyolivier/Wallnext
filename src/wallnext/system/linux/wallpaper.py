@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from wallnext.exceptions import WallnextError, WallpaperSetError
+from wallnext.i18n import _
 from wallnext.system.linux import desktop, paths
 from wallnext.system.linux.run import run
 
@@ -111,7 +112,7 @@ class _Xfce(_Backend):
         # A fresh XFCE has no setting until a picture is picked: create them.
         monitors = _monitors()
         if not monitors:
-            raise WallpaperSetError("xrandr reports no monitor.")
+            raise WallpaperSetError(_("xrandr reports no monitor."))
         for monitor in monitors:
             name = f"/backdrop/screen0/monitor{monitor}/workspace0/last-image"
             self._write(name, str(picture), "--create", "--type", "string")
@@ -162,8 +163,10 @@ def _backend() -> _Backend:
         return _Command("feh", "--bg-fill", "{}")
     current = os.environ.get("XDG_CURRENT_DESKTOP") or "unknown"
     raise WallpaperSetError(
-        f"Unsupported desktop ({current}). Supported: {SUPPORTED}, and any X11 "
-        "window manager with feh installed."
+        _(
+            "Unsupported desktop ({desktop}). Supported: {supported}, and any X11 "
+            "window manager with feh installed."
+        ).format(desktop=current, supported=SUPPORTED)
     )
 
 

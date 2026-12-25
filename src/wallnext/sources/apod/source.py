@@ -5,6 +5,7 @@ from typing import ClassVar
 from urllib.parse import parse_qs, urlsplit
 
 from wallnext.exceptions import SourceError
+from wallnext.i18n import _
 from wallnext.sources import http
 from wallnext.sources.apod.client import ApodRequester
 from wallnext.sources.apod.models import Entry
@@ -57,7 +58,7 @@ class ApodSource:
     def random_wallpaper(self) -> Wallpaper:
         # The API has no random order: pick a random page of the archive.
         total_pages = self._requester.entries(per_page=_PER_PAGE).total_pages
-        for _ in range(_ATTEMPTS):
+        for _attempt in range(_ATTEMPTS):
             page = self._requester.entries(
                 page=random.randint(1, total_pages), per_page=_PER_PAGE
             )
@@ -69,7 +70,9 @@ class ApodSource:
                 suffix = PurePosixPath(urlsplit(url).path).suffix
                 return Wallpaper(url=url, filename=f"apod-{entry.date}{suffix}")
         raise SourceError(
-            "No picture large enough found, try again or lower the minimum resolution."
+            _(
+                "No picture large enough found, try again or lower the minimum resolution."
+            )
         )
 
     @staticmethod
