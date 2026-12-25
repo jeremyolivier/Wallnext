@@ -1,6 +1,6 @@
-"""Licenses of the software bundled with Wallnext (third-party notices).
+"""The texts shipped next to the exe: licenses, third-party notices, changelog.
 
-Built from the installed packages' metadata. `just build` writes them next to
+The notices are built from the installed packages' metadata. `just build` writes them next to
 the exe as THIRD-PARTY-NOTICES.txt; from source, they are generated on the fly.
 
     python -m wallnext.notices <output file>
@@ -153,6 +153,13 @@ def license_text() -> str:
     """Wallnext's own license, shipped as LICENSE.txt next to the exe."""
     bundled = Path(sys.executable).with_name("LICENSE.txt")
     source = _LICENSES.parent / "LICENSE"
+    return (bundled if bundled.exists() else source).read_text("utf-8")
+
+
+def changelog() -> str:
+    """What each version changed, in Markdown."""
+    bundled = Path(sys.executable).with_name("CHANGELOG.md")
+    source = _LICENSES.parent / "CHANGELOG.md"
     return (bundled if bundled.exists() else source).read_text("utf-8")
 
 

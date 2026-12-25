@@ -42,6 +42,7 @@ build: _i18n-compile
     # winrt's projection tables are data files Nuitka does not pick up: copy them.
     $winrt = uv run python -c "import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec('winrt').submodule_search_locations[0]))"; Get-ChildItem $winrt -Recurse -Filter '_table.pywinrt' | ForEach-Object { $target = Join-Path 'build/main.dist/winrt' $_.FullName.Substring($winrt.Length + 1); New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null; Copy-Item $_.FullName $target }
     Copy-Item LICENSE build/main.dist/LICENSE.txt
+    Copy-Item CHANGELOG.md build/main.dist/CHANGELOG.md
     Copy-Item build/main.dist/wallnext.exe build/main.dist/wallnext.scr
     uv run python -m wallnext.notices build/main.dist/THIRD-PARTY-NOTICES.txt
 
@@ -50,6 +51,7 @@ build: _i18n-compile
 build: _i18n-compile
     uv run nuitka {{ linux_flags }} src/wallnext/main.py
     cp LICENSE build/main.dist/LICENSE.txt
+    cp CHANGELOG.md build/main.dist/
     uv run python -m wallnext.notices build/main.dist/THIRD-PARTY-NOTICES.txt
     uv run ./scripts/bundle-libs.sh build/main.dist
 
@@ -89,49 +91,15 @@ scoop-uninstall:
     -wallnext schedule uninstall
     scoop uninstall wallnext
 
-# The tag is annotated: `git push --follow-tags` leaves lightweight tags behind.
+# Release from main: changelog, version, commit and tag. The version follows the commits, unless given (major, minor, patch)
+[arg("kind", pattern="auto|major|minor|patch")]
+bump kind="auto":
+    uv run python scripts/release.py bump {{ kind }}
 
-# Bump to a final release (major, minor, patch, or stable to end a candidate), commit and tag it; then git push --follow-tags
-[arg("kind", pattern="major|minor|patch|stable")]
-[windows]
-bump kind:
-    if (git status --porcelain) { throw 'Commit or stash your changes first.' }
-    if ((git branch --show-current) -ne 'main') { throw 'Release from main.' }
-    uv version --bump {{ kind }}
-    git add pyproject.toml uv.lock
-    git commit -m "🔖 Release v$(uv version --short --color never)"
-    git tag -a "v$(uv version --short --color never)" -m "Release v$(uv version --short --color never)"
-
-# Bump to a final release (major, minor, patch, or stable to end a candidate), commit and tag it; then git push --follow-tags
-[arg("kind", pattern="major|minor|patch|stable")]
-[linux]
-bump kind:
-    test -z "$(git status --porcelain)" || { echo 'Commit or stash your changes first.'; exit 1; }
-    test "$(git branch --show-current)" = main || { echo 'Release from main.'; exit 1; }
-    uv version --bump {{ kind }}
-    git add pyproject.toml uv.lock
-    git commit -m "🔖 Release v$(uv version --short --color never)"
-    git tag -a "v$(uv version --short --color never)" -m "Release v$(uv version --short --color never)"
-
-# Commit and tag a release candidate on any branch (`just rc minor` starts one, `just rc` makes the next); then git push --follow-tags
-[arg("kind", pattern="next|major|minor|patch")]
-[windows]
-rc kind="next":
-    if (git status --porcelain) { throw 'Commit or stash your changes first.' }
-    uv version {{ if kind == "next" { "" } else { "--bump " + kind } }} --bump rc
-    git add pyproject.toml uv.lock
-    git commit -m "🔖 Release candidate v$(uv version --short --color never)"
-    git tag -a "v$(uv version --short --color never)" -m "Release candidate v$(uv version --short --color never)"
-
-# Commit and tag a release candidate on any branch (`just rc minor` starts one, `just rc` makes the next); then git push --follow-tags
-[arg("kind", pattern="next|major|minor|patch")]
-[linux]
-rc kind="next":
-    test -z "$(git status --porcelain)" || { echo 'Commit or stash your changes first.'; exit 1; }
-    uv version {{ if kind == "next" { "" } else { "--bump " + kind } }} --bump rc
-    git add pyproject.toml uv.lock
-    git commit -m "🔖 Release candidate v$(uv version --short --color never)"
-    git tag -a "v$(uv version --short --color never)" -m "Release candidate v$(uv version --short --color never)"
+# The same as a release candidate, from any branch: run it again for the next one
+[arg("kind", pattern="auto|major|minor|patch")]
+rc kind="auto":
+    uv run python scripts/release.py rc {{ kind }}
 
 # Render the app icon from src/wallnext/gui/icons/wallnext.svg
 icon:

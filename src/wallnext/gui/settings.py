@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
 )
@@ -60,13 +61,19 @@ def version() -> str:
 class _TextDialog(QDialog):
     """A long read-only text, such as a license."""
 
-    def __init__(self, title: str, text: str, parent: QWidget) -> None:
+    def __init__(
+        self, title: str, text: str, parent: QWidget, *, markdown: bool = False
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle(title)
         self.resize(720, 560)
-        view = QPlainTextEdit(text, readOnly=True)
+        if markdown:
+            view = QTextBrowser(openExternalLinks=True)
+            view.setMarkdown(text)
+        else:
+            view = QPlainTextEdit(text, readOnly=True)
+            view.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         view.setFrameShape(QFrame.Shape.NoFrame)
-        view.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
@@ -235,6 +242,18 @@ class SettingsPage(QWidget):
                 _("Licenses"), notices.license_text() + "\n\n" + notices.text(), self
             ).exec()
         )
+        changes = QPushButton(_("What's new"))
+        changes.clicked.connect(
+            lambda: _TextDialog(
+                _("What's new"), notices.changelog(), self, markdown=True
+            ).exec()
+        )
+        actions = QWidget()
+        buttons = QHBoxLayout(actions)
+        buttons.setContentsMargins(0, 0, 0, 0)
+        buttons.setSpacing(8)
+        buttons.addWidget(changes)
+        buttons.addWidget(licenses)
         card = Card()
-        card.add_row(identity, licenses)
+        card.add_row(identity, actions)
         return card

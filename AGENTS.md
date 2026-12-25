@@ -53,7 +53,7 @@ src/wallnext/
     scheduler.py     automatic changes (Task Scheduler, systemd + autostart)
     screensaver.py   screensaver registration (Windows; a stub on Linux)
     wallpaper.py     wallpaper setter (Win32, each Linux desktop)
-  notices.py         Third-party license notices
+  notices.py         Third-party license notices, license and changelog texts
   gui/               PySide6 settings window (Home, Feeds, History, Settings)
     __init__.py      app bootstrap, global QSS stylesheet, `run()`
     window.py        main window, navigation rail, page wiring
@@ -70,6 +70,7 @@ src/wallnext/
   screensaver/       Qt Quick slideshow (slideshow.qml) and its cache (Windows)
 scripts/             icon.py (app icon), icon_font.py (Linux icon font),
                      package.ps1 / package.sh, check_sync.py (sync tests),
+                     release.py (version, changelog, tag),
                      and the CI tests (smoke-*, …)
 installer/           WiX .wxs source; linux/: install.sh, menu entry
 .github/workflows/   ci.yml: checks, builds, tests on fresh VMs (pull requests)
@@ -151,7 +152,7 @@ Keep the moving parts in sync:
 - Respect the Brand section below: Segoe UI, navy/teal palette, cards and the
   navigation rail.
 - Git commit messages use emoji prefixes (e.g. `✨`, `🐛`, `📝`, `🔖`, `🍱`).
-  Match this when committing.
+  Match this when committing: it chooses the next version (see Release flow).
 
 ## Brand
 
@@ -201,6 +202,8 @@ just install-build      # Linux: install that package for your user
 just msi                # Windows: WiX MSI (needs `scoop install wixtoolset`)
 just icon               # render the app icon from the SVG
 just i18n               # re-extract the .pot and compile the .mo catalogs
+just bump               # release from main: version, changelog, tag
+just rc                 # the same as a release candidate
 just clean              # remove build artifacts
 ```
 
@@ -226,21 +229,37 @@ English accessible names.
 
 ## Release flow
 
-Version lives in `pyproject.toml`. `just bump <major|minor|patch>` requires a
-clean tree on `main`, bumps via uv, commits and creates an annotated tag; push
-with `git push --follow-tags`. The tag triggers `.github/workflows/release.yml`,
-which builds and packages both systems and publishes everything in `build/dist`
-with generated release notes and the install commands.
+Every change users can notice gets its own version, chosen by whoever makes it,
+without asking:
+
+1. In the same commit, describe it under `## Unreleased` in `CHANGELOG.md` (add
+   the heading when missing), in `### New`, `### Improved` or `### Fixed`. Write
+   for users: what they can do now, not how the code changed. The app shows this
+   file (Settings, About), and so does the release page.
+2. Pick the commit's emoji with care, since it chooses the version: 💥 (breaks
+   something users rely on) is major, ✨ minor, anything else a patch.
+   Documentation, tests, CI and tooling (📝 ✅ 👷 💚 🔨 🎨 ♻️ …, listed in
+   `scripts/release.py`) release nothing. Before 1.0, 💥 only raises the minor
+   number; 1.0.0 itself is the owner's decision.
+3. Once merged into `main` with CI green, run `just bump`, then the push command
+   it prints.
+
+`just bump` needs a clean tree at GitHub's `main`. It reads the commits since the
+last final release, dates the changelog section, sets the version in
+`pyproject.toml`, commits and creates an annotated tag; `just bump minor` forces a
+kind. The tag triggers `.github/workflows/release.yml`, which builds and packages
+both systems and publishes everything in `build/dist` with the changelog section
+and the install commands. CI refuses a pull request whose changes are missing from
+the changelog.
 
 To have a version tried before everyone gets it, tag a release candidate, from
 any branch. It is published as a GitHub pre-release: the latest release, and the
-README's install commands, skip it.
+README's install commands, skip it. Its changes stay under `## Unreleased` until
+the final release.
 
 ```bash
-just rc minor         # starts 0.2.0rc1 (or major, patch)
-just rc               # the next one: 0.2.0rc2
-git push --follow-tags
-just bump stable      # later, from main: releases 0.2.0
+just rc               # 0.3.0rc1, then 0.3.0rc2…
+just bump             # later, from main: releases 0.3.0
 ```
 
 The final release installs over its candidates. On Windows, going back to an

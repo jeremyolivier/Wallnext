@@ -1,7 +1,7 @@
 name: Release
 
-# Tags come from `just bump <kind>` (final release) or `just rc` (release
-# candidate, published as a pre-release), pushed with git push --follow-tags.
+# Tags come from `just bump` (final release) or `just rc` (release candidate,
+# published as a pre-release), pushed with git push --follow-tags.
 on:
   push:
     tags:
@@ -17,10 +17,18 @@ jobs:
     outputs:
       prerelease: ${{ steps.kind.outputs.prerelease }}
       download: ${{ steps.kind.outputs.download }}
+      changes: ${{ steps.changes.outputs.changes }}
     steps:
       - uses: actions/checkout@v4
       - id: kind
         run: sh scripts/release-kind.sh "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" >>"$GITHUB_OUTPUT"
+      - id: changes
+        run: |
+          {
+            echo "changes<<END_OF_CHANGES"
+            python3 scripts/release.py notes
+            echo "END_OF_CHANGES"
+          } >>"$GITHUB_OUTPUT"
 
   release:
     needs: version
@@ -68,6 +76,10 @@ jobs:
           generate_release_notes: true
           body: |
             ${{ needs.version.outputs.prerelease == 'true' && '**Release candidate, for testing.** The latest release and its installers skip it.' || '' }}
+
+            ${{ needs.version.outputs.changes }}
+
+            ### Install
 
             **Windows**: install with the MSI below (no admin rights needed), or with Scoop:
 
