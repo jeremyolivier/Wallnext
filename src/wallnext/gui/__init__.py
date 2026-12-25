@@ -102,6 +102,11 @@ _STYLE = """
     #sourceRow[open="true"] {
         border-color: palette(highlight);
     }
+    /* The offer to sync with GitHub (gui/sync.py), above the pages */
+    #banner {
+        background: palette(alternate-base);
+        border-bottom: 1px solid palette(highlight);
+    }
     #emptyFeed {
         border: 1px dashed palette(mid);
         border-radius: 14px;

@@ -665,3 +665,171 @@ msgstr "xrandr 未报告任何显示器。"
 
 msgid "Unsupported desktop ({desktop}). Supported: {supported}, and any X11 window manager with feh installed."
 msgstr "不支持的桌面环境（{desktop}）。支持：{supported}，以及任何安装了 feh 的 X11 窗口管理器。"
+
+msgid "Enter a GitHub repository as owner/name."
+msgstr "请以“所有者/名称”的形式输入 GitHub 仓库。"
+
+msgid "GitHub: request timed out."
+msgstr "GitHub：请求超时。"
+
+msgid "GitHub: network error: {error}"
+msgstr "GitHub：网络错误：{error}"
+
+msgid "GitHub sent an unexpected answer."
+msgstr "GitHub 返回了意外的响应。"
+
+msgid "GitHub is not available, try again later."
+msgstr "GitHub 暂不可用，请稍后重试。"
+
+msgid "GitHub refused: {reason}"
+msgstr "GitHub 拒绝了请求：{reason}"
+
+msgid "The connection was refused on GitHub."
+msgstr "连接请求在 GitHub 上被拒绝。"
+
+msgid "The code expired: start again."
+msgstr "验证码已过期，请重新开始。"
+
+msgid "Your GitHub connection expired: connect again."
+msgstr "GitHub 连接已过期，请重新连接。"
+
+msgid "Too many requests to GitHub: try again later."
+msgstr "对 GitHub 的请求过多，请稍后重试。"
+
+msgid "The settings on GitHub changed meanwhile: check again."
+msgstr "GitHub 上的设置刚刚发生变化，请重新检查。"
+
+msgid "WallNext may not write to this repository: add it with « Choose repositories »."
+msgstr "WallNext 无法写入此仓库：请通过“选择仓库”添加它。"
+
+msgid "Repository not found. If it is private, connect GitHub and give WallNext access to it."
+msgstr "未找到仓库。如果是私有仓库，请连接 GitHub 并授予 WallNext 访问权限。"
+
+msgid "{path} is not a settings file in this repository."
+msgstr "此仓库中的 {path} 不是设置文件。"
+
+msgid "The settings on GitHub cannot be read: they may come from a newer version of WallNext."
+msgstr "无法读取 GitHub 上的设置：它们可能来自更新版本的 WallNext。"
+
+msgid "Cannot write {path}: {error}"
+msgstr "无法写入 {path}：{error}"
+
+msgid "{file} on GitHub is damaged: {error}"
+msgstr "GitHub 上的 {file} 已损坏：{error}"
+
+msgid "The settings on GitHub come from a newer WallNext: update this one."
+msgstr "GitHub 上的设置来自更新版本的 WallNext：请更新本机版本。"
+
+msgid "The settings last synced with GitHub"
+msgstr "上次与 GitHub 同步的设置"
+
+msgid "Sync with GitHub"
+msgstr "与 GitHub 同步"
+
+msgid "Up to date with GitHub."
+msgstr "已与 GitHub 保持一致。"
+
+msgid "Newer settings are available on GitHub."
+msgstr "GitHub 上有更新的设置。"
+
+msgid "Your GitHub repository has no WallNext settings yet."
+msgstr "您的 GitHub 仓库尚无 WallNext 设置。"
+
+msgid "Your settings changed on this computer."
+msgstr "您在此电脑上的设置已更改。"
+
+msgid "Your settings changed here and on GitHub."
+msgstr "您在本机和 GitHub 上的设置都已更改。"
+
+msgid "This computer and GitHub have different settings: pick one."
+msgstr "此电脑与 GitHub 的设置不同：请选择其一。"
+
+msgid "This repository has no WallNext settings."
+msgstr "此仓库没有 WallNext 设置。"
+
+msgid "Your settings changed here. You can only read this repository."
+msgstr "您在本机的设置已更改。您只能读取此仓库。"
+
+msgid "Use GitHub's"
+msgstr "使用 GitHub 的设置"
+
+msgid "Get from GitHub"
+msgstr "从 GitHub 获取"
+
+msgid "Use this computer's"
+msgstr "使用此电脑的设置"
+
+msgid "Send to GitHub"
+msgstr "发送到 GitHub"
+
+msgid "Combine both"
+msgstr "合并两者"
+
+msgid "Later"
+msgstr "稍后"
+
+msgid "Connect GitHub"
+msgstr "连接 GitHub"
+
+msgid "Copy the code and open GitHub"
+msgstr "复制验证码并打开 GitHub"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Waiting for GitHub…"
+msgstr "正在等待 GitHub…"
+
+msgid "Enter this code on GitHub"
+msgstr "在 GitHub 上输入此验证码"
+
+msgid "Only enter it on github.com. WallNext never sees your password, and only reaches the repositories you choose."
+msgstr "请仅在 github.com 上输入。WallNext 不会看到您的密码，只能访问您选择的仓库。"
+
+msgid "Choose repositories"
+msgstr "选择仓库"
+
+msgid "Disconnect"
+msgstr "断开连接"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Connected as {name}."
+msgstr "已以 {name} 的身份连接。"
+
+msgid "Connected."
+msgstr "已连接。"
+
+msgid "Needed for a private repository, and to send your settings."
+msgstr "使用私有仓库或发送设置时需要。"
+
+msgid "GitHub account"
+msgstr "GitHub 账户"
+
+msgid "owner/name"
+msgstr "所有者/名称"
+
+msgid "Repository"
+msgstr "仓库"
+
+msgid "Create one"
+msgstr "新建仓库"
+
+msgid "Your feeds and settings are kept there, in {file}. API keys and folders stay on this computer."
+msgstr "您的 feed 和设置保存在其中的 {file}。API 密钥和文件夹保留在此电脑上。"
+
+msgid "Check now"
+msgstr "立即检查"
+
+msgid "Off: enter a repository to start."
+msgstr "已关闭：输入仓库即可开始。"
+
+msgid "Comparing with GitHub…"
+msgstr "正在与 GitHub 比较…"
+
+msgid "This repository is public: anyone can see your searches."
+msgstr "此仓库是公开的：任何人都能看到您的搜索内容。"
+
+msgid "The settings replaced here are kept in config.backup.toml."
+msgstr "此处被替换的设置会保存在 config.backup.toml 中。"

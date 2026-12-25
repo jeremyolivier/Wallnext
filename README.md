@@ -59,13 +59,33 @@ Open **WallNext** from the Start menu or your applications menu:
   screensaver each follow one, and each picture comes from one of its sources,
   at random.
 - **History**: past wallpapers by day; a click opens a picture's page.
-- **Settings**: the theme (follow the system, light or dark), the Wallhaven API
-  key, what WallNext stores, and licenses.
+- **Settings**: the theme (follow the system, light or dark), the sync with
+  GitHub, the Wallhaven API key, what WallNext stores, and licenses.
 
 The window does not need to stay open: the system changes the wallpaper at logon
 and then at every interval, each run setting one picture and exiting. On Windows
 that is a hidden scheduled task (a service could not do it: services cannot
 change the desktop of the logged-in user); on Linux, a systemd user timer.
+
+## Sync between computers
+
+Your feeds and settings can live in a GitHub repository, public or private, and
+follow you from one install to the next. In **Settings**, under **Sync with
+GitHub**:
+
+1. **Connect** your GitHub account: type the code shown on github.com, then
+   choose the repositories WallNext may use. No password, no token to copy.
+2. Enter the repository, or create an empty private one. Reading a public
+   repository, such as someone else's collection, needs no account.
+
+WallNext compares both sides when its window opens and after you change
+something, and offers to get the newer settings, to send yours, or to combine
+them. When the same thing changed on both sides, you choose. Nothing is replaced
+without asking, and the previous settings are kept in `config.backup.toml`.
+
+The repository holds one file, `wallnext.toml`: feeds, theme, language, interval
+and lock screen mode. API keys and folders never leave the computer. In a public
+repository, anyone can read your searches and your Wallhaven user name.
 
 ## Sources
 
@@ -84,12 +104,14 @@ that may change.
 
 ## Files
 
-On Windows everything lives in `%APPDATA%\wallnext`. On Linux, `config.toml` is
-in `~/.config/wallnext` and the rest in `~/.local/share/wallnext`.
+On Windows everything lives in `%APPDATA%\wallnext`. On Linux, `config.toml` and
+its backup are in `~/.config/wallnext` and the rest in `~/.local/share/wallnext`.
 
 | File | Content |
 |---|---|
 | `config.toml` | Settings and feeds |
+| `config.backup.toml` | The settings before the last ones taken from GitHub |
+| `sync.json` | The settings last synced with GitHub |
 | `history.jsonl` | Past wallpapers, with their web address |
 | `wallnext.log` | Log of the scheduled changes |
 | `wallpapers` | The current wallpaper only: the desktop needs it on disk |
@@ -97,7 +119,7 @@ in `~/.config/wallnext` and the rest in `~/.local/share/wallnext`.
 
 The Wallhaven API key is kept in the Windows Credential Manager, or the Linux
 keyring (GNOME Keyring, KWallet), as `wallnext/wallhaven`; not in the config
-file.
+file. The connection to GitHub is kept there too, as `wallnext/github`.
 
 The screensaver is `wallnext.scr`, a copy of `wallnext.exe` next to it: turning
 it on points `HKCU\Control Panel\Desktop` at it, as the right-click "Install"

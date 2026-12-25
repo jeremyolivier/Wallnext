@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 15:34+0100\n"
+"POT-Creation-Date: 2026-12-26 00:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/wallnext/config.py:205
+#: src/wallnext/config.py:208
 msgid "The last feed cannot be removed."
 msgstr ""
 
@@ -38,6 +38,70 @@ msgstr ""
 #: src/wallnext/exceptions.py:18
 #, python-brace-format
 msgid "{source} API error {code}: {message}"
+msgstr ""
+
+#: src/wallnext/github.py:64
+msgid "Enter a GitHub repository as owner/name."
+msgstr ""
+
+#: src/wallnext/github.py:74
+msgid "GitHub: request timed out."
+msgstr ""
+
+#: src/wallnext/github.py:76
+#, python-brace-format
+msgid "GitHub: network error: {error}"
+msgstr ""
+
+#: src/wallnext/github.py:83 src/wallnext/github.py:85
+#: src/wallnext/github.py:348
+msgid "GitHub sent an unexpected answer."
+msgstr ""
+
+#: src/wallnext/github.py:111 src/wallnext/github.py:272
+msgid "GitHub is not available, try again later."
+msgstr ""
+
+#: src/wallnext/github.py:117 src/wallnext/github.py:282
+#, python-brace-format
+msgid "GitHub refused: {reason}"
+msgstr ""
+
+#: src/wallnext/github.py:169
+msgid "The connection was refused on GitHub."
+msgstr ""
+
+#: src/wallnext/github.py:174
+msgid "The code expired: start again."
+msgstr ""
+
+#: src/wallnext/github.py:231 src/wallnext/github.py:266
+msgid "Your GitHub connection expired: connect again."
+msgstr ""
+
+#: src/wallnext/github.py:268
+msgid "Too many requests to GitHub: try again later."
+msgstr ""
+
+#: src/wallnext/github.py:279
+msgid "The settings on GitHub changed meanwhile: check again."
+msgstr ""
+
+#: src/wallnext/github.py:289
+msgid ""
+"WallNext may not write to this repository: add it with « Choose "
+"repositories »."
+msgstr ""
+
+#: src/wallnext/github.py:300
+msgid ""
+"Repository not found. If it is private, connect GitHub and give WallNext "
+"access to it."
+msgstr ""
+
+#: src/wallnext/github.py:320 src/wallnext/github.py:327
+#, python-brace-format
+msgid "{path} is not a settings file in this repository."
 msgstr ""
 
 #: src/wallnext/main.py:27
@@ -137,8 +201,28 @@ msgstr ""
 msgid "Next run"
 msgstr ""
 
-#: src/wallnext/gui/window.py:39 src/wallnext/main.py:166
+#: src/wallnext/gui/window.py:41 src/wallnext/main.py:166
 msgid "Home"
+msgstr ""
+
+#: src/wallnext/sync.py:110
+msgid ""
+"The settings on GitHub cannot be read: they may come from a newer version"
+" of WallNext."
+msgstr ""
+
+#: src/wallnext/sync.py:146 src/wallnext/sync.py:315
+#, python-brace-format
+msgid "Cannot write {path}: {error}"
+msgstr ""
+
+#: src/wallnext/sync.py:165
+#, python-brace-format
+msgid "{file} on GitHub is damaged: {error}"
+msgstr ""
+
+#: src/wallnext/sync.py:170
+msgid "The settings on GitHub come from a newer WallNext: update this one."
 msgstr ""
 
 #: src/wallnext/gui/feeds.py:124
@@ -151,7 +235,7 @@ msgstr[1] ""
 msgid "Remove from this feed"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:171 src/wallnext/gui/home.py:308
+#: src/wallnext/gui/feeds.py:171 src/wallnext/gui/home.py:296
 #, python-brace-format
 msgid "View on {source}"
 msgstr ""
@@ -186,7 +270,7 @@ msgstr ""
 msgid "New feed"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:331 src/wallnext/gui/window.py:41
+#: src/wallnext/gui/feeds.py:331 src/wallnext/gui/window.py:43
 msgid "Feeds"
 msgstr ""
 
@@ -214,7 +298,7 @@ msgstr ""
 msgid "Add source"
 msgstr ""
 
-#: src/wallnext/gui/feeds.py:382 src/wallnext/gui/home.py:195
+#: src/wallnext/gui/feeds.py:382 src/wallnext/gui/home.py:183
 msgid "Sources"
 msgstr ""
 
@@ -335,189 +419,197 @@ msgstr ""
 msgid "{minutes} min"
 msgstr ""
 
-#: src/wallnext/gui/home.py:114 src/wallnext/gui/home.py:415
+#: src/wallnext/gui/home.py:102 src/wallnext/gui/home.py:403
 msgid "Next wallpaper"
 msgstr ""
 
-#: src/wallnext/gui/home.py:153 src/wallnext/gui/home.py:169
+#: src/wallnext/gui/home.py:141 src/wallnext/gui/home.py:157
 msgid "Change automatically"
 msgstr ""
 
-#: src/wallnext/gui/home.py:159
+#: src/wallnext/gui/home.py:147
 msgid "min"
 msgstr ""
 
-#: src/wallnext/gui/home.py:170
+#: src/wallnext/gui/home.py:158
 msgid "It works in the background, even with this window closed."
 msgstr ""
 
-#: src/wallnext/gui/home.py:193 src/wallnext/gui/home.py:207
-#: src/wallnext/gui/home.py:230
+#: src/wallnext/gui/home.py:181 src/wallnext/gui/home.py:195
+#: src/wallnext/gui/home.py:218
 msgid "Feed"
 msgstr ""
 
-#: src/wallnext/gui/home.py:194
+#: src/wallnext/gui/home.py:182
 msgid "Changes"
 msgstr ""
 
-#: src/wallnext/gui/home.py:206
+#: src/wallnext/gui/home.py:194
 msgid "Picture"
 msgstr ""
 
-#: src/wallnext/gui/home.py:231
+#: src/wallnext/gui/home.py:219
 msgid "Start after"
 msgstr ""
 
-#: src/wallnext/gui/home.py:233
+#: src/wallnext/gui/home.py:221
 msgid "Preview"
 msgstr ""
 
-#: src/wallnext/gui/home.py:233
+#: src/wallnext/gui/home.py:221
 msgid "New pictures load while it runs."
 msgstr ""
 
-#: src/wallnext/gui/home.py:236 src/wallnext/system/windows/screensaver.py:75
+#: src/wallnext/gui/home.py:224 src/wallnext/system/windows/screensaver.py:75
 msgid "No wallnext.exe to run as the screensaver."
 msgstr ""
 
-#: src/wallnext/gui/home.py:248 src/wallnext/gui/home.py:336
+#: src/wallnext/gui/home.py:236 src/wallnext/gui/home.py:324
 #, python-brace-format
 msgid "Every {interval}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:252
+#: src/wallnext/gui/home.py:240
 #, python-brace-format
 msgid "{changes} · next {time}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:256
+#: src/wallnext/gui/home.py:244
 msgid "When you ask"
 msgstr ""
 
-#: src/wallnext/gui/home.py:295
+#: src/wallnext/gui/home.py:283
 #, python-brace-format
 msgid "On your desktop · from feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:299
+#: src/wallnext/gui/home.py:287
 msgid "No wallpaper yet"
 msgstr ""
 
-#: src/wallnext/gui/home.py:344
+#: src/wallnext/gui/home.py:332
 #, python-brace-format
 msgid "Next change at {time}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:345
+#: src/wallnext/gui/home.py:333
 #, python-brace-format
 msgid "{every} · feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:351
+#: src/wallnext/gui/home.py:339
 msgid "Automatic change off"
 msgstr ""
 
-#: src/wallnext/gui/home.py:351
+#: src/wallnext/gui/home.py:339
 msgid "Turn it on from Home"
 msgstr ""
 
-#: src/wallnext/gui/home.py:363
+#: src/wallnext/gui/home.py:351
 msgid "The lock screen keeps its own picture."
 msgstr ""
 
-#: src/wallnext/gui/home.py:365
+#: src/wallnext/gui/home.py:353
 msgid "Your desktop chooses its lock screen picture itself."
 msgstr ""
 
-#: src/wallnext/gui/home.py:366
+#: src/wallnext/gui/home.py:354
 msgid "Follows each new desktop wallpaper."
 msgstr ""
 
-#: src/wallnext/gui/home.py:367
+#: src/wallnext/gui/home.py:355
 #, python-brace-format
 msgid "Changes with each wallpaper, from feed {feed}"
 msgstr ""
 
-#: src/wallnext/gui/home.py:405
+#: src/wallnext/gui/home.py:393
 msgid "Fetching…"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:41
+#: src/wallnext/gui/settings.py:42
 msgid "Settings and feeds"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:42
+#: src/wallnext/gui/settings.py:43
+msgid "The settings last synced with GitHub"
+msgstr ""
+
+#: src/wallnext/gui/settings.py:44
 msgid "Past wallpapers, with their web address"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:43
+#: src/wallnext/gui/settings.py:45
 msgid "Log of the scheduled changes"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:45
+#: src/wallnext/gui/settings.py:47
 msgid "The current wallpaper only: the desktop needs it on disk"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:49
+#: src/wallnext/gui/settings.py:51
 msgid "The last pictures the screensaver fetched"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:105
+#: src/wallnext/gui/settings.py:108
 msgid "Appearance"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:106
+#: src/wallnext/gui/settings.py:110
+msgid "Sync with GitHub"
+msgstr ""
+
+#: src/wallnext/gui/settings.py:112
 msgid "Accounts"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:109
+#: src/wallnext/gui/settings.py:115
 #, python-brace-format
 msgid "Stored in {folder}"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:121 src/wallnext/gui/theme.py:13
+#: src/wallnext/gui/settings.py:126 src/wallnext/gui/theme.py:13
 msgid "System"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:129
+#: src/wallnext/gui/settings.py:134
 msgid "Theme"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:129
+#: src/wallnext/gui/settings.py:134
 msgid "Follow the system, or force light or dark."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:134
+#: src/wallnext/gui/settings.py:139
 msgid "Language"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:135
+#: src/wallnext/gui/settings.py:140
 msgid "Restart WallNext after a change to apply it everywhere."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:148
+#: src/wallnext/gui/settings.py:158
 msgid "Restart WallNext to apply the new language."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:156
+#: src/wallnext/gui/settings.py:174
 msgid "Wallhaven"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:157
+#: src/wallnext/gui/settings.py:175
 msgid "Optional: only needed for your private collections."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:165
+#: src/wallnext/gui/settings.py:183
 msgid "Open folder"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:203
+#: src/wallnext/gui/settings.py:221
 msgid ""
 "MIT License. Pictures belong to their authors; WallNext is not affiliated"
 " with the sources it shows them from."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:214 src/wallnext/gui/settings.py:217
+#: src/wallnext/gui/settings.py:232 src/wallnext/gui/settings.py:235
 msgid "Licenses"
 msgstr ""
 
@@ -800,6 +892,156 @@ msgstr ""
 msgid "Connected: the key works."
 msgstr ""
 
+#: src/wallnext/gui/sync.py:48
+msgid "Up to date with GitHub."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:50
+msgid "Newer settings are available on GitHub."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:52
+msgid "Your GitHub repository has no WallNext settings yet."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:54
+msgid "Your settings changed on this computer."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:56
+msgid "Your settings changed here and on GitHub."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:58
+msgid "This computer and GitHub have different settings: pick one."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:60
+msgid "This repository has no WallNext settings."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:62
+msgid "Your settings changed here. You can only read this repository."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:69
+msgid "Use GitHub's"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:69
+msgid "Get from GitHub"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:71
+msgid "Use this computer's"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:71
+msgid "Send to GitHub"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:73
+msgid "Combine both"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:191
+msgid "Later"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:253
+msgid "Connect GitHub"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:259
+msgid "Copy the code and open GitHub"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:263
+msgid "Cancel"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:270
+msgid "Waiting for GitHub…"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:276
+msgid "Enter this code on GitHub"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:281
+msgid ""
+"Only enter it on github.com. WallNext never sees your password, and only "
+"reaches the repositories you choose."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:306
+msgid "Choose repositories"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:328
+msgid "Disconnect"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:328
+msgid "Connect"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:333
+#, python-brace-format
+msgid "Connected as {name}."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:333
+msgid "Connected."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:337
+msgid "Needed for a private repository, and to send your settings."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:387
+msgid "GitHub account"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:391
+msgid "owner/name"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:392 src/wallnext/gui/sync.py:407
+msgid "Repository"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:401
+msgid "Create one"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:410
+#, python-brace-format
+msgid ""
+"Your feeds and settings are kept there, in {file}. API keys and folders "
+"stay on this computer."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:423
+msgid "Check now"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:458
+msgid "Off: enter a repository to start."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:461
+msgid "Comparing with GitHub…"
+msgstr ""
+
+#: src/wallnext/gui/sync.py:475
+msgid "This repository is public: anyone can see your searches."
+msgstr ""
+
+#: src/wallnext/gui/sync.py:479
+msgid "The settings replaced here are kept in config.backup.toml."
+msgstr ""
+
 #: src/wallnext/gui/theme.py:13
 msgid "Light"
 msgstr ""
@@ -808,27 +1050,27 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/wallnext/gui/widgets.py:65
+#: src/wallnext/gui/widgets.py:69
 msgid "Desktop"
 msgstr ""
 
-#: src/wallnext/gui/widgets.py:66
+#: src/wallnext/gui/widgets.py:70
 msgid "Lock screen"
 msgstr ""
 
-#: src/wallnext/gui/widgets.py:67
+#: src/wallnext/gui/widgets.py:71
 msgid "Screensaver"
 msgstr ""
 
-#: src/wallnext/gui/window.py:44
+#: src/wallnext/gui/window.py:46
 msgid "History"
 msgstr ""
 
-#: src/wallnext/gui/window.py:46
+#: src/wallnext/gui/window.py:48
 msgid "Past wallpapers, newest first, with a link to their page."
 msgstr ""
 
-#: src/wallnext/gui/window.py:51
+#: src/wallnext/gui/window.py:56
 msgid "Settings"
 msgstr ""
 

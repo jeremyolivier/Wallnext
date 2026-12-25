@@ -1,5 +1,7 @@
 """Widgets Qt does not ship."""
 
+import threading
+from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -13,6 +15,7 @@ from PySide6.QtCore import (
     QTimer,
     QVariantAnimation,
     Signal,
+    SignalInstance,
 )
 from PySide6.QtGui import (
     QColor,
@@ -49,6 +52,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from wallnext.exceptions import WallnextError
 from wallnext.gui import theme
 from wallnext.i18n import _
 from wallnext.system import screensaver
@@ -68,6 +72,18 @@ SCREENS = {
 }
 if not screensaver.SUPPORTED:
     del SCREENS["screensaver_feed"]
+
+
+def in_background(work: Callable[[], object], done: SignalInstance) -> None:
+    """Run `work` off the UI thread, then emit `done` with its result or error."""
+
+    def run() -> None:
+        try:
+            done.emit(work())
+        except WallnextError as e:
+            done.emit(e)
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 def sized_font(widget: QWidget, pixels: float, weight: QFont.Weight) -> QFont:

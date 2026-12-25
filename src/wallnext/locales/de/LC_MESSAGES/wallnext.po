@@ -666,3 +666,171 @@ msgstr "xrandr meldet keinen Monitor."
 
 msgid "Unsupported desktop ({desktop}). Supported: {supported}, and any X11 window manager with feh installed."
 msgstr "Nicht unterstützter Desktop ({desktop}). Unterstützt: {supported} sowie jeder X11-Fenstermanager mit installiertem feh."
+
+msgid "Enter a GitHub repository as owner/name."
+msgstr "Gib ein GitHub-Repository als Besitzer/Name ein."
+
+msgid "GitHub: request timed out."
+msgstr "GitHub: Zeitüberschreitung der Anfrage."
+
+msgid "GitHub: network error: {error}"
+msgstr "GitHub: Netzwerkfehler: {error}"
+
+msgid "GitHub sent an unexpected answer."
+msgstr "GitHub hat unerwartet geantwortet."
+
+msgid "GitHub is not available, try again later."
+msgstr "GitHub ist nicht verfügbar, versuche es später erneut."
+
+msgid "GitHub refused: {reason}"
+msgstr "GitHub hat abgelehnt: {reason}"
+
+msgid "The connection was refused on GitHub."
+msgstr "Die Verbindung wurde auf GitHub abgelehnt."
+
+msgid "The code expired: start again."
+msgstr "Der Code ist abgelaufen: Beginne erneut."
+
+msgid "Your GitHub connection expired: connect again."
+msgstr "Deine GitHub-Verbindung ist abgelaufen: Verbinde dich erneut."
+
+msgid "Too many requests to GitHub: try again later."
+msgstr "Zu viele Anfragen an GitHub: Versuche es später erneut."
+
+msgid "The settings on GitHub changed meanwhile: check again."
+msgstr "Die Einstellungen auf GitHub haben sich inzwischen geändert: Prüfe erneut."
+
+msgid "WallNext may not write to this repository: add it with « Choose repositories »."
+msgstr "WallNext darf nicht in dieses Repository schreiben: Füge es über „Repositorys auswählen“ hinzu."
+
+msgid "Repository not found. If it is private, connect GitHub and give WallNext access to it."
+msgstr "Repository nicht gefunden. Falls es privat ist, verbinde GitHub und gib WallNext Zugriff darauf."
+
+msgid "{path} is not a settings file in this repository."
+msgstr "{path} ist in diesem Repository keine Einstellungsdatei."
+
+msgid "The settings on GitHub cannot be read: they may come from a newer version of WallNext."
+msgstr "Die Einstellungen auf GitHub sind nicht lesbar: Sie stammen vielleicht von einer neueren WallNext-Version."
+
+msgid "Cannot write {path}: {error}"
+msgstr "{path} kann nicht geschrieben werden: {error}"
+
+msgid "{file} on GitHub is damaged: {error}"
+msgstr "{file} auf GitHub ist beschädigt: {error}"
+
+msgid "The settings on GitHub come from a newer WallNext: update this one."
+msgstr "Die Einstellungen auf GitHub stammen von einem neueren WallNext: Aktualisiere dieses."
+
+msgid "The settings last synced with GitHub"
+msgstr "Die zuletzt mit GitHub abgeglichenen Einstellungen"
+
+msgid "Sync with GitHub"
+msgstr "Mit GitHub synchronisieren"
+
+msgid "Up to date with GitHub."
+msgstr "Auf dem Stand von GitHub."
+
+msgid "Newer settings are available on GitHub."
+msgstr "Auf GitHub gibt es neuere Einstellungen."
+
+msgid "Your GitHub repository has no WallNext settings yet."
+msgstr "Dein GitHub-Repository enthält noch keine WallNext-Einstellungen."
+
+msgid "Your settings changed on this computer."
+msgstr "Deine Einstellungen haben sich auf diesem Computer geändert."
+
+msgid "Your settings changed here and on GitHub."
+msgstr "Deine Einstellungen haben sich hier und auf GitHub geändert."
+
+msgid "This computer and GitHub have different settings: pick one."
+msgstr "Dieser Computer und GitHub haben verschiedene Einstellungen: Wähle aus."
+
+msgid "This repository has no WallNext settings."
+msgstr "Dieses Repository enthält keine WallNext-Einstellungen."
+
+msgid "Your settings changed here. You can only read this repository."
+msgstr "Deine Einstellungen haben sich hier geändert. Du kannst dieses Repository nur lesen."
+
+msgid "Use GitHub's"
+msgstr "Die von GitHub nehmen"
+
+msgid "Get from GitHub"
+msgstr "Von GitHub holen"
+
+msgid "Use this computer's"
+msgstr "Die von hier nehmen"
+
+msgid "Send to GitHub"
+msgstr "An GitHub senden"
+
+msgid "Combine both"
+msgstr "Beide zusammenführen"
+
+msgid "Later"
+msgstr "Später"
+
+msgid "Connect GitHub"
+msgstr "GitHub verbinden"
+
+msgid "Copy the code and open GitHub"
+msgstr "Code kopieren und GitHub öffnen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Waiting for GitHub…"
+msgstr "Warten auf GitHub…"
+
+msgid "Enter this code on GitHub"
+msgstr "Gib diesen Code auf GitHub ein"
+
+msgid "Only enter it on github.com. WallNext never sees your password, and only reaches the repositories you choose."
+msgstr "Gib ihn nur auf github.com ein. WallNext sieht nie dein Passwort und erreicht nur die Repositorys, die du auswählst."
+
+msgid "Choose repositories"
+msgstr "Repositorys auswählen"
+
+msgid "Disconnect"
+msgstr "Trennen"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Connected as {name}."
+msgstr "Verbunden als {name}."
+
+msgid "Connected."
+msgstr "Verbunden."
+
+msgid "Needed for a private repository, and to send your settings."
+msgstr "Nötig für ein privates Repository und zum Senden deiner Einstellungen."
+
+msgid "GitHub account"
+msgstr "GitHub-Konto"
+
+msgid "owner/name"
+msgstr "Besitzer/Name"
+
+msgid "Repository"
+msgstr "Repository"
+
+msgid "Create one"
+msgstr "Neu erstellen"
+
+msgid "Your feeds and settings are kept there, in {file}. API keys and folders stay on this computer."
+msgstr "Deine Feeds und Einstellungen liegen dort in {file}. API-Schlüssel und Ordner bleiben auf diesem Computer."
+
+msgid "Check now"
+msgstr "Jetzt prüfen"
+
+msgid "Off: enter a repository to start."
+msgstr "Aus: Gib zum Starten ein Repository ein."
+
+msgid "Comparing with GitHub…"
+msgstr "Vergleich mit GitHub…"
+
+msgid "This repository is public: anyone can see your searches."
+msgstr "Dieses Repository ist öffentlich: Jeder kann deine Suchen sehen."
+
+msgid "The settings replaced here are kept in config.backup.toml."
+msgstr "Die hier ersetzten Einstellungen bleiben in config.backup.toml erhalten."
