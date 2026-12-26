@@ -833,3 +833,6 @@ msgstr "此仓库是公开的：任何人都能看到您的搜索内容。"
 
 msgid "The settings replaced here are kept in config.backup.toml."
 msgstr "此处被替换的设置会保存在 config.backup.toml 中。"
+
+msgid "What's new"
+msgstr "新功能"

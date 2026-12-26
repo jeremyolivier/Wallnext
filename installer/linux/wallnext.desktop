@@ -7,3 +7,4 @@ Icon=wallnext
 Terminal=false
 Categories=Utility;
 Keywords=wallpaper;background;
+StartupWMClass=wallnext.bin

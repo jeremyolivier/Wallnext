@@ -834,3 +834,6 @@ msgstr "Dieses Repository ist öffentlich: Jeder kann deine Suchen sehen."
 
 msgid "The settings replaced here are kept in config.backup.toml."
 msgstr "Die hier ersetzten Einstellungen bleiben in config.backup.toml erhalten."
+
+msgid "What's new"
+msgstr "Neuigkeiten"

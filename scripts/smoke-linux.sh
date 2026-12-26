@@ -10,7 +10,7 @@ trap 'echo "::error title=Smoke test::line $LINENO: $BASH_COMMAND (exit $?)"' ER
 dist=$(cd "$1" && pwd)
 
 sudo apt-get update
-sudo apt-get install -y xvfb dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend
+sudo apt-get install -y xvfb gtk-update-icon-cache python3-gi gir1.2-gtk-3.0 librsvg2-common hicolor-icon-theme dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend
 
 # A systemd user session, as after a desktop login.
 sudo loginctl enable-linger "$USER"
@@ -22,7 +22,23 @@ export XDG_CURRENT_DESKTOP=GNOME
 
 wallnext=$HOME/.local/bin/wallnext
 (cd "$dist" && sha256sum -c wallnext-linux-x86_64.tar.gz.sha256)
+# Another app left an icon cache, which does not know WallNext's icon.
+icons=$HOME/.local/share/icons/hicolor
+mkdir -p "$icons/scalable/apps"
+cp "$(dirname "$0")/../src/wallnext/gui/icons/wallnext.svg" "$icons/scalable/apps/another-app.svg"
+gtk-update-icon-cache -f -t "$icons"
 WALLNEXT_ARCHIVE=$dist/wallnext-linux-x86_64.tar.gz sh "$dist/install.sh"
+# The menu finds it anyway.
+xvfb-run -a /usr/bin/python3 - <<'PYTHON'
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+icon = Gtk.IconTheme.get_default().lookup_icon("wallnext", 48, 0)
+print("Menu icon:", icon and icon.get_filename())
+raise SystemExit(icon is None)
+PYTHON
 test -x "$wallnext"
 "$wallnext" --help
 

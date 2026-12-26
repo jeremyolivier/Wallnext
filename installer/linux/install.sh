@@ -48,6 +48,14 @@ refresh_menu() {
     if command -v update-desktop-database >/dev/null 2>&1; then
         update-desktop-database -q "$data/applications" || true
     fi
+    # A cache left there by another app hides the icons added since, unless the
+    # folder is newer than it.
+    icons="$data/icons/hicolor"
+    [ -d "$icons" ] || return 0
+    touch "$icons"
+    if [ -f "$icons/icon-theme.cache" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -f -t "$icons" || true
+    fi
 }
 
 install_wallnext() {

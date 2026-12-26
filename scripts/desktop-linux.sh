@@ -22,7 +22,7 @@ trap 'failed "$LINENO" "$BASH_COMMAND"' ERR
 
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends xvfb x11-xserver-utils dbus-user-session \
-    xfce4-session xfwm4 xfdesktop4 xfce4-panel xfce4-settings xfconf imagemagick xdotool
+    xfce4-session xfwm4 xfdesktop4 xfce4-panel xfce4-settings xfconf imagemagick xdotool x11-utils
 
 sudo loginctl enable-linger "$USER"
 XDG_RUNTIME_DIR=/run/user/$(id -u)
@@ -104,6 +104,9 @@ fi
 sleep 5
 import -window root "$shots/3-window.png"
 kill -0 "$window"
+# The taskbar ties the window to the menu entry, and its icon, by this class.
+class=$(sed -n 's/^StartupWMClass=//p' "$HOME/.local/share/applications/wallnext.desktop")
+xprop -id "$(xdotool search --onlyvisible --name WallNext | head -n 1)" WM_CLASS | grep -F "\"$class\""
 kill "$window"
 
 sh "$dist/install.sh" --uninstall

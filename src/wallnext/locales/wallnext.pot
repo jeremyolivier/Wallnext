@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 00:23+0100\n"
+"POT-Creation-Date: 2026-12-26 00:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -526,91 +526,95 @@ msgstr ""
 msgid "Fetching…"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:42
+#: src/wallnext/gui/settings.py:43
 msgid "Settings and feeds"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:43
+#: src/wallnext/gui/settings.py:44
 msgid "The settings last synced with GitHub"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:44
+#: src/wallnext/gui/settings.py:45
 msgid "Past wallpapers, with their web address"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:45
+#: src/wallnext/gui/settings.py:46
 msgid "Log of the scheduled changes"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:47
+#: src/wallnext/gui/settings.py:48
 msgid "The current wallpaper only: the desktop needs it on disk"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:51
+#: src/wallnext/gui/settings.py:52
 msgid "The last pictures the screensaver fetched"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:108
+#: src/wallnext/gui/settings.py:115
 msgid "Appearance"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:110
+#: src/wallnext/gui/settings.py:117
 msgid "Sync with GitHub"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:112
+#: src/wallnext/gui/settings.py:119
 msgid "Accounts"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:115
+#: src/wallnext/gui/settings.py:122
 #, python-brace-format
 msgid "Stored in {folder}"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:126 src/wallnext/gui/theme.py:13
+#: src/wallnext/gui/settings.py:133 src/wallnext/gui/theme.py:13
 msgid "System"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:134
+#: src/wallnext/gui/settings.py:141
 msgid "Theme"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:134
+#: src/wallnext/gui/settings.py:141
 msgid "Follow the system, or force light or dark."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:139
+#: src/wallnext/gui/settings.py:146
 msgid "Language"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:140
+#: src/wallnext/gui/settings.py:147
 msgid "Restart WallNext after a change to apply it everywhere."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:158
+#: src/wallnext/gui/settings.py:165
 msgid "Restart WallNext to apply the new language."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:174
+#: src/wallnext/gui/settings.py:181
 msgid "Wallhaven"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:175
+#: src/wallnext/gui/settings.py:182
 msgid "Optional: only needed for your private collections."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:183
+#: src/wallnext/gui/settings.py:190
 msgid "Open folder"
 msgstr ""
 
-#: src/wallnext/gui/settings.py:221
+#: src/wallnext/gui/settings.py:228
 msgid ""
 "MIT License. Pictures belong to their authors; WallNext is not affiliated"
 " with the sources it shows them from."
 msgstr ""
 
-#: src/wallnext/gui/settings.py:232 src/wallnext/gui/settings.py:235
+#: src/wallnext/gui/settings.py:239 src/wallnext/gui/settings.py:242
 msgid "Licenses"
+msgstr ""
+
+#: src/wallnext/gui/settings.py:245 src/wallnext/gui/settings.py:248
+msgid "What's new"
 msgstr ""
 
 #: src/wallnext/gui/sources.py:136
