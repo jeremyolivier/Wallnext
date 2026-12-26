@@ -1,6 +1,6 @@
 # What's new in WallNext
 
-## Unreleased
+## 0.2.0 (2026-12-26)
 
 ### New
 
