@@ -10,7 +10,7 @@ trap 'echo "::error title=Smoke test::line $LINENO: $BASH_COMMAND (exit $?)"' ER
 dist=$(cd "$1" && pwd)
 
 sudo apt-get update
-sudo apt-get install -y xvfb gtk-update-icon-cache python3-gi gir1.2-gtk-3.0 dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend
+sudo apt-get install -y xvfb gtk-update-icon-cache python3-gi gir1.2-gtk-3.0 librsvg2-common hicolor-icon-theme dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend
 
 # A systemd user session, as after a desktop login.
 sudo loginctl enable-linger "$USER"
